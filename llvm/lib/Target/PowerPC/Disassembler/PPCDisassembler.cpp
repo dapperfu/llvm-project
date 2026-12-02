@@ -99,6 +99,13 @@ static DecodeStatus DecodeCRRCRegisterClass(MCInst &Inst, uint64_t RegNo,
   return decodeRegisterClass(Inst, RegNo, CRRegs);
 }
 
+// BF32 names CR0-CR3 (VLEPEM Table A-1).
+static DecodeStatus DecodeVLECRRCRegisterClass(MCInst &Inst, uint64_t RegNo,
+                                               uint64_t Address,
+                                               const MCDisassembler *Decoder) {
+  return decodeRegisterClass(Inst, RegNo, CRRegs);
+}
+
 static DecodeStatus DecodeCRBITRCRegisterClass(MCInst &Inst, uint64_t RegNo,
                                                uint64_t Address,
                                                const MCDisassembler *Decoder) {
@@ -359,6 +366,14 @@ static DecodeStatus decodeDispSPE2Operand(MCInst &Inst, uint64_t Imm,
   return MCDisassembler::Success;
 }
 
+static DecodeStatus decodeVLESCI8Operand(MCInst &Inst, uint64_t Imm,
+                                         int64_t Address,
+                                         const MCDisassembler *Decoder) {
+  Inst.addOperand(
+      MCOperand::createImm(SignExtend64<32>(PPC::decodeVLESCI8(Imm & 0x7FF))));
+  return MCDisassembler::Success;
+}
+
 // OIM5 holds an immediate in the range 1-32 encoded as 0-31 (VLEPEM
 // Table 3-2).
 static DecodeStatus decodeVLEOImm5Operand(MCInst &Inst, uint64_t Imm,
@@ -445,6 +460,13 @@ DecodeStatus PPCDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
 
   // Read the instruction in the proper endianness.
   uint64_t Inst = ReadFunc(Bytes.data());
+
+  if (STI.hasFeature(PPC::FeatureVLE)) {
+    DecodeStatus Result =
+        decodeInstruction(DecoderTableVLE32, MI, Inst, Address, this, STI);
+    if (Result != MCDisassembler::Fail)
+      return Result;
+  }
 
   if (STI.hasFeature(PPC::FeatureSPE)) {
     DecodeStatus result =

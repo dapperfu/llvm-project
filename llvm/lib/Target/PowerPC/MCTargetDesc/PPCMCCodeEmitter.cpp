@@ -235,6 +235,17 @@ PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
   return Reg - 8;
 }
 
+unsigned
+PPCMCCodeEmitter::getVLESCI8Encoding(const MCInst &MI, unsigned OpNo,
+                                     SmallVectorImpl<MCFixup> &Fixups,
+                                     const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  assert(MO.isImm() && "Expecting an immediate SCI8 operand");
+  std::optional<unsigned> Field = PPC::encodeVLESCI8(MO.getImm());
+  assert(Field && "Value has no SCI8 encoding");
+  return *Field;
+}
+
 // OIM5 holds an immediate in the range 1-32 encoded as 0-31 (VLEPEM
 // Table 3-2).
 unsigned

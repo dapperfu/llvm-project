@@ -119,6 +119,31 @@ const char *PPC::stripRegisterPrefix(const char *RegName) {
 /// The operand number argument will be useful when we need to extend this
 /// to instructions that use both Altivec and VSX numbering (for different
 /// operands).
+// SCI8: UI8 is shifted left by 8 * SCL bits and every other bit of the 32-bit
+// value is F (VLEPEM Table 3-2). As GNU as does, take the smallest SCL that
+// works.
+std::optional<unsigned> PPC::encodeVLESCI8(uint32_t Value) {
+  for (unsigned SCL = 0; SCL < 4; ++SCL) {
+    unsigned Shift = 8 * SCL;
+    uint32_t ByteMask = UINT32_C(0xFF) << Shift;
+    uint32_t Rest = Value & ~ByteMask;
+    unsigned UI8 = (Value >> Shift) & 0xFF;
+    if (Rest == 0)
+      return SCL << 8 | UI8;
+    if (Rest == ~ByteMask)
+      return 1 << 10 | SCL << 8 | UI8;
+  }
+  return std::nullopt;
+}
+
+uint32_t PPC::decodeVLESCI8(unsigned Field) {
+  bool F = (Field >> 10) & 1;
+  unsigned Shift = 8 * ((Field >> 8) & 3);
+  uint32_t ByteMask = UINT32_C(0xFF) << Shift;
+  uint32_t Value = (Field & 0xFF) << Shift;
+  return F ? Value | ~ByteMask : Value;
+}
+
 MCRegister PPC::getRegNumForOperand(const MCInstrDesc &Desc, MCRegister Reg,
                                     unsigned OpNo) {
   int16_t regClass = Desc.operands()[OpNo].RegClass;
