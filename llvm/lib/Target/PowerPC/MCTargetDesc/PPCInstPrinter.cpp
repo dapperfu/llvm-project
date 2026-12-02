@@ -350,6 +350,13 @@ void PPCInstPrinter::printU8ImmOperandTrunc(const MCInst *MI, unsigned OpNo,
   O << (unsigned int)Value;
 }
 
+// SCI8 values are printed as signed 32-bit numbers, as GNU objdump does.
+void PPCInstPrinter::printVLESCI8Operand(const MCInst *MI, unsigned OpNo,
+                                         const MCSubtargetInfo &STI,
+                                         raw_ostream &O) {
+  O << static_cast<int32_t>(MI->getOperand(OpNo).getImm());
+}
+
 void PPCInstPrinter::printS16ImmOperand(const MCInst *MI, unsigned OpNo,
                                         const MCSubtargetInfo &STI,
                                         raw_ostream &O) {

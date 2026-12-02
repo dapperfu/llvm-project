@@ -440,6 +440,11 @@ def VLEGPRC : PPCRegisterClass<[i32], 32,
                                     (sequence "R%u", 24, 31))>;
 def VLEAltGPRC : PPCRegisterClass<[i32], 32, (sequence "R%u", 8, 23)>;
 
+// CR fields that the 32-bit VLE compare and branch instructions can name: BF32
+// and BI32 address CR0-CR3 (VLE Programming Environments Manual, Rev. 0,
+// 2.3.1.1 and Table A-1).
+def VLECRRC : PPCRegisterClass<[i32], 32, (add CR0, CR1, CR2, CR3)>;
+
 def CRRC : PPCRegisterClass<[i32], 32,
   (add CR0, CR1, CR5, CR6,
        CR7, CR2, CR3, CR4)> {
@@ -515,6 +520,12 @@ def PPCRegVLEGPRCAsmOperand : AsmOperandClass {
 def vlegprc : RegisterOperand<VLEGPRC> {
   let ParserMatchClass = PPCRegVLEGPRCAsmOperand;
   let EncoderMethod = "getVLEGPREncoding";
+}
+def PPCRegVLECRRCAsmOperand : AsmOperandClass {
+  let Name = "RegVLECRRC"; let PredicateMethod = "isVLECCRegNumber";
+}
+def vlecrrc : RegisterOperand<VLECRRC> {
+  let ParserMatchClass = PPCRegVLECRRCAsmOperand;
 }
 def PPCRegVLEAltGPRCAsmOperand : AsmOperandClass {
   let Name = "RegVLEAltGPRC"; let PredicateMethod = "isVLEAltGPRNumber";

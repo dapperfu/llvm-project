@@ -20,6 +20,7 @@
 #include "llvm/Support/MathExtras.h"
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 namespace llvm {
 
@@ -49,6 +50,13 @@ const char *stripRegisterPrefix(const char *RegName);
 /// operands).
 MCRegister getRegNumForOperand(const MCInstrDesc &Desc, MCRegister Reg,
                                unsigned OpNo);
+
+/// Return the 11-bit F || SCL || UI8 field of a VLE SCI8 immediate that
+/// encodes \p Value, or std::nullopt if there is none (VLEPEM Table 3-2).
+std::optional<unsigned> encodeVLESCI8(uint32_t Value);
+
+/// Return the 32-bit value of the VLE SCI8 field \p Field (VLEPEM Table 3-2).
+uint32_t decodeVLESCI8(unsigned Field);
 
 } // namespace PPC
 

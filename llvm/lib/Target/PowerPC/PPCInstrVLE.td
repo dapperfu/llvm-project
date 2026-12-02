@@ -412,3 +412,324 @@ def SE_LWZ : VLEForm_SD4_load<0xC, vlememsd4w, "se_lwz $RZ, $addr",
 def SE_STW : VLEForm_SD4_store<0xD, vlememsd4w, "se_stw $RZ, $addr",
                                IIC_LdStStore>;
 }
+
+//===----------------------------------------------------------------------===//
+// 32-bit operands
+//===----------------------------------------------------------------------===//
+
+// SCI8 (VLEPEM Table 3-2, Table A-1): an 8-bit value UI8 shifted left by 0, 8,
+// 16 or 24 bits (SCL), with the remaining bits filled with F. The assembler
+// takes the 32-bit value and picks F, SCL and UI8 (VLEPEM A.2.1 note).
+def PPCVLESCI8AsmOperand : ImmediateAsmOperand<"isVLESCI8">;
+def vlesci8 : Operand<i32> {
+  let PrintMethod = "printVLESCI8Operand";
+  let EncoderMethod = "getVLESCI8Encoding";
+  let DecoderMethod = "decodeVLESCI8Operand";
+  let ParserMatchClass = PPCVLESCI8AsmOperand;
+  let OperandType = "OPERAND_IMMEDIATE";
+}
+
+// D8 (VLEPEM Table 3-2): an 8-bit signed displacement added to GPR(RA), or to
+// 0 if RA = 0.
+def PPCDispD8Operand : AsmOperandClass {
+  let Name = "DispD8"; let PredicateMethod = "isSImm<8>";
+  let RenderMethod = "addImmOperands";
+}
+def dispD8 : Operand<iPTR> {
+  let ParserMatchClass = PPCDispD8Operand;
+  let DecoderMethod = "decodeSImmOperand<8>";
+}
+def vlememd8 : Operand<iPTR> {
+  let PrintMethod = "printMemRegImm";
+  let MIOperandInfo = (ops dispD8:$imm, ptr_rc_nor0:$reg);
+  let OperandType = "OPERAND_MEMORY";
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit formats
+//===----------------------------------------------------------------------===//
+
+// D8 form (VLEPEM A.12, Figure A-11): OPCD 0:5, RD or RS 6:10, RA 11:15,
+// XO 16:23, D8 24:31.
+class VLEForm_D8<bits<8> xo, dag OOL, dag IOL, string asmstr,
+                 InstrItinClass itin>
+    : I<6, OOL, IOL, asmstr, itin>, MemriOp {
+  bits<5> RST;
+  bits<5> RA;
+  bits<8> D8;
+
+  let Inst{6...10} = RST;
+  let Inst{11...15} = RA;
+  let Inst{16...23} = xo;
+  let Inst{24...31} = D8;
+}
+
+// SCI8 form (VLEPEM A.16, Figure A-15): OPCD 0:5, RD or RS 6:10, RA 11:15,
+// XO 16:19, Rc 20, F 21, SCL 22:23, UI8 24:31. xo covers bits 16:20.
+class VLEForm_SCI8<bits<5> xo, dag OOL, dag IOL, string asmstr,
+                   InstrItinClass itin>
+    : I<6, OOL, IOL, asmstr, itin> {
+  bits<5> RST;
+  bits<5> RA;
+  bits<11> SCI8;
+
+  let Inst{6...10} = RST;
+  let Inst{11...15} = RA;
+  let Inst{16...20} = xo;
+  let Inst{21...31} = SCI8;
+}
+
+// SCI8-form compares (Figure A-15): bits 6:8 select signed (000) or unsigned
+// (001) and BF32 9:10 names CR0-CR3.
+class VLEForm_SCI8_cmp<bits<3> cmpxo, string asmstr>
+    : I<6, (outs vlecrrc:$BF), (ins gprc:$RA, vlesci8:$SCI8), asmstr,
+        IIC_IntCompare> {
+  bits<2> BF;
+  bits<5> RA;
+  bits<11> SCI8;
+
+  let Inst{6...8} = cmpxo;
+  let Inst{9...10} = BF;
+  let Inst{11...15} = RA;
+  let Inst{16...20} = 0b10101;
+  let Inst{21...31} = SCI8;
+}
+
+// M form (VLEPEM A.15, Figure A-14): OPCD 0:5, RS 6:10, RA 11:15, SH 16:20,
+// MB 21:25, ME 26:30, XO 31.
+class VLEForm_M<bit xo, dag OOL, dag IOL, string asmstr, InstrItinClass itin>
+    : I<29, OOL, IOL, asmstr, itin> {
+  bits<5> RS;
+  bits<5> RA;
+  bits<5> SH;
+  bits<5> MB;
+  bits<5> ME;
+
+  let Inst{6...10} = RS;
+  let Inst{11...15} = RA;
+  let Inst{16...20} = SH;
+  let Inst{21...25} = MB;
+  let Inst{26...30} = ME;
+  let Inst{31} = xo;
+}
+
+let DecoderNamespace = "VLE", Predicates = [HasVLE] in {
+
+//===----------------------------------------------------------------------===//
+// 32-bit loads and stores (D and D8 forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_lbz, e_stb, e_lha, e_lwz, e_stw, e_lhz, e_sth (VLEPEM ch. 3; Table B-3:
+// 30000000-5C000000). The D form has the Book E D-form layout.
+let mayLoad = 1 in {
+def E_LBZ : DForm_1<12, (outs gprc:$RST), (ins (memri $D, $RA):$addr),
+                    "e_lbz $RST, $addr", IIC_LdStLoad, []>;
+def E_LHA : DForm_1<14, (outs gprc:$RST), (ins (memri $D, $RA):$addr),
+                    "e_lha $RST, $addr", IIC_LdStLHA, []>;
+def E_LWZ : DForm_1<20, (outs gprc:$RST), (ins (memri $D, $RA):$addr),
+                    "e_lwz $RST, $addr", IIC_LdStLoad, []>;
+def E_LHZ : DForm_1<22, (outs gprc:$RST), (ins (memri $D, $RA):$addr),
+                    "e_lhz $RST, $addr", IIC_LdStLoad, []>;
+}
+let mayStore = 1 in {
+def E_STB : DForm_1<13, (outs), (ins gprc:$RST, (memri $D, $RA):$addr),
+                    "e_stb $RST, $addr", IIC_LdStStore, []>;
+def E_STW : DForm_1<21, (outs), (ins gprc:$RST, (memri $D, $RA):$addr),
+                    "e_stw $RST, $addr", IIC_LdStStore, []>;
+def E_STH : DForm_1<23, (outs), (ins gprc:$RST, (memri $D, $RA):$addr),
+                    "e_sth $RST, $addr", IIC_LdStStore, []>;
+}
+
+// e_lbzu, e_lhzu, e_lwzu, e_lhau, e_stbu, e_sthu, e_stwu (VLEPEM ch. 3;
+// Table B-3: 18000000-18000600). rA = 0 or rA = rD are invalid forms
+// (VLEPEM 2.4.1).
+let mayLoad = 1 in {
+def E_LBZU : VLEForm_D8<0x00, (outs gprc:$RST, ptr_rc_nor0:$ea_result),
+                        (ins (vlememd8 $D8, $RA):$addr), "e_lbzu $RST, $addr",
+                        IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_result">;
+def E_LHZU : VLEForm_D8<0x01, (outs gprc:$RST, ptr_rc_nor0:$ea_result),
+                        (ins (vlememd8 $D8, $RA):$addr), "e_lhzu $RST, $addr",
+                        IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_result">;
+def E_LWZU : VLEForm_D8<0x02, (outs gprc:$RST, ptr_rc_nor0:$ea_result),
+                        (ins (vlememd8 $D8, $RA):$addr), "e_lwzu $RST, $addr",
+                        IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_result">;
+def E_LHAU : VLEForm_D8<0x03, (outs gprc:$RST, ptr_rc_nor0:$ea_result),
+                        (ins (vlememd8 $D8, $RA):$addr), "e_lhau $RST, $addr",
+                        IIC_LdStLHAU>, RegConstraint<"$RA = $ea_result">;
+}
+let mayStore = 1 in {
+def E_STBU : VLEForm_D8<0x04, (outs ptr_rc_nor0:$ea_res),
+                        (ins gprc:$RST, (vlememd8 $D8, $RA):$addr),
+                        "e_stbu $RST, $addr", IIC_LdStSTU>,
+             RegConstraint<"$RA = $ea_res">;
+def E_STHU : VLEForm_D8<0x05, (outs ptr_rc_nor0:$ea_res),
+                        (ins gprc:$RST, (vlememd8 $D8, $RA):$addr),
+                        "e_sthu $RST, $addr", IIC_LdStSTU>,
+             RegConstraint<"$RA = $ea_res">;
+def E_STWU : VLEForm_D8<0x06, (outs ptr_rc_nor0:$ea_res),
+                        (ins gprc:$RST, (vlememd8 $D8, $RA):$addr),
+                        "e_stwu $RST, $addr", IIC_LdStSTU>,
+             RegConstraint<"$RA = $ea_res">;
+}
+
+// e_lmw, e_stmw (VLEPEM ch. 3; Table B-3: 18000800, 18000900) load or store
+// GPR(rD) through GPR(31).
+let mayLoad = 1 in
+def E_LMW : VLEForm_D8<0x08, (outs gprc:$RST), (ins (vlememd8 $D8, $RA):$addr),
+                       "e_lmw $RST, $addr", IIC_LdStLMW>;
+let mayStore = 1 in
+def E_STMW : VLEForm_D8<0x09, (outs),
+                        (ins gprc:$RST, (vlememd8 $D8, $RA):$addr),
+                        "e_stmw $RST, $addr", IIC_LdStLMW>;
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit arithmetic and logical instructions (D and SCI8 forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_add16i (VLEPEM ch. 3; Table B-3: 1C000000): GPR(RD) <- GPR(RA) + EXTS(SI).
+// RA = 0 is not a special case.
+def E_ADD16I : DForm_2<7, (outs gprc:$RST), (ins gprc:$RA, s16imm:$D),
+                       "e_add16i $RST, $RA, $D", IIC_IntSimple, []>;
+
+// e_addi[.], e_addic[.], e_mulli, e_subfic[.] (VLEPEM ch. 3; Table B-3:
+// 18008000-1800B000). e_addic[.] and e_subfic[.] set CA (VLEPEM 2.4.4).
+def E_ADDI : VLEForm_SCI8<0x10, (outs gprc:$RST),
+                          (ins gprc:$RA, vlesci8:$SCI8),
+                          "e_addi $RST, $RA, $SCI8", IIC_IntSimple>;
+let Defs = [CR0] in
+def E_ADDI_rec : VLEForm_SCI8<0x11, (outs gprc:$RST),
+                              (ins gprc:$RA, vlesci8:$SCI8),
+                              "e_addi. $RST, $RA, $SCI8", IIC_IntGeneral>;
+let Defs = [CARRY] in
+def E_ADDIC : VLEForm_SCI8<0x12, (outs gprc:$RST),
+                           (ins gprc:$RA, vlesci8:$SCI8),
+                           "e_addic $RST, $RA, $SCI8", IIC_IntGeneral>;
+let Defs = [CARRY, CR0] in
+def E_ADDIC_rec : VLEForm_SCI8<0x13, (outs gprc:$RST),
+                               (ins gprc:$RA, vlesci8:$SCI8),
+                               "e_addic. $RST, $RA, $SCI8", IIC_IntGeneral>;
+def E_MULLI : VLEForm_SCI8<0x14, (outs gprc:$RST),
+                           (ins gprc:$RA, vlesci8:$SCI8),
+                           "e_mulli $RST, $RA, $SCI8", IIC_IntMulLI>;
+let Defs = [CARRY] in
+def E_SUBFIC : VLEForm_SCI8<0x16, (outs gprc:$RST),
+                            (ins gprc:$RA, vlesci8:$SCI8),
+                            "e_subfic $RST, $RA, $SCI8", IIC_IntGeneral>;
+let Defs = [CARRY, CR0] in
+def E_SUBFIC_rec : VLEForm_SCI8<0x17, (outs gprc:$RST),
+                                (ins gprc:$RA, vlesci8:$SCI8),
+                                "e_subfic. $RST, $RA, $SCI8", IIC_IntGeneral>;
+
+// e_andi[.], e_ori[.], e_xori[.] (VLEPEM ch. 3; Table B-3: 1800C000-1800E000).
+// The logical forms read RS (bits 6:10) and write RA (bits 11:15).
+def E_ANDI : VLEForm_SCI8<0x18, (outs gprc:$RA),
+                          (ins gprc:$RST, vlesci8:$SCI8),
+                          "e_andi $RA, $RST, $SCI8", IIC_IntGeneral>;
+let Defs = [CR0] in
+def E_ANDI_rec : VLEForm_SCI8<0x19, (outs gprc:$RA),
+                              (ins gprc:$RST, vlesci8:$SCI8),
+                              "e_andi. $RA, $RST, $SCI8", IIC_IntGeneral>;
+def E_ORI : VLEForm_SCI8<0x1A, (outs gprc:$RA), (ins gprc:$RST, vlesci8:$SCI8),
+                         "e_ori $RA, $RST, $SCI8", IIC_IntSimple>;
+let Defs = [CR0] in
+def E_ORI_rec : VLEForm_SCI8<0x1B, (outs gprc:$RA),
+                             (ins gprc:$RST, vlesci8:$SCI8),
+                             "e_ori. $RA, $RST, $SCI8", IIC_IntGeneral>;
+def E_XORI : VLEForm_SCI8<0x1C, (outs gprc:$RA),
+                          (ins gprc:$RST, vlesci8:$SCI8),
+                          "e_xori $RA, $RST, $SCI8", IIC_IntSimple>;
+let Defs = [CR0] in
+def E_XORI_rec : VLEForm_SCI8<0x1D, (outs gprc:$RA),
+                              (ins gprc:$RST, vlesci8:$SCI8),
+                              "e_xori. $RA, $RST, $SCI8", IIC_IntGeneral>;
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit compares (SCI8 and X forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_cmpi, e_cmpli (VLEPEM ch. 3; Table B-3: 1800A800, 1880A800) set one of
+// CR0-CR3 (VLEPEM 2.3.1.1.1).
+def E_CMPI : VLEForm_SCI8_cmp<0b000, "e_cmpi $BF, $RA, $SCI8">;
+def E_CMPLI : VLEForm_SCI8_cmp<0b001, "e_cmpli $BF, $RA, $SCI8">;
+
+// e_cmph, e_cmphl (VLEPEM ch. 3; Table B-3: 7C00001C, 7C00005C) compare the
+// low-order halfwords and set any CR field.
+def E_CMPH : XForm_16_ext<31, 14, (outs crrc:$BF), (ins gprc:$RA, gprc:$RB),
+                          "e_cmph $BF, $RA, $RB", IIC_IntCompare>;
+def E_CMPHL : XForm_16_ext<31, 46, (outs crrc:$BF), (ins gprc:$RA, gprc:$RB),
+                           "e_cmphl $BF, $RA, $RB", IIC_IntCompare>;
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit rotates and shifts (M and X forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_rlwimi, e_rlwinm (VLEPEM ch. 3; Table B-3: 74000000, 74000001).
+def E_RLWIMI : VLEForm_M<0, (outs gprc:$RA),
+                         (ins gprc:$RAi, gprc:$RS, u5imm:$SH, u5imm:$MB,
+                              u5imm:$ME),
+                         "e_rlwimi $RA, $RS, $SH, $MB, $ME", IIC_IntRotate>,
+               RegConstraint<"$RAi = $RA">;
+def E_RLWINM : VLEForm_M<1, (outs gprc:$RA),
+                         (ins gprc:$RS, u5imm:$SH, u5imm:$MB, u5imm:$ME),
+                         "e_rlwinm $RA, $RS, $SH, $MB, $ME", IIC_IntGeneral>;
+
+// e_slwi[.], e_rlw[.], e_rlwi[.], e_srwi[.] (VLEPEM ch. 3; Table B-3:
+// 7C000070, 7C000230, 7C000270, 7C000470).
+def E_SLWI : XForm_10<31, 56, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                      "e_slwi $RA, $RST, $RB", IIC_IntShift, []>;
+def E_RLW : XForm_6<31, 280, (outs gprc:$RA), (ins gprc:$RST, gprc:$RB),
+                    "e_rlw $RA, $RST, $RB", IIC_IntRotate, []>;
+def E_RLWI : XForm_10<31, 312, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                      "e_rlwi $RA, $RST, $RB", IIC_IntRotate, []>;
+def E_SRWI : XForm_10<31, 568, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                      "e_srwi $RA, $RST, $RB", IIC_IntShift, []>;
+let Defs = [CR0] in {
+def E_SLWI_rec : XForm_10<31, 56, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                          "e_slwi. $RA, $RST, $RB", IIC_IntShift, []>,
+                 isRecordForm;
+def E_RLW_rec : XForm_6<31, 280, (outs gprc:$RA), (ins gprc:$RST, gprc:$RB),
+                        "e_rlw. $RA, $RST, $RB", IIC_IntRotate, []>,
+                isRecordForm;
+def E_RLWI_rec : XForm_10<31, 312, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                          "e_rlwi. $RA, $RST, $RB", IIC_IntRotate, []>,
+                 isRecordForm;
+def E_SRWI_rec : XForm_10<31, 568, (outs gprc:$RA), (ins gprc:$RST, u5imm:$RB),
+                          "e_srwi. $RA, $RST, $RB", IIC_IntShift, []>,
+                 isRecordForm;
+}
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit condition register instructions (XL form)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_mcrf (VLEPEM ch. 3; Table B-3: 7C000020).
+def E_MCRF : XLForm_3<31, 16, (outs crrc:$BF), (ins crrc:$BFA),
+                      "e_mcrf $BF, $BFA", IIC_BrMCR>;
+
+// e_crnor, e_crandc, e_crxor, e_crnand, e_crand, e_creqv, e_crorc, e_cror
+// (VLEPEM ch. 3; Table B-3: 7C000042-7C000382). They name any CR bit.
+multiclass VLECRLogical<bits<10> xo, string mnemonic> {
+  def NAME : XLForm_1<31, xo, (outs crbitrc:$CRD),
+                      (ins crbitrc:$CRA, crbitrc:$CRB),
+                      mnemonic # " $CRD, $CRA, $CRB", IIC_BrCR, []>;
+}
+defm E_CRNOR : VLECRLogical<33, "e_crnor">;
+defm E_CRANDC : VLECRLogical<129, "e_crandc">;
+defm E_CRXOR : VLECRLogical<193, "e_crxor">;
+defm E_CRNAND : VLECRLogical<225, "e_crnand">;
+defm E_CRAND : VLECRLogical<257, "e_crand">;
+defm E_CREQV : VLECRLogical<289, "e_creqv">;
+defm E_CRORC : VLECRLogical<417, "e_crorc">;
+defm E_CROR : VLECRLogical<449, "e_cror">;
+}
+
+} // DecoderNamespace = "VLE", Predicates = [HasVLE]

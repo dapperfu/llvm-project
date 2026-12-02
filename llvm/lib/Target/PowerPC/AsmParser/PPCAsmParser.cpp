@@ -456,6 +456,14 @@ public:
   bool isVLEAltGPRNumber() const {
     return isRegNumber() && getImm() >= 8 && getImm() < 24;
   }
+  // BF32 and BI32 name CR0-CR3 (VLEPEM 2.3.1.1, Table A-1).
+  bool isVLECCRegNumber() const { return isCCRegNumber() && getCCReg() < 4; }
+  // An SCI8 operand is a 32-bit value that F, SCL and UI8 can represent
+  // (VLEPEM Table 3-2).
+  bool isVLESCI8() const {
+    return Kind == Immediate && (isInt<32>(getImm()) || isUInt<32>(getImm())) &&
+           PPC::encodeVLESCI8(getImm()).has_value();
+  }
   // OIM5 is an immediate in the range 1-32 (VLEPEM Table 3-2).
   bool isVLEOImm5() const {
     return Kind == Immediate && getImm() >= 1 && getImm() <= 32;
@@ -623,6 +631,10 @@ public:
   void addRegCRRCOperands(MCInst &Inst, unsigned N) const {
     assert(N == 1 && "Invalid number of operands!");
     Inst.addOperand(MCOperand::createReg(CRRegs[getCCReg()]));
+  }
+
+  void addRegVLECRRCOperands(MCInst &Inst, unsigned N) const {
+    addRegCRRCOperands(Inst, N);
   }
 
   void addCRBitMaskOperands(MCInst &Inst, unsigned N) const {
