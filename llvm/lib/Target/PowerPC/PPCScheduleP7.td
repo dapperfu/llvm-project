@@ -28,7 +28,7 @@ def P7Model : SchedMachineModel {
 
   let CompleteModel = 0;
 
-  let UnsupportedFeatures = [HasSPE, PrefixInstrs, MMA,
+  let UnsupportedFeatures = [HasSPE, HasVLE, PrefixInstrs, MMA,
                              PairedVectorMemops, IsISA3_0, IsISA2_07,
                              PCRelativeMemops, IsISA3_1, IsISAFuture];
 }

@@ -432,6 +432,14 @@ def CRBITRC : PPCRegisterClassWithSize<[i1], 32,
   }];
 }
 
+// GPRs that the 16-bit VLE formats can name. The RX, RY and RZ fields name
+// GPR0-GPR7 and GPR24-GPR31, and the ARX and ARY ("alternate") fields name
+// GPR8-GPR23 (VLE Programming Environments Manual, Rev. 0, Table A-1).
+def VLEGPRC : PPCRegisterClass<[i32], 32,
+                               (add (sequence "R%u", 0, 7),
+                                    (sequence "R%u", 24, 31))>;
+def VLEAltGPRC : PPCRegisterClass<[i32], 32, (sequence "R%u", 8, 23)>;
+
 def CRRC : PPCRegisterClass<[i32], 32,
   (add CR0, CR1, CR5, CR6,
        CR7, CR2, CR3, CR4)> {
@@ -498,6 +506,23 @@ defm VSFRC : PPCRegOperand<"isVSRegNumber">;
 defm SPILLTOVSRRC : PPCRegOperand<"isVSRegNumber">;
 defm VSSRC : PPCRegOperand<"isVSRegNumber">;
 defm CRBITRC : PPCRegOperand<"isCRBitNumber">;
+
+// The 16-bit VLE register fields are 4 bits wide, so these operands need their
+// own encoders (VLE Programming Environments Manual, Rev. 0, Table A-1).
+def PPCRegVLEGPRCAsmOperand : AsmOperandClass {
+  let Name = "RegVLEGPRC"; let PredicateMethod = "isVLEGPRNumber";
+}
+def vlegprc : RegisterOperand<VLEGPRC> {
+  let ParserMatchClass = PPCRegVLEGPRCAsmOperand;
+  let EncoderMethod = "getVLEGPREncoding";
+}
+def PPCRegVLEAltGPRCAsmOperand : AsmOperandClass {
+  let Name = "RegVLEAltGPRC"; let PredicateMethod = "isVLEAltGPRNumber";
+}
+def vlealtgprc : RegisterOperand<VLEAltGPRC> {
+  let ParserMatchClass = PPCRegVLEAltGPRCAsmOperand;
+  let EncoderMethod = "getVLEAltGPREncoding";
+}
 defm CRRC : PPCRegOperand<"isCCRegNumber">;
 defm G8pRC : PPCRegOperand<"isEvenRegNumber">;
 

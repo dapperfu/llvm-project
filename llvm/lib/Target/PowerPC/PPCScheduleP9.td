@@ -41,7 +41,7 @@ def P9Model : SchedMachineModel {
   // Do not support SPE (Signal Processing Engine) or prefixed instructions on
   // Power 9, or MMA, or paired vector mem ops,  or PC relative mem ops, or
   // instructions introduced after ISA 3.0.
-  let UnsupportedFeatures = [HasSPE, PrefixInstrs, MMA,
+  let UnsupportedFeatures = [HasSPE, HasVLE, PrefixInstrs, MMA,
                              PairedVectorMemops, IsBookE,
                              PCRelativeMemops, IsISA3_1, IsISAFuture,
                              HasFutureVector];

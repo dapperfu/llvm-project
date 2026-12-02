@@ -161,6 +161,21 @@ static DecodeStatus DecodeGPRCRegisterClass(MCInst &Inst, uint64_t RegNo,
   return decodeRegisterClass(Inst, RegNo, RRegs);
 }
 
+// The RX, RY and RZ fields of the 16-bit VLE formats encode GPR0-GPR7 as 0-7
+// and GPR24-GPR31 as 8-15 (VLEPEM Table A-1).
+static DecodeStatus DecodeVLEGPRCRegisterClass(MCInst &Inst, uint64_t RegNo,
+                                               uint64_t Address,
+                                               const MCDisassembler *Decoder) {
+  return decodeRegisterClass(Inst, RegNo < 8 ? RegNo : RegNo + 16, RRegs);
+}
+
+// The ARX and ARY fields encode GPR8-GPR23 as 0-15 (VLEPEM Table A-1).
+static DecodeStatus
+DecodeVLEAltGPRCRegisterClass(MCInst &Inst, uint64_t RegNo, uint64_t Address,
+                              const MCDisassembler *Decoder) {
+  return decodeRegisterClass(Inst, RegNo + 8, RRegs);
+}
+
 static DecodeStatus
 DecodeGPRC_NOR0RegisterClass(MCInst &Inst, uint64_t RegNo, uint64_t Address,
                              const MCDisassembler *Decoder) {
@@ -383,6 +398,22 @@ DecodeStatus PPCDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
     if (result != MCDisassembler::Fail) {
       Size = 8;
       return result;
+    }
+  }
+
+  // VLE instructions are 2 or 4 bytes long, big-endian, and halfword aligned
+  // (VLEPEM 1.1, A.1).
+  if (STI.hasFeature(PPC::FeatureVLE)) {
+    if (Bytes.size() < 2) {
+      Size = 0;
+      return MCDisassembler::Fail;
+    }
+    uint16_t HalfWord = support::endian::read16be(Bytes.data());
+    DecodeStatus Result =
+        decodeInstruction(DecoderTableVLE16, MI, HalfWord, Address, this, STI);
+    if (Result != MCDisassembler::Fail) {
+      Size = 2;
+      return Result;
     }
   }
 
