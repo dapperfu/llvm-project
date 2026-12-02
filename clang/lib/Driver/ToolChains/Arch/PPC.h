@@ -33,7 +33,8 @@ enum class ReadGOTPtrMode {
   SecurePlt,
 };
 
-FloatABI getPPCFloatABI(const Driver &D, const llvm::opt::ArgList &Args);
+FloatABI getPPCFloatABI(const Driver &D, const llvm::Triple &Triple,
+                        const llvm::opt::ArgList &Args);
 
 const char *getPPCAsmModeForCPU(StringRef Name);
 ReadGOTPtrMode getPPCReadGOTPtrMode(const Driver &D, const llvm::Triple &Triple,

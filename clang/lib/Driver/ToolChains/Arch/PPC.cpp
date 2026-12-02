@@ -13,6 +13,7 @@
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/TargetParser/Host.h"
+#include "llvm/TargetParser/PPCTargetParser.h"
 
 using namespace clang::driver;
 using namespace clang::driver::tools;
@@ -44,7 +45,7 @@ void ppc::getPPCTargetFeatures(const Driver &D, const llvm::Triple &Triple,
   handleTargetFeaturesGroup(D, Triple, Args, Features,
                             options::OPT_m_ppc_Features_Group);
 
-  ppc::FloatABI FloatABI = ppc::getPPCFloatABI(D, Args);
+  ppc::FloatABI FloatABI = ppc::getPPCFloatABI(D, Triple, Args);
   if (FloatABI == ppc::FloatABI::Soft)
     Features.push_back("-hard-float");
 
@@ -104,7 +105,8 @@ ppc::ReadGOTPtrMode ppc::getPPCReadGOTPtrMode(const Driver &D, const llvm::Tripl
     return ppc::ReadGOTPtrMode::Bss;
 }
 
-ppc::FloatABI ppc::getPPCFloatABI(const Driver &D, const ArgList &Args) {
+ppc::FloatABI ppc::getPPCFloatABI(const Driver &D, const llvm::Triple &Triple,
+                                  const ArgList &Args) {
   ppc::FloatABI ABI = ppc::FloatABI::Invalid;
   if (Arg *A =
           Args.getLastArg(options::OPT_msoft_float, options::OPT_mhard_float,
@@ -125,9 +127,16 @@ ppc::FloatABI ppc::getPPCFloatABI(const Driver &D, const ArgList &Args) {
     }
   }
 
-  // If unspecified, choose the default based on the platform.
+  // If unspecified, choose the default based on the CPU. A core with no
+  // floating-point unit at all, such as e200z1, is soft-float.
   if (ABI == ppc::FloatABI::Invalid) {
-    ABI = ppc::FloatABI::Hard;
+    std::optional<llvm::StringMap<bool>> CPUFeatures =
+        llvm::PPC::getPPCDefaultTargetFeatures(Triple,
+                                               getCPUName(D, Args, Triple));
+    if (CPUFeatures && !CPUFeatures->lookup("hard-float"))
+      ABI = ppc::FloatABI::Soft;
+    else
+      ABI = ppc::FloatABI::Hard;
   }
 
   return ABI;

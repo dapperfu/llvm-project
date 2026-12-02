@@ -2,6 +2,10 @@
 // RUN: %clang -O0 --target=powerpcle-unknown-linux-gnu -EL -msoft-float -S -emit-llvm %s -o - | FileCheck %s
 // RUN: %clang -O0 --target=powerpcle-unknown-unknown -mcpu=e500 -mhard-float -S -emit-llvm %s -o - | FileCheck %s
 // RUN: %clang -O0 --target=powerpc-unknown-unknown -mcpu=e500 -mhard-float -S -emit-llvm %s -o - | FileCheck %s
+// e200z1 has no floating-point unit (e200z1 RM, Table 3-1), so doubles are
+// passed in GPRs even when hard float is requested.
+// RUN: %clang -O0 --target=powerpc-unknown-eabi -mcpu=e200z1 -S -emit-llvm %s -o - | FileCheck %s
+// RUN: %clang -O0 --target=powerpc-unknown-eabi -mcpu=e200z1 -mhard-float -S -emit-llvm %s -o - | FileCheck %s
 
 #include <stdarg.h>
 void test(char *fmt, ...) {
