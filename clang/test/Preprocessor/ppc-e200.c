@@ -1,0 +1,36 @@
+/// Predefined macros for e200 cores.
+/// The macro names follow NXP GCC 4.9.4 for compatibility.
+
+// RUN: %clang_cc1 -E -dM -ffreestanding -triple=powerpc-unknown-eabi \
+// RUN:   -target-cpu e200z1 < /dev/null | \
+// RUN:   FileCheck %s -match-full-lines --check-prefixes=SOFT,E200,Z1 \
+// RUN:     --implicit-check-not=__SPE__
+// RUN: %clang_cc1 -E -dM -ffreestanding -triple=powerpc-unknown-eabi \
+// RUN:   -target-cpu e200z3 < /dev/null | \
+// RUN:   FileCheck %s -match-full-lines --check-prefixes=E200,Z3,SPE \
+// RUN:     --implicit-check-not=_SOFT_FLOAT
+// RUN: %clang_cc1 -E -dM -ffreestanding -triple=powerpc-unknown-eabi \
+// RUN:   -target-cpu e200z4 < /dev/null | \
+// RUN:   FileCheck %s -match-full-lines --check-prefixes=E200,Z4,SPE \
+// RUN:     --implicit-check-not=_SOFT_FLOAT
+// RUN: %clang_cc1 -E -dM -ffreestanding -triple=powerpc-unknown-eabi \
+// RUN:   -target-cpu e200z6 < /dev/null | \
+// RUN:   FileCheck %s -match-full-lines --check-prefixes=E200,Z6,SPE \
+// RUN:     --implicit-check-not=_SOFT_FLOAT
+// RUN: %clang_cc1 -E -dM -ffreestanding -triple=powerpc-unknown-eabi \
+// RUN:   -target-cpu e200z7 < /dev/null | \
+// RUN:   FileCheck %s -match-full-lines --check-prefixes=E200,Z7,SPE \
+// RUN:     --implicit-check-not=_SOFT_FLOAT
+
+/// e200z1 has no floating-point unit (e200z1 RM, Table 3-1).
+// SOFT: #define _SOFT_DOUBLE 1
+// SOFT: #define _SOFT_FLOAT 1
+// E200: #define __NO_FPRS__ 1
+/// The cores implement msync but not lwsync (e.g. e200z4 RM 3.6).
+// E200: #define __NO_LWSYNC__ 1
+// Z1: #define __PPCE200Z1__ 1
+// Z3: #define __PPCE200Z3__ 1
+// Z4: #define __PPCE200Z4__ 1
+// Z6: #define __PPCE200Z6__ 1
+// Z7: #define __PPCE200Z7__ 1
+// SPE: #define __SPE__ 1

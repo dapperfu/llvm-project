@@ -47,7 +47,8 @@ class LLVM_LIBRARY_VISIBILITY PPCTargetInfo : public TargetInfo {
     ArchDefinePwr11 = 1 << 15,
     ArchDefineFuture = 1 << 16,
     ArchDefineA2 = 1 << 17,
-    ArchDefineE500 = 1 << 18
+    ArchDefineE500 = 1 << 18,
+    ArchDefineE200 = 1 << 19
   } ArchDefineTypes;
 
   ArchDefineTypes ArchDefs = ArchDefineNone;
@@ -170,6 +171,8 @@ public:
                         ArchDefinePwr6 | ArchDefinePwr5x | ArchDefinePwr5 |
                         ArchDefinePwr4 | ArchDefinePpcgr | ArchDefinePpcsq)
               .Cases({"8548", "e500"}, ArchDefineE500)
+              .Cases({"e200z1", "e200z3", "e200z4", "e200z6", "e200z7"},
+                     ArchDefineE200)
               .Default(ArchDefineNone);
     }
     return CPUKnown;
