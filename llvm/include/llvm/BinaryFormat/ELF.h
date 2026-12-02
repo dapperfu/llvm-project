@@ -1164,6 +1164,10 @@ enum : unsigned {
   // for faster accesses
   SHF_HEX_GPREL = 0x10000000,
 
+  // Section contains PowerPC Variable-Length Encoding (VLE) instructions
+  // (VLE Programming Interface Manual, Rev. 1, section 2.2.2).
+  SHF_PPC_VLE = 0x10000000,
+
   // Section contains text/data which may be replicated in other sections.
   // Linker must retain only one copy.
   SHF_MIPS_NODUPES = 0x01000000,
@@ -1464,11 +1468,15 @@ enum {
 
 // Segment flag bits.
 enum : unsigned {
-  PF_X = 1,                // Execute
-  PF_W = 2,                // Write
-  PF_R = 4,                // Read
-  PF_MASKOS = 0x0ff00000,  // Bits for operating system-specific semantics.
-  PF_MASKPROC = 0xf0000000 // Bits for processor-specific semantics.
+  PF_X = 1,                 // Execute
+  PF_W = 2,                 // Write
+  PF_R = 4,                 // Read
+  PF_MASKOS = 0x0ff00000,   // Bits for operating system-specific semantics.
+  PF_MASKPROC = 0xf0000000, // Bits for processor-specific semantics.
+
+  // Segment contains PowerPC Variable-Length Encoding (VLE) instructions
+  // (VLE Programming Interface Manual, Rev. 1, section 2.2.2).
+  PF_PPC_VLE = 0x10000000
 };
 
 // Dynamic table entry for ELF32.
