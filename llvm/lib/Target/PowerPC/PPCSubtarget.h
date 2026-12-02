@@ -47,6 +47,7 @@ enum {
   DIR_750,
   DIR_970,
   DIR_A2,
+  DIR_E200,
   DIR_E500,
   DIR_E500mc,
   DIR_E5500,

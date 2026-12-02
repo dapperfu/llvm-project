@@ -72,6 +72,44 @@ def : ProcessorModel<"g5", G5Model,
                    FeatureFRES, FeatureFRSQRTE,
                    Feature64BitSupport /*, Feature64BitRegs */,
                    FeatureMFTB, DeprecatedDST]>;
+// e200 cores. Each feature list follows the "Instruction Model" chapter of the
+// core's reference manual (RM). All of them are 32-bit Book E cores without the
+// classic floating-point, string or 64-bit instructions ("Unsupported
+// Instructions" in each RM). They implement isel, use msync/mbar rather than
+// sync/lwsync ("Memory Synchronization and Reservation Instructions"), and read
+// the time base through mfspr (TBL is SPR 268).
+// The embedded floating-point units are single precision only; there are no
+// efd* instructions, which is what FeatureEFPU2 models.
+// FeatureVLE is not implied: the cores also execute Book E pages.
+
+// e200z1 Power Architecture Core RM, Rev. 0: Table 3-1, 3.6, 3.9.1. No
+// floating-point unit, so code is soft-float.
+def : ProcessorModel<"e200z1", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
+                   FeatureMFTB]>;
+// ST UM0434 e200z3 PowerPC core RM: 3.1.1, 3.3. SPE APU and single-precision
+// scalar and vector embedded floating point.
+def : ProcessorModel<"e200z3", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
+                   FeatureMFTB, FeatureEFPU2]>;
+// e200z4 Power Architecture Core RM: Table 3-1, 3.6, 3.9, 3.10. Embedded
+// Floating-Point Unit version 2 (ch. 6), SPE 1.1 (ch. 7), and the enhanced
+// reservations lbarx/lharx/stbcx./sthcx. (3.14).
+def : ProcessorModel<"e200z4", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
+                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic]>;
+// e200z6 PowerPC Core RM, Rev. 0: Table 3-1, 3.3, 3.6.1, 3.6.3, 3.6.4. SPE
+// APU and single-precision scalar and vector embedded floating point. This
+// manual does not describe VLE.
+def : ProcessorModel<"e200z6", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
+                   FeatureMFTB, FeatureEFPU2]>;
+// e200z7 Power Architecture Core RM (e200z760): 3.1, 3.5, 3.8, 3.9, 3.13.
+// Embedded floating-point unit (ch. 5), SPE (ch. 6) and the enhanced
+// reservations.
+def : ProcessorModel<"e200z7", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
+                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic]>;
 def : ProcessorModel<"e500", PPCE500Model,
                   [DirectiveE500,
                    FeatureICBT, FeatureBookE,
