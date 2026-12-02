@@ -61,6 +61,20 @@ enum Fixups {
   /// instrs like 'lxv'. Produces the same relocation as fixup_ppc_half16ds.
   fixup_ppc_half16dq,
 
+  /// A VLE split16a field: the high 5 bits of a 16-bit value in instruction
+  /// bits 11:15 and the low 11 bits in bits 21:31, as in e_lis and e_or2i
+  /// (VLEPIM Rev. 1, Figure 2-2 and Table 2-2).
+  fixup_ppc_vle_split16a,
+
+  /// A VLE split16d field: the high 5 bits in bits 6:10 and the low 11 bits
+  /// in bits 21:31, as in e_add2i. and e_cmp16i (VLEPIM Rev. 1, Figure 2-2).
+  fixup_ppc_vle_split16d,
+
+  /// The low21 field (bits 11:31) of e_add16i for the VLE small-data
+  /// relocations R_PPC_VLE_SDA21 and R_PPC_VLE_SDA21_LO (VLEPIM Rev. 1,
+  /// Table 2-2 and Table 2-5).
+  fixup_ppc_vle_sda21,
+
   // Marker
   LastTargetFixupKind,
   NumTargetFixupKinds = LastTargetFixupKind - FirstTargetFixupKind

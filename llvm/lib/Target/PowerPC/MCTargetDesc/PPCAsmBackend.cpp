@@ -73,6 +73,15 @@ static uint64_t adjustFixupValue(MCContext &Ctx, const MCFixup &Fixup,
   case PPC::fixup_ppc_pcrel34:
   case PPC::fixup_ppc_imm34:
     return Value & 0x3ffffffff;
+  // VLE split fields (VLEPIM Rev. 1, Figure 2-2). Instruction bits 6:10 are
+  // value bits 21:25, bits 11:15 are value bits 16:20, and bits 21:31 are
+  // value bits 0:10.
+  case PPC::fixup_ppc_vle_split16a:
+    return ((Value >> 11) & 0x1f) << 16 | (Value & 0x7ff);
+  case PPC::fixup_ppc_vle_split16d:
+    return ((Value >> 11) & 0x1f) << 21 | (Value & 0x7ff);
+  case PPC::fixup_ppc_vle_sda21:
+    return Value & 0x1fffff;
   }
 }
 
@@ -93,6 +102,9 @@ static unsigned getFixupKindNumBytes(unsigned Kind) {
   case PPC::fixup_ppc_br24:
   case PPC::fixup_ppc_br24abs:
   case PPC::fixup_ppc_br24_notoc:
+  case PPC::fixup_ppc_vle_split16a:
+  case PPC::fixup_ppc_vle_split16d:
+  case PPC::fixup_ppc_vle_sda21:
     return 4;
   case PPC::fixup_ppc_pcrel32:
   case PPC::fixup_ppc_imm32:
@@ -183,7 +195,11 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_imm32", 0, 32, 0},
       {"fixup_ppc_pcrel34", 0, 34, 0},
       {"fixup_ppc_imm34", 0, 34, 0},
-      {"fixup_ppc_nofixup", 0, 0, 0}};
+      {"fixup_ppc_nofixup", 0, 0, 0},
+      {"fixup_ppc_half16dq", 0, 14, 0},
+      {"fixup_ppc_vle_split16a", 0, 32, 0},
+      {"fixup_ppc_vle_split16d", 0, 32, 0},
+      {"fixup_ppc_vle_sda21", 0, 32, 0}};
   const static MCFixupKindInfo InfosLE[PPC::NumTargetFixupKinds] = {
       // name                    offset  bits  flags
       {"fixup_ppc_br24", 2, 24, 0},
@@ -197,7 +213,11 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_imm32", 0, 32, 0},
       {"fixup_ppc_pcrel34", 0, 34, 0},
       {"fixup_ppc_imm34", 0, 34, 0},
-      {"fixup_ppc_nofixup", 0, 0, 0}};
+      {"fixup_ppc_nofixup", 0, 0, 0},
+      {"fixup_ppc_half16dq", 2, 14, 0},
+      {"fixup_ppc_vle_split16a", 0, 32, 0},
+      {"fixup_ppc_vle_split16d", 0, 32, 0},
+      {"fixup_ppc_vle_sda21", 0, 32, 0}};
   // clang-format on
 
   // Fixup kinds from .reloc directive are like R_PPC_NONE/R_PPC64_NONE. They

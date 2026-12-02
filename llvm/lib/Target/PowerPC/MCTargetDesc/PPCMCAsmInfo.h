@@ -104,6 +104,11 @@ enum Specifier {
   S_PCREL,
   S_PCREL_OPT,      // .reloc expr, R_PPC64_PCREL_OPT, expr
   S_PLT,            // symbol@plt
+  S_SDA21,          // symbol@sda21
+  S_SDA21_LO,       // symbol@sda21@l
+  S_SDAREL_HA,      // symbol@sdarel@ha
+  S_SDAREL_HI,      // symbol@sdarel@h
+  S_SDAREL_LO,      // symbol@sdarel@l
   S_TLS,            // symbol@tls
   S_TLSGD,          // symbol@tlsgd
   S_TLSLD,          // symbol@tlsld
