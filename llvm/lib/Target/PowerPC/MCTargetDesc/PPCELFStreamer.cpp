@@ -29,6 +29,7 @@
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrDesc.h"
 #include "llvm/MC/MCObjectWriter.h"
+#include "llvm/MC/MCSectionELF.h"
 #include "llvm/Support/SourceMgr.h"
 
 using namespace llvm;
@@ -39,6 +40,25 @@ PPCELFStreamer::PPCELFStreamer(MCContext &Context,
                                std::unique_ptr<MCCodeEmitter> Emitter)
     : MCELFStreamer(Context, std::move(MAB), std::move(OW), std::move(Emitter)),
       LastLabel(nullptr) {}
+
+// Emit the .PPC.EMB.apuinfo note section (VLEPIM Rev. 1, 2.2.1): an SHT_NOTE
+// section with no flags holding a note named "APUinfo" of type 2, whose words
+// each give an APU as identifier << 16 | revision. VLE is APU 0x0104, and the
+// revision is 1 (VLEPIM Table 2-1 and Example 2-1).
+void PPCELFStreamer::emitAPUInfo() {
+  if (!HasVLECode)
+    return;
+  MCSection *APUInfo =
+      getContext().getELFSection(".PPC.EMB.apuinfo", ELF::SHT_NOTE, 0);
+  pushSection();
+  switchSection(APUInfo);
+  emitInt32(8); // The length of "APUinfo\0".
+  emitInt32(4); // One word of APU information.
+  emitInt32(2); // The note type.
+  emitBytes(StringRef("APUinfo\0", 8));
+  emitInt32(0x01040001);
+  popSection();
+}
 
 void PPCELFStreamer::emitPrefixedInstruction(const MCInst &Inst,
                                              const MCSubtargetInfo &STI) {
@@ -83,6 +103,15 @@ void PPCELFStreamer::emitPrefixedInstruction(const MCInst &Inst,
 void PPCELFStreamer::emitInstruction(const MCInst &Inst,
                                      const MCSubtargetInfo &STI) {
   auto &Emitter = static_cast<PPCMCCodeEmitter &>(getAssembler().getEmitter());
+
+  // Sections that hold VLE instructions are marked SHF_PPC_VLE (VLEPIM Rev. 1,
+  // 2.2.2). As GNU as -mvle does, mark every section that receives an
+  // instruction in VLE mode.
+  if (STI.hasFeature(PPC::FeatureVLE)) {
+    auto *Sec = static_cast<MCSectionELF *>(getCurrentSectionOnly());
+    Sec->setFlags(Sec->getFlags() | ELF::SHF_PPC_VLE);
+    HasVLECode = true;
+  }
 
   // If the instruction is a part of the GOT to PC-Rel link time optimization
   // instruction pair, return a value, otherwise return std::nullopt. A true
