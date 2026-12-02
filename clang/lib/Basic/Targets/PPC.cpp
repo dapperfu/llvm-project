@@ -394,8 +394,12 @@ void PPCTargetInfo::getTargetDefines(const LangOptions &Opts,
     Builder.defineMacro("_ARCH_PWR11");
   if (ArchDefs & ArchDefineA2)
     Builder.defineMacro("_ARCH_A2");
-  if (ArchDefs & ArchDefineE500)
+  // e200 cores implement msync but not lwsync, like e500 (e200z4 RM 3.6).
+  if (ArchDefs & (ArchDefineE500 | ArchDefineE200))
     Builder.defineMacro("__NO_LWSYNC__");
+  // GCC compatibility: NXP GCC 4.9.4 defines __PPCE200Z<n>__ for each core.
+  if (ArchDefs & ArchDefineE200)
+    Builder.defineMacro("__PPC" + StringRef(CPU).upper() + "__");
   if (ArchDefs & ArchDefineFuture)
     Builder.defineMacro("_ARCH_PWR_FUTURE");
 
