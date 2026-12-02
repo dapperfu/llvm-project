@@ -1077,4 +1077,17 @@ def : InstAlias<"se_bt $bi, $dst",
                 (SE_BC 1, vlecr0bitrc:$bi, vlebrtarget8:$dst), 0>;
 def : InstAlias<"se_bf $bi, $dst",
                 (SE_BC 0, vlecr0bitrc:$bi, vlebrtarget8:$dst), 0>;
+
+// se_nop and e_nop (VLEPIM Rev. 1, A.9.1 and Table A-23). In VLE code nop is
+// se_nop, as with GNU as -mvle.
+def : InstAlias<"se_nop", (SE_OR R0, R0)>;
+def : InstAlias<"e_nop", (E_ORI R0, R0, 0)>;
+def : InstAlias<"nop", (SE_OR R0, R0), 0>;
+
+// VLE code reads the time base with mfspr: VLEPEM Table B-3 has no mftb, and
+// TBL and TBU are SPRs 268 and 269 (e.g. e200z4 RM, Table 2-15). GNU as -mvle
+// accepts the same spellings.
+def : InstAlias<"mftb $Rx", (MFSPR gprc:$Rx, 268), 0>;
+def : InstAlias<"mftbl $Rx", (MFSPR gprc:$Rx, 268), 0>;
+def : InstAlias<"mftbu $Rx", (MFSPR gprc:$Rx, 269), 0>;
 } // Predicates = [HasVLE]
