@@ -30,6 +30,7 @@ def Directive970 : Directive<"PPC::DIR_970">;
 def Directive32  : Directive<"PPC::DIR_32">;
 def Directive64  : Directive<"PPC::DIR_64">;
 def DirectiveA2  : Directive<"PPC::DIR_A2">;
+def DirectiveE200   : Directive<"PPC::DIR_E200">;
 def DirectiveE500   : Directive<"PPC::DIR_E500">;
 def DirectiveE500mc : Directive<"PPC::DIR_E500mc">;
 def DirectiveE5500  : Directive<"PPC::DIR_E5500">;
