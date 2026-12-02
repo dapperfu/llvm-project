@@ -359,6 +359,25 @@ static DecodeStatus decodeDispSPE2Operand(MCInst &Inst, uint64_t Imm,
   return MCDisassembler::Success;
 }
 
+// OIM5 holds an immediate in the range 1-32 encoded as 0-31 (VLEPEM
+// Table 3-2).
+static DecodeStatus decodeVLEOImm5Operand(MCInst &Inst, uint64_t Imm,
+                                          int64_t Address,
+                                          const MCDisassembler *Decoder) {
+  Inst.addOperand(MCOperand::createImm((Imm & 0x1F) + 1));
+  return MCDisassembler::Success;
+}
+
+// SD4 holds a displacement scaled by the size of the access (VLEPEM
+// Table 3-2).
+template <unsigned Shift>
+static DecodeStatus decodeVLEDispSD4Operand(MCInst &Inst, uint64_t Imm,
+                                            int64_t Address,
+                                            const MCDisassembler *Decoder) {
+  Inst.addOperand(MCOperand::createImm((Imm & 0xF) << Shift));
+  return MCDisassembler::Success;
+}
+
 static DecodeStatus decodeCRBitMOperand(MCInst &Inst, uint64_t Imm,
                                         int64_t Address,
                                         const MCDisassembler *Decoder) {

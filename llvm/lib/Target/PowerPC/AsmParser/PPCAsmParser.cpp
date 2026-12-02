@@ -361,7 +361,9 @@ public:
   template <uint64_t N> bool isSImm() const {
     return Kind == Immediate && isInt<N>(getImm());
   }
+  bool isU5ImmX2() const { return isUImm<5>() && (getImm() & 1) == 0; }
   bool isU6ImmX2() const { return isUImm<6>() && (getImm() & 1) == 0; }
+  bool isU6ImmX4() const { return isUImm<6>() && (getImm() & 3) == 0; }
   bool isU7ImmX4() const { return isUImm<7>() && (getImm() & 3) == 0; }
   bool isU8ImmX8() const { return isUImm<8>() && (getImm() & 7) == 0; }
 
@@ -453,6 +455,10 @@ public:
   }
   bool isVLEAltGPRNumber() const {
     return isRegNumber() && getImm() >= 8 && getImm() < 24;
+  }
+  // OIM5 is an immediate in the range 1-32 (VLEPEM Table 3-2).
+  bool isVLEOImm5() const {
+    return Kind == Immediate && getImm() >= 1 && getImm() <= 32;
   }
 
   bool isCRBitMask() const {
