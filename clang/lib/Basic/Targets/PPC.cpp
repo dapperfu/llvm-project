@@ -63,6 +63,8 @@ bool PPCTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
       HasFutureVector = true;
     } else if (Feature == "+pcrelative-memops") {
       HasPCRelativeMemops = true;
+    } else if (Feature == "+vle") {
+      HasVLE = true;
     } else if (Feature == "+spe" || Feature == "+efpu2") {
       HasStrictFP = false;
       HasSPE = true;
@@ -409,6 +411,11 @@ void PPCTargetInfo::getTargetDefines(const LangOptions &Opts,
   }
   if (HasSPE)
     Builder.defineMacro("__SPE__");
+  // GCC compatibility: NXP GCC 4.9.4 defines both macros for -mvle.
+  if (HasVLE) {
+    Builder.defineMacro("__VLE__");
+    Builder.defineMacro("__PPCVLE__");
+  }
   if (HasSPE || FloatABI == SoftFloat)
     Builder.defineMacro("__NO_FPRS__");
   if (FloatABI == SoftFloat) {
@@ -627,6 +634,7 @@ bool PPCTargetInfo::hasFeature(StringRef Feature) const {
       .Case("pcrelative-memops", HasPCRelativeMemops)
       .Case("hard-float", FloatABI == HardFloat)
       .Case("spe", HasSPE)
+      .Case("vle", HasVLE)
       .Case("mma", HasMMA)
       .Case("rop-protect", HasROPProtect)
       .Case("quadword-atomics", HasQuadwordAtomics)
