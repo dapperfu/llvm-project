@@ -61,6 +61,21 @@ static uint64_t adjustFixupValue(MCContext &Ctx, const MCFixup &Fixup,
     }
   };
 
+  // VLE branch displacements are in halfwords (VLEPIM Rev. 1, Table 2-4).
+  auto checkVLEBrFixup = [&](unsigned Bits) {
+    int64_t SVal = int64_t(Value);
+    if ((Value & 1) != 0) {
+      Ctx.reportError(Fixup.getLoc(), "branch target not a multiple of two (" +
+                                          Twine(SVal) + ")");
+      return;
+    }
+    if (!isIntN(Bits + 1, Value))
+      Ctx.reportError(Fixup.getLoc(), "branch target out of range (" +
+                                          Twine(SVal) + " not between " +
+                                          Twine(minIntN(Bits) * 2) + " and " +
+                                          Twine(maxIntN(Bits) * 2) + ")");
+  };
+
   switch (Kind) {
   default:
     llvm_unreachable("Unknown fixup kind!");
@@ -99,6 +114,15 @@ static uint64_t adjustFixupValue(MCContext &Ctx, const MCFixup &Fixup,
     return ((Value >> 11) & 0x1f) << 21 | (Value & 0x7ff);
   case PPC::fixup_ppc_vle_sda21:
     return Value & 0x1fffff;
+  case PPC::fixup_ppc_vle_rel8:
+    checkVLEBrFixup(8);
+    return (Value >> 1) & 0xff;
+  case PPC::fixup_ppc_vle_rel15:
+    checkVLEBrFixup(15);
+    return Value & 0xfffe;
+  case PPC::fixup_ppc_vle_rel24:
+    checkVLEBrFixup(24);
+    return Value & 0x1fffffe;
   }
 }
 
@@ -109,6 +133,7 @@ static unsigned getFixupKindNumBytes(unsigned Kind) {
   case FK_Data_1:
     return 1;
   case FK_Data_2:
+  case PPC::fixup_ppc_vle_rel8:
   case PPC::fixup_ppc_half16:
   case PPC::fixup_ppc_half16ds:
   case PPC::fixup_ppc_half16dq:
@@ -122,6 +147,8 @@ static unsigned getFixupKindNumBytes(unsigned Kind) {
   case PPC::fixup_ppc_vle_split16a:
   case PPC::fixup_ppc_vle_split16d:
   case PPC::fixup_ppc_vle_sda21:
+  case PPC::fixup_ppc_vle_rel15:
+  case PPC::fixup_ppc_vle_rel24:
     return 4;
   case PPC::fixup_ppc_pcrel32:
   case PPC::fixup_ppc_imm32:
@@ -216,7 +243,10 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_half16dq", 0, 14, 0},
       {"fixup_ppc_vle_split16a", 0, 32, 0},
       {"fixup_ppc_vle_split16d", 0, 32, 0},
-      {"fixup_ppc_vle_sda21", 0, 32, 0}};
+      {"fixup_ppc_vle_sda21", 0, 32, 0},
+      {"fixup_ppc_vle_rel8", 8, 8, 0},
+      {"fixup_ppc_vle_rel15", 16, 15, 0},
+      {"fixup_ppc_vle_rel24", 7, 24, 0}};
   const static MCFixupKindInfo InfosLE[PPC::NumTargetFixupKinds] = {
       // name                    offset  bits  flags
       {"fixup_ppc_br24", 2, 24, 0},
@@ -234,7 +264,10 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_half16dq", 2, 14, 0},
       {"fixup_ppc_vle_split16a", 0, 32, 0},
       {"fixup_ppc_vle_split16d", 0, 32, 0},
-      {"fixup_ppc_vle_sda21", 0, 32, 0}};
+      {"fixup_ppc_vle_sda21", 0, 32, 0},
+      {"fixup_ppc_vle_rel8", 8, 8, 0},
+      {"fixup_ppc_vle_rel15", 16, 15, 0},
+      {"fixup_ppc_vle_rel24", 7, 24, 0}};
   // clang-format on
 
   // Fixup kinds from .reloc directive are like R_PPC_NONE/R_PPC64_NONE. They

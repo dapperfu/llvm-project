@@ -489,7 +489,11 @@ public:
         Info->get(Inst.getOpcode()).operands()[NumOps - 1].OperandType !=
             MCOI::OPERAND_PCREL)
       return false;
-    Target = Addr + Inst.getOperand(NumOps - 1).getImm() * Size;
+    // VLE branch displacements count halfwords (VLEPEM Table 3-2); the others
+    // count words.
+    uint64_t Scale =
+        Info->get(Inst.getOpcode()).TSFlags & PPCII::VLE ? 2 : Size;
+    Target = Addr + Inst.getOperand(NumOps - 1).getImm() * Scale;
     return true;
   }
 };

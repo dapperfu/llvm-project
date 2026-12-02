@@ -456,6 +456,16 @@ public:
   bool isVLEAltGPRNumber() const {
     return isRegNumber() && getImm() >= 8 && getImm() < 24;
   }
+  // BI32 names a bit of CR0-CR3 and BI16 a bit of CR0 (VLEPEM 2.3.2).
+  bool isVLECRBitNumber() const { return isCRBitNumber() && getCRBit() < 16; }
+  bool isVLECR0BitNumber() const { return isCRBitNumber() && getCRBit() < 4; }
+  // BD8, BD15 and BD24 hold signed halfword displacements (VLEPEM Table 3-2).
+  template <unsigned Width> bool isVLEBranchTarget() const {
+    if (Kind == Expression)
+      return true;
+    return Kind == Immediate && (getImm() & 1) == 0 &&
+           isInt<Width + 1>(getImm());
+  }
   // BF32 and BI32 name CR0-CR3 (VLEPEM 2.3.1.1, Table A-1).
   bool isVLECCRegNumber() const { return isCCRegNumber() && getCCReg() < 4; }
   // An SCI8 operand is a 32-bit value that F, SCL and UI8 can represent
@@ -691,6 +701,14 @@ public:
     // Create an MCOperand using the static helper function.
     MCOperand Op = MCOperand::createExpr(getExpr());
     addNegOperand(Inst, Op, Ctx);
+  }
+
+  void addVLEBranchTargetOperands(MCInst &Inst, unsigned N) const {
+    assert(N == 1 && "Invalid number of operands!");
+    if (Kind == Immediate)
+      Inst.addOperand(MCOperand::createImm(getImm() / 2));
+    else
+      Inst.addOperand(MCOperand::createExpr(getExpr()));
   }
 
   void addBranchTargetOperands(MCInst &Inst, unsigned N) const {

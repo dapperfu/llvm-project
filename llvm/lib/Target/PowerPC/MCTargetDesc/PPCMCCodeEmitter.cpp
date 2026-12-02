@@ -47,6 +47,9 @@ static void addFixup(SmallVectorImpl<MCFixup> &Fixups, uint32_t Offset,
   case PPC::fixup_ppc_brcond14:
   case PPC::fixup_ppc_pcrel34:
   case PPC::fixup_ppc_pcrel32:
+  case PPC::fixup_ppc_vle_rel8:
+  case PPC::fixup_ppc_vle_rel15:
+  case PPC::fixup_ppc_vle_rel24:
     PCRel = true;
   }
   Fixups.push_back(MCFixup::create(Offset, Value, Kind, PCRel));
@@ -233,6 +236,20 @@ PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
   unsigned Reg = getMachineOpValue(MI, MI.getOperand(OpNo), Fixups, STI);
   assert(Reg >= 8 && Reg < 24 && "Register is not an alternate VLE register");
   return Reg - 8;
+}
+
+// A VLE branch target: the displacement field holds halfwords (VLEPEM
+// Table 3-2).
+template <MCFixupKind Fixup>
+unsigned
+PPCMCCodeEmitter::getVLEBranchEncoding(const MCInst &MI, unsigned OpNo,
+                                       SmallVectorImpl<MCFixup> &Fixups,
+                                       const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  if (MO.isImm())
+    return getMachineOpValue(MI, MO, Fixups, STI);
+  addFixup(Fixups, 0, MO.getExpr(), Fixup);
+  return 0;
 }
 
 // The SI operand of e_add16i takes the usual 16-bit relocations at bits 16:31,

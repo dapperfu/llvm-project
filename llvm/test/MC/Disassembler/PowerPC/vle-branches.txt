@@ -1,0 +1,32 @@
+# RUN: llvm-mc --disassemble -triple=powerpc -mattr=+vle %s | FileCheck %s
+
+## VLE branches (VLEPEM Rev. 0, Appendix A and Table B-3). Displacements count
+## halfwords, and conditional branches print with the simplified mnemonics of
+## VLEPIM Rev. 1, Appendix A.5 and Table A-23.
+
+# CHECK: se_b .+4
+0xe8 0x02
+# CHECK: se_bl .-4
+0xe9 0xfe
+# CHECK: se_beq .+8
+0xe6 0x04
+# CHECK: se_ble .-8
+0xe1 0xfc
+# CHECK: e_b .-8
+0x79 0xff 0xff 0xf8
+# CHECK: e_bl .+8
+0x78 0x00 0x00 0x09
+# CHECK: e_beq 1, .+16
+0x7a 0x16 0x00 0x10
+# CHECK: e_bgtl 3, .-16
+0x7a 0x1d 0xff 0xf1
+# CHECK: e_bdnz .-4
+0x7a 0x20 0xff 0xfc
+# CHECK: e_bdz .+8
+0x7a 0x30 0x00 0x08
+
+## CTR-decrementing branches that also name a CR bit have no simplified form.
+# CHECK: e_bc 2, 1, .+8
+0x7a 0x21 0x00 0x08
+# CHECK: e_bc 3, 15, .+8
+0x7a 0x3f 0x00 0x08

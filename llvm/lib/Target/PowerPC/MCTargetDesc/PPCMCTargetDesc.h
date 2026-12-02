@@ -178,7 +178,10 @@ enum {
   /// This instruction produced a zero extended result.
   ZExt32To64 = 0x1 << (NewDef_Shift + 3),
   /// This instruction takes a register+immediate memory operand.
-  MemriOp = 0x1 << (NewDef_Shift + 4)
+  MemriOp = 0x1 << (NewDef_Shift + 4),
+  /// This is a Variable-Length Encoding (VLE) instruction: one of the e_ and
+  /// se_ instructions of the VLE Programming Environments Manual.
+  VLE = 0x1 << (NewDef_Shift + 5)
 };
 } // end namespace PPCII
 

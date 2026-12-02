@@ -73,6 +73,15 @@ static DecodeStatus decodeCondBrTarget(MCInst &Inst, unsigned Imm,
   return MCDisassembler::Success;
 }
 
+// VLE branch displacements are signed halfword counts (VLEPEM Table 3-2).
+template <unsigned Width>
+static DecodeStatus decodeVLEBranchTarget(MCInst &Inst, unsigned Imm,
+                                          uint64_t /*Address*/,
+                                          const MCDisassembler * /*Decoder*/) {
+  Inst.addOperand(MCOperand::createImm(SignExtend32<Width>(Imm)));
+  return MCDisassembler::Success;
+}
+
 static DecodeStatus decodeDirectBrTarget(MCInst &Inst, unsigned Imm,
                                          uint64_t /*Address*/,
                                          const MCDisassembler * /*Decoder*/) {
@@ -97,6 +106,19 @@ static DecodeStatus DecodeCRRCRegisterClass(MCInst &Inst, uint64_t RegNo,
                                             uint64_t Address,
                                             const MCDisassembler *Decoder) {
   return decodeRegisterClass(Inst, RegNo, CRRegs);
+}
+
+// BI32 names a bit of CR0-CR3 and BI16 a bit of CR0 (VLEPEM Table A-1).
+static DecodeStatus
+DecodeVLECRBITRCRegisterClass(MCInst &Inst, uint64_t RegNo, uint64_t Address,
+                              const MCDisassembler *Decoder) {
+  return decodeRegisterClass(Inst, RegNo, CRBITRegs);
+}
+
+static DecodeStatus
+DecodeVLECR0BITRCRegisterClass(MCInst &Inst, uint64_t RegNo, uint64_t Address,
+                               const MCDisassembler *Decoder) {
+  return decodeRegisterClass(Inst, RegNo, CRBITRegs);
 }
 
 // BF32 names CR0-CR3 (VLEPEM Table A-1).
