@@ -42,3 +42,10 @@ e_slwi 3, 4, 32
 
 # CHECK: [[#@LINE+1]]:9: error: invalid operand for instruction
 e_crand 32, 0, 0
+
+## e_li takes only a constant: VLEPIM Rev. 1 defines no relocation for the
+## LI20 field other than through e_add16i small-data relocations.
+# CHECK: [[#@LINE+1]]:9: error: invalid operand for instruction
+e_li 3, x
+# CHECK: [[#@LINE+1]]:9: error: invalid operand for instruction
+e_li 3, 524288

@@ -235,6 +235,30 @@ PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
   return Reg - 8;
 }
 
+// The SI operand of e_add16i takes the usual 16-bit relocations at bits 16:31,
+// and the VLE small-data relocations R_PPC_VLE_SDA21[_LO], which cover the
+// low21 field (bits 11:31, so rA as well) from the start of the instruction
+// (VLEPIM Rev. 1, Table 2-2, Table 2-5 and the note after it).
+uint64_t
+PPCMCCodeEmitter::getVLEAdd16IImmEncoding(const MCInst &MI, unsigned OpNo,
+                                          SmallVectorImpl<MCFixup> &Fixups,
+                                          const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  if (MO.isExpr()) {
+    const MCExpr *Expr = MO.getExpr();
+    if (const auto *Bin = dyn_cast<MCBinaryExpr>(Expr))
+      Expr = Bin->getLHS();
+    if (const auto *SRE = dyn_cast<MCSymbolRefExpr>(Expr)) {
+      uint16_t Spec = getSpecifier(SRE);
+      if (Spec == PPC::S_SDA21 || Spec == PPC::S_SDA21_LO) {
+        addFixup(Fixups, 0, MO.getExpr(), PPC::fixup_ppc_vle_sda21);
+        return 0;
+      }
+    }
+  }
+  return getImmEncoding<PPC::fixup_ppc_half16>(MI, OpNo, Fixups, STI);
+}
+
 unsigned
 PPCMCCodeEmitter::getVLESCI8Encoding(const MCInst &MI, unsigned OpNo,
                                      SmallVectorImpl<MCFixup> &Fixups,

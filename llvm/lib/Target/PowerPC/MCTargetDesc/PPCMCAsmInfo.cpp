@@ -80,6 +80,13 @@ constexpr EnumStringDef<MCAsmInfo::AtSpecifierKind> ELFAtSpecifierDefs[] = {
     {{"got@tprel@l"}, PPC::S_GOT_TPREL_LO},
     {{"got@tprel@pcrel"}, PPC::S_GOT_TPREL_PCREL},
     {{"local"}, PPC::S_LOCAL},
+    // VLE small-data relocations (VLEPIM Rev. 1, Table 2-4). The spellings
+    // follow GNU as.
+    {{"sda21"}, PPC::S_SDA21},
+    {{"sda21@l"}, PPC::S_SDA21_LO},
+    {{"sdarel@ha"}, PPC::S_SDAREL_HA},
+    {{"sdarel@h"}, PPC::S_SDAREL_HI},
+    {{"sdarel@l"}, PPC::S_SDAREL_LO},
     {{"notoc"}, PPC::S_NOTOC},
     {{"<<invalid>>"}, PPC::S_PCREL_OPT},
     {{"tls"}, PPC::S_TLS},

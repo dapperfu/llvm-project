@@ -406,6 +406,70 @@ unsigned PPCELFObjectWriter::getRelocType(const MCFixup &Fixup,
         break;
       }
       break;
+    // VLE relocations (VLEPIM Rev. 1, Table 2-4).
+    case PPC::fixup_ppc_vle_split16a:
+      switch (Spec) {
+      default:
+        reportError(Loc, "unsupported relocation type");
+        break;
+      case PPC::S_LO:
+        Type = ELF::R_PPC_VLE_LO16A;
+        break;
+      case PPC::S_HI:
+        Type = ELF::R_PPC_VLE_HI16A;
+        break;
+      case PPC::S_HA:
+        Type = ELF::R_PPC_VLE_HA16A;
+        break;
+      case PPC::S_SDAREL_LO:
+        Type = ELF::R_PPC_VLE_SDAREL_LO16A;
+        break;
+      case PPC::S_SDAREL_HI:
+        Type = ELF::R_PPC_VLE_SDAREL_HI16A;
+        break;
+      case PPC::S_SDAREL_HA:
+        Type = ELF::R_PPC_VLE_SDAREL_HA16A;
+        break;
+      }
+      break;
+    case PPC::fixup_ppc_vle_split16d:
+      switch (Spec) {
+      default:
+        reportError(Loc, "unsupported relocation type");
+        break;
+      case PPC::S_LO:
+        Type = ELF::R_PPC_VLE_LO16D;
+        break;
+      case PPC::S_HI:
+        Type = ELF::R_PPC_VLE_HI16D;
+        break;
+      case PPC::S_HA:
+        Type = ELF::R_PPC_VLE_HA16D;
+        break;
+      case PPC::S_SDAREL_LO:
+        Type = ELF::R_PPC_VLE_SDAREL_LO16D;
+        break;
+      case PPC::S_SDAREL_HI:
+        Type = ELF::R_PPC_VLE_SDAREL_HI16D;
+        break;
+      case PPC::S_SDAREL_HA:
+        Type = ELF::R_PPC_VLE_SDAREL_HA16D;
+        break;
+      }
+      break;
+    case PPC::fixup_ppc_vle_sda21:
+      switch (Spec) {
+      default:
+        reportError(Loc, "unsupported relocation type");
+        break;
+      case PPC::S_SDA21:
+        Type = ELF::R_PPC_VLE_SDA21;
+        break;
+      case PPC::S_SDA21_LO:
+        Type = ELF::R_PPC_VLE_SDA21_LO;
+        break;
+      }
+      break;
     case PPC::fixup_ppc_nofixup:
       switch (Spec) {
       default:

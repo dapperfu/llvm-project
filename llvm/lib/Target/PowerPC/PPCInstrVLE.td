@@ -445,9 +445,80 @@ def vlememd8 : Operand<iPTR> {
   let OperandType = "OPERAND_MEMORY";
 }
 
+// 16-bit immediates of the I16A and I16L forms. Their relocations use the
+// split16d and split16a fields (VLEPIM Rev. 1, Figure 2-2 and Table 2-4).
+def vles16imm16d : ImmediateRelocOp<i32, "S16Imm", 16,
+                                    "PPC::fixup_ppc_vle_split16d">;
+def vleu16imm16d : UImmediateRelocOp<i32, "U16Imm", 16,
+                                     "PPC::fixup_ppc_vle_split16d">;
+def vleu16imm16a : UImmediateRelocOp<i32, "U16Imm", 16,
+                                     "PPC::fixup_ppc_vle_split16a">;
+
+// The SI operand of e_add16i, which also takes the VLE small-data relocations
+// (VLEPIM Rev. 1, Table 2-5).
+def vleadd16iimm : Operand<i32> {
+  let PrintMethod = "printS16ImmOperand";
+  let EncoderMethod = "getVLEAdd16IImmEncoding";
+  let DecoderMethod = "decodeSImmOperand<16>";
+  let ParserMatchClass = S16Imm;
+  let OperandType = "OPERAND_IMMEDIATE";
+}
+
+// LI20 (VLEPEM Table 3-2): a 20-bit signed immediate for e_li.
+def PPCVLES20ImmAsmOperand : ImmediateAsmOperand<"isSImm<20>">;
+def vles20imm : Operand<i32> {
+  let PrintMethod = "printSImmOperand<20>";
+  let DecoderMethod = "decodeSImmOperand<20>";
+  let ParserMatchClass = PPCVLES20ImmAsmOperand;
+  let OperandType = "OPERAND_IMMEDIATE";
+}
+
 //===----------------------------------------------------------------------===//
 // 32-bit formats
 //===----------------------------------------------------------------------===//
+
+// I16A form (VLEPEM A.13, Figure A-12): OPCD 0:5, SI or UI bits 0:4 in 6:10,
+// RA 11:15, XO 16:20, SI or UI bits 5:15 in 21:31.
+class VLEForm_I16A<bits<5> xo, dag OOL, dag IOL, string asmstr,
+                   InstrItinClass itin>
+    : I<28, OOL, IOL, asmstr, itin> {
+  bits<5> RA;
+  bits<16> IMM;
+
+  let Inst{6...10} = IMM{15...11};
+  let Inst{11...15} = RA;
+  let Inst{16...20} = xo;
+  let Inst{21...31} = IMM{10...0};
+}
+
+// I16L form (VLEPEM A.14, Figure A-13): OPCD 0:5, RD 6:10, UI bits 0:4 in
+// 11:15, XO 16:20, UI bits 5:15 in 21:31.
+class VLEForm_I16L<bits<5> xo, dag OOL, dag IOL, string asmstr,
+                   InstrItinClass itin>
+    : I<28, OOL, IOL, asmstr, itin> {
+  bits<5> RT;
+  bits<16> IMM;
+
+  let Inst{6...10} = RT;
+  let Inst{11...15} = IMM{15...11};
+  let Inst{16...20} = xo;
+  let Inst{21...31} = IMM{10...0};
+}
+
+// LI20 form (VLEPEM A.17, Figure A-16; VLEPIM Rev. 1, Table 2-2 split20):
+// OPCD 0:5, RD 6:10, LI20 bits 4:8 in 11:15, XO 16, LI20 bits 0:3 in 17:20,
+// LI20 bits 9:19 in 21:31.
+class VLEForm_LI20<dag OOL, dag IOL, string asmstr, InstrItinClass itin>
+    : I<28, OOL, IOL, asmstr, itin> {
+  bits<5> RT;
+  bits<20> LI20;
+
+  let Inst{6...10} = RT;
+  let Inst{11...15} = LI20{15...11};
+  let Inst{16} = 0;
+  let Inst{17...20} = LI20{19...16};
+  let Inst{21...31} = LI20{10...0};
+}
 
 // D8 form (VLEPEM A.12, Figure A-11): OPCD 0:5, RD or RS 6:10, RA 11:15,
 // XO 16:23, D8 24:31.
@@ -591,7 +662,7 @@ def E_STMW : VLEForm_D8<0x09, (outs),
 let hasSideEffects = 0 in {
 // e_add16i (VLEPEM ch. 3; Table B-3: 1C000000): GPR(RD) <- GPR(RA) + EXTS(SI).
 // RA = 0 is not a special case.
-def E_ADD16I : DForm_2<7, (outs gprc:$RST), (ins gprc:$RA, s16imm:$D),
+def E_ADD16I : DForm_2<7, (outs gprc:$RST), (ins gprc:$RA, vleadd16iimm:$D),
                        "e_add16i $RST, $RA, $D", IIC_IntSimple, []>;
 
 // e_addi[.], e_addic[.], e_mulli, e_subfic[.] (VLEPEM ch. 3; Table B-3:
@@ -730,6 +801,70 @@ defm E_CRAND : VLECRLogical<257, "e_crand">;
 defm E_CREQV : VLECRLogical<289, "e_creqv">;
 defm E_CRORC : VLECRLogical<417, "e_crorc">;
 defm E_CROR : VLECRLogical<449, "e_cror">;
+}
+
+//===----------------------------------------------------------------------===//
+// 32-bit immediate instructions (I16A, I16L and LI20 forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// e_add2i., e_add2is, e_cmp16i, e_mull2i, e_cmpl16i, e_cmph16i, e_cmphl16i
+// (VLEPEM ch. 3; Table B-3: 70008800-7000B800). The two-operand forms
+// update RA; the compares set CR0.
+let Defs = [CR0] in
+def E_ADD2I_rec : VLEForm_I16A<0x11, (outs gprc:$RA),
+                               (ins gprc:$RAi, vles16imm16d:$IMM),
+                               "e_add2i. $RA, $IMM", IIC_IntGeneral>,
+                  RegConstraint<"$RAi = $RA">;
+def E_ADD2IS : VLEForm_I16A<0x12, (outs gprc:$RA),
+                            (ins gprc:$RAi, vles16imm16d:$IMM),
+                            "e_add2is $RA, $IMM", IIC_IntSimple>,
+               RegConstraint<"$RAi = $RA">;
+let Defs = [CR0] in
+def E_CMP16I : VLEForm_I16A<0x13, (outs), (ins gprc:$RA, vles16imm16d:$IMM),
+                            "e_cmp16i $RA, $IMM", IIC_IntCompare>;
+def E_MULL2I : VLEForm_I16A<0x14, (outs gprc:$RA),
+                            (ins gprc:$RAi, vles16imm16d:$IMM),
+                            "e_mull2i $RA, $IMM", IIC_IntMulLI>,
+               RegConstraint<"$RAi = $RA">;
+let Defs = [CR0] in {
+def E_CMPL16I : VLEForm_I16A<0x15, (outs), (ins gprc:$RA, vleu16imm16d:$IMM),
+                             "e_cmpl16i $RA, $IMM", IIC_IntCompare>;
+def E_CMPH16I : VLEForm_I16A<0x16, (outs), (ins gprc:$RA, vles16imm16d:$IMM),
+                             "e_cmph16i $RA, $IMM", IIC_IntCompare>;
+def E_CMPHL16I : VLEForm_I16A<0x17, (outs),
+                              (ins gprc:$RA, vleu16imm16d:$IMM),
+                              "e_cmphl16i $RA, $IMM", IIC_IntCompare>;
+}
+
+// e_or2i, e_and2i., e_or2is, e_lis, e_and2is. (VLEPEM ch. 3; Table B-3:
+// 7000C000-7000E800).
+def E_OR2I : VLEForm_I16L<0x18, (outs gprc:$RT),
+                          (ins gprc:$RTi, vleu16imm16a:$IMM),
+                          "e_or2i $RT, $IMM", IIC_IntSimple>,
+             RegConstraint<"$RTi = $RT">;
+let Defs = [CR0] in
+def E_AND2I_rec : VLEForm_I16L<0x19, (outs gprc:$RT),
+                               (ins gprc:$RTi, vleu16imm16a:$IMM),
+                               "e_and2i. $RT, $IMM", IIC_IntGeneral>,
+                  RegConstraint<"$RTi = $RT">;
+def E_OR2IS : VLEForm_I16L<0x1A, (outs gprc:$RT),
+                           (ins gprc:$RTi, vleu16imm16a:$IMM),
+                           "e_or2is $RT, $IMM", IIC_IntSimple>,
+              RegConstraint<"$RTi = $RT">;
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
+def E_LIS : VLEForm_I16L<0x1C, (outs gprc:$RT), (ins vleu16imm16a:$IMM),
+                         "e_lis $RT, $IMM", IIC_IntSimple>;
+let Defs = [CR0] in
+def E_AND2IS_rec : VLEForm_I16L<0x1D, (outs gprc:$RT),
+                                (ins gprc:$RTi, vleu16imm16a:$IMM),
+                                "e_and2is. $RT, $IMM", IIC_IntGeneral>,
+                   RegConstraint<"$RTi = $RT">;
+
+// e_li (VLEPEM ch. 3; Table B-3: 70000000).
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
+def E_LI : VLEForm_LI20<(outs gprc:$RT), (ins vles20imm:$LI20),
+                        "e_li $RT, $LI20", IIC_IntSimple>;
 }
 
 } // DecoderNamespace = "VLE", Predicates = [HasVLE]
