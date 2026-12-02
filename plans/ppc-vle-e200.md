@@ -206,8 +206,8 @@ Each milestone lands as a series of atomic commits with lit tests.
 | --- | --- |
 | M0 Plan | done |
 | M1 ELF/binary format | done (apuinfo emission moves to M3 item 8) |
-| M2 Features/cores/clang | in progress |
-| M3 MC layer | not started |
+| M2 Features/cores/clang | done |
+| M3 MC layer | next: 16-bit base class, C/R/RR forms, VLE GPR classes |
 | M4 Codegen | not started |
 | M5 Scheduling | not started |
 | M6 lld | not started |
