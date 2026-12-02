@@ -38,6 +38,26 @@ class VLEI16<dag OOL, dag IOL, string asmstr, InstrItinClass itin>
   let Itinerary = itin;
   let Predicates = [HasVLE];
 
+  // TSFlags use the layout of class I (PPCInstrFormats.td) and PPCII.
+  bits<1> PPC970_First = 0;
+  bits<1> PPC970_Single = 0;
+  bits<1> PPC970_Cracked = 0;
+  bits<3> PPC970_Unit = 0;
+  bits<1> XFormMemOp = 0;
+  bits<1> Prefixed = 0;
+  bits<1> SExt32To64 = 0;
+  bits<1> ZExt32To64 = 0;
+  bits<1> MemriOp = 0;
+  let TSFlags{0} = PPC970_First;
+  let TSFlags{1} = PPC970_Single;
+  let TSFlags{2} = PPC970_Cracked;
+  let TSFlags{5...3} = PPC970_Unit;
+  let TSFlags{6} = XFormMemOp;
+  let TSFlags{7} = Prefixed;
+  let TSFlags{8} = SExt32To64;
+  let TSFlags{9} = ZExt32To64;
+  let TSFlags{10} = MemriOp;
+
   // Fields used for relation models.
   string BaseName = "";
   bit Interpretation64Bit = 0;
@@ -196,4 +216,199 @@ def SE_ANDC : VLEForm_RR_tied<0x45, "se_andc $RX, $RY", IIC_IntGeneral>;
 def SE_AND : VLEForm_RR_tied<0x46, "se_and $RX, $RY", IIC_IntGeneral>;
 let Defs = [CR0] in
 def SE_AND_rec : VLEForm_RR_tied<0x47, "se_and. $RX, $RY", IIC_IntGeneral>;
+}
+
+//===----------------------------------------------------------------------===//
+// 16-bit immediate operands
+//===----------------------------------------------------------------------===//
+
+// OIM5 (VLEPEM Table 3-2): an immediate in the range 1-32, encoded as 0-31.
+def PPCVLEOImm5AsmOperand : ImmediateAsmOperand<"isVLEOImm5">;
+def vleoimm5 : Operand<i32> {
+  let PrintMethod = "printUImmOperand<6>";
+  let EncoderMethod = "getVLEOImm5Encoding";
+  let DecoderMethod = "decodeVLEOImm5Operand";
+  let ParserMatchClass = PPCVLEOImm5AsmOperand;
+  let OperandType = "OPERAND_IMMEDIATE";
+}
+
+// SD4 (VLEPEM Table 3-2): a 4-bit unsigned displacement, scaled by the size of
+// the access (byte, halfword or word) and added to GPR(RX). RX = 0 is not a
+// special case (VLEPEM Table 2-1).
+class VLEDispSD4<string name, int shift> : Operand<iPTR> {
+  let ParserMatchClass = !cast<AsmOperandClass>("PPC" # name # "Operand");
+  let EncoderMethod = "getVLEDispSD4Encoding<" # shift # ">";
+  let DecoderMethod = "decodeVLEDispSD4Operand<" # shift # ">";
+}
+def PPCDispSD4BOperand : AsmOperandClass {
+  let Name = "DispSD4B"; let PredicateMethod = "isUImm<4>";
+  let RenderMethod = "addImmOperands";
+}
+def PPCDispSD4HOperand : AsmOperandClass {
+  let Name = "DispSD4H"; let PredicateMethod = "isU5ImmX2";
+  let RenderMethod = "addImmOperands";
+}
+def PPCDispSD4WOperand : AsmOperandClass {
+  let Name = "DispSD4W"; let PredicateMethod = "isU6ImmX4";
+  let RenderMethod = "addImmOperands";
+}
+def dispSD4B : VLEDispSD4<"DispSD4B", 0>;
+def dispSD4H : VLEDispSD4<"DispSD4H", 1>;
+def dispSD4W : VLEDispSD4<"DispSD4W", 2>;
+
+class VLEMemSD4<Operand disp> : Operand<iPTR> {
+  let PrintMethod = "printMemRegImm";
+  let MIOperandInfo = (ops disp:$imm, vlegprc:$reg);
+  let OperandType = "OPERAND_MEMORY";
+}
+def vlememsd4b : VLEMemSD4<dispSD4B>;
+def vlememsd4h : VLEMemSD4<dispSD4H>;
+def vlememsd4w : VLEMemSD4<dispSD4W>;
+
+//===----------------------------------------------------------------------===//
+// 16-bit immediate formats
+//===----------------------------------------------------------------------===//
+
+// IM5 form (VLEPEM A.4, Figure A-3): OPCD 0:5, XO 6, UI5 7:11, RX 12:15.
+class VLEForm_IM5<bits<7> opcode, dag OOL, dag IOL, string asmstr,
+                  InstrItinClass itin>
+    : VLEI16<OOL, IOL, asmstr, itin> {
+  bits<5> UI5;
+  bits<4> RX;
+
+  let Inst{0...6} = opcode;
+  let Inst{7...11} = UI5;
+  let Inst{12...15} = RX;
+}
+
+// IM5 form with RX as both source and destination.
+class VLEForm_IM5_tied<bits<7> opcode, string asmstr, InstrItinClass itin>
+    : VLEForm_IM5<opcode, (outs vlegprc:$RX), (ins vlegprc:$RXi, u5imm:$UI5),
+                  asmstr, itin>,
+      RegConstraint<"$RXi = $RX">;
+
+// OIM5 form (VLEPEM A.5, Figure A-4): OPCD 0:5, XO or Rc 6, OIM5 7:11,
+// RX 12:15.
+class VLEForm_OIM5<bits<7> opcode, dag OOL, dag IOL, string asmstr,
+                   InstrItinClass itin>
+    : VLEI16<OOL, IOL, asmstr, itin> {
+  bits<5> OIM5;
+  bits<4> RX;
+
+  let Inst{0...6} = opcode;
+  let Inst{7...11} = OIM5;
+  let Inst{12...15} = RX;
+}
+
+class VLEForm_OIM5_tied<bits<7> opcode, string asmstr, InstrItinClass itin>
+    : VLEForm_OIM5<opcode, (outs vlegprc:$RX),
+                   (ins vlegprc:$RXi, vleoimm5:$OIM5), asmstr, itin>,
+      RegConstraint<"$RXi = $RX">;
+
+// IM7 form (VLEPEM A.6, Figure A-5; Table A-1): OPCD 0:4, UI7 5:11, RX 12:15.
+class VLEForm_IM7<bits<5> opcode, dag OOL, dag IOL, string asmstr,
+                  InstrItinClass itin>
+    : VLEI16<OOL, IOL, asmstr, itin> {
+  bits<7> UI7;
+  bits<4> RX;
+
+  let Inst{0...4} = opcode;
+  let Inst{5...11} = UI7;
+  let Inst{12...15} = RX;
+}
+
+// SD4 form (VLEPEM A.9, Figure A-8): OPCD 0:3, SD4 4:7, RZ 8:11, RX 12:15.
+class VLEForm_SD4<bits<4> opcode, dag OOL, dag IOL, string asmstr,
+                  InstrItinClass itin>
+    : VLEI16<OOL, IOL, asmstr, itin> {
+  bits<4> SD4;
+  bits<4> RZ;
+  bits<4> RX;
+
+  let Inst{0...3} = opcode;
+  let Inst{4...7} = SD4;
+  let Inst{8...11} = RZ;
+  let Inst{12...15} = RX;
+}
+
+class VLEForm_SD4_load<bits<4> opcode, Operand mem, string asmstr,
+                       InstrItinClass itin>
+    : VLEForm_SD4<opcode, (outs vlegprc:$RZ), (ins (mem $SD4, $RX):$addr),
+                  asmstr, itin>, MemriOp {
+  let mayLoad = 1;
+}
+
+class VLEForm_SD4_store<bits<4> opcode, Operand mem, string asmstr,
+                        InstrItinClass itin>
+    : VLEForm_SD4<opcode, (outs), (ins vlegprc:$RZ, (mem $SD4, $RX):$addr),
+                  asmstr, itin>, MemriOp {
+  let mayStore = 1;
+}
+
+//===----------------------------------------------------------------------===//
+// 16-bit register and immediate instructions (OIM5, IM5 and IM7 forms)
+//===----------------------------------------------------------------------===//
+
+let hasSideEffects = 0 in {
+// se_addi, se_cmpli, se_subi[.] (VLEPEM ch. 3; Table B-3: 2000, 2200, 2400).
+// Bit 6 of se_subi is Rc.
+def SE_ADDI : VLEForm_OIM5_tied<0x10, "se_addi $RX, $OIM5", IIC_IntSimple>;
+let Defs = [CR0] in
+def SE_CMPLI : VLEForm_OIM5<0x11, (outs), (ins vlegprc:$RX, vleoimm5:$OIM5),
+                            "se_cmpli $RX, $OIM5", IIC_IntCompare>;
+def SE_SUBI : VLEForm_OIM5_tied<0x12, "se_subi $RX, $OIM5", IIC_IntGeneral>;
+let Defs = [CR0] in
+def SE_SUBI_rec : VLEForm_OIM5_tied<0x13, "se_subi. $RX, $OIM5",
+                                    IIC_IntGeneral>;
+
+// se_cmpi, se_bmaski, se_andi (VLEPEM ch. 3; Table B-3: 2A00, 2C00, 2E00).
+let Defs = [CR0] in
+def SE_CMPI : VLEForm_IM5<0x15, (outs), (ins vlegprc:$RX, u5imm:$UI5),
+                          "se_cmpi $RX, $UI5", IIC_IntCompare>;
+def SE_BMASKI : VLEForm_IM5<0x16, (outs vlegprc:$RX), (ins u5imm:$UI5),
+                            "se_bmaski $RX, $UI5", IIC_IntSimple>;
+def SE_ANDI : VLEForm_IM5_tied<0x17, "se_andi $RX, $UI5", IIC_IntSimple>;
+
+// se_bclri, se_bgeni, se_bseti, se_btsti (VLEPEM ch. 3; Table B-3:
+// 6000-6600). UI5 numbers the bit from the most significant end.
+def SE_BCLRI : VLEForm_IM5_tied<0x30, "se_bclri $RX, $UI5", IIC_IntSimple>;
+def SE_BGENI : VLEForm_IM5<0x31, (outs vlegprc:$RX), (ins u5imm:$UI5),
+                           "se_bgeni $RX, $UI5", IIC_IntSimple>;
+def SE_BSETI : VLEForm_IM5_tied<0x32, "se_bseti $RX, $UI5", IIC_IntSimple>;
+let Defs = [CR0] in
+def SE_BTSTI : VLEForm_IM5<0x33, (outs), (ins vlegprc:$RX, u5imm:$UI5),
+                           "se_btsti $RX, $UI5", IIC_IntCompare>;
+
+// se_srwi, se_srawi, se_slwi (VLEPEM ch. 3; Table B-3: 6800, 6A00, 6C00).
+// se_srawi sets CA.
+def SE_SRWI : VLEForm_IM5_tied<0x34, "se_srwi $RX, $UI5", IIC_IntSimple>;
+let Defs = [CARRY] in
+def SE_SRAWI : VLEForm_IM5_tied<0x35, "se_srawi $RX, $UI5", IIC_IntShift>;
+def SE_SLWI : VLEForm_IM5_tied<0x36, "se_slwi $RX, $UI5", IIC_IntSimple>;
+
+// se_li (VLEPEM ch. 3; Table B-3: 4800): GPR(RX) <- zero-extended UI7.
+let isReMaterializable = 1, isAsCheapAsAMove = 1, isMoveImm = 1 in
+def SE_LI : VLEForm_IM7<0x09, (outs vlegprc:$RX), (ins u7imm:$UI7),
+                        "se_li $RX, $UI7", IIC_IntSimple>;
+}
+
+//===----------------------------------------------------------------------===//
+// 16-bit loads and stores (SD4 form)
+//===----------------------------------------------------------------------===//
+
+// se_lbz, se_stb, se_lhz, se_sth, se_lwz, se_stw (VLEPEM ch. 3; Table B-3:
+// 8000-D000).
+let hasSideEffects = 0 in {
+def SE_LBZ : VLEForm_SD4_load<0x8, vlememsd4b, "se_lbz $RZ, $addr",
+                              IIC_LdStLoad>;
+def SE_STB : VLEForm_SD4_store<0x9, vlememsd4b, "se_stb $RZ, $addr",
+                               IIC_LdStStore>;
+def SE_LHZ : VLEForm_SD4_load<0xA, vlememsd4h, "se_lhz $RZ, $addr",
+                              IIC_LdStLoad>;
+def SE_STH : VLEForm_SD4_store<0xB, vlememsd4h, "se_sth $RZ, $addr",
+                               IIC_LdStStore>;
+def SE_LWZ : VLEForm_SD4_load<0xC, vlememsd4w, "se_lwz $RZ, $addr",
+                              IIC_LdStLoad>;
+def SE_STW : VLEForm_SD4_store<0xD, vlememsd4w, "se_stw $RZ, $addr",
+                               IIC_LdStStore>;
 }

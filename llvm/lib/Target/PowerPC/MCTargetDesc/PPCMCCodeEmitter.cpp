@@ -235,6 +235,31 @@ PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
   return Reg - 8;
 }
 
+// OIM5 holds an immediate in the range 1-32 encoded as 0-31 (VLEPEM
+// Table 3-2).
+unsigned
+PPCMCCodeEmitter::getVLEOImm5Encoding(const MCInst &MI, unsigned OpNo,
+                                      SmallVectorImpl<MCFixup> &Fixups,
+                                      const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  assert(MO.isImm() && MO.getImm() >= 1 && MO.getImm() <= 32 &&
+         "Invalid OIM5 operand");
+  return MO.getImm() - 1;
+}
+
+// SD4 holds a displacement scaled by the size of the access (VLEPEM
+// Table 3-2).
+template <unsigned Shift>
+unsigned
+PPCMCCodeEmitter::getVLEDispSD4Encoding(const MCInst &MI, unsigned OpNo,
+                                        SmallVectorImpl<MCFixup> &Fixups,
+                                        const MCSubtargetInfo &STI) const {
+  const MCOperand &MO = MI.getOperand(OpNo);
+  assert(MO.isImm() && "Expecting an immediate SD4 displacement");
+  assert((isShiftedUInt<4, Shift>(MO.getImm())) && "Invalid SD4 displacement");
+  return MO.getImm() >> Shift;
+}
+
 template <MCFixupKind Fixup>
 uint64_t PPCMCCodeEmitter::getImmEncoding(const MCInst &MI, unsigned OpNo,
                                           SmallVectorImpl<MCFixup> &Fixups,

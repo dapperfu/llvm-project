@@ -1,0 +1,85 @@
+# RUN: llvm-mc --disassemble -triple=powerpc -mattr=+vle %s | FileCheck %s
+
+## 16-bit VLE instructions in the OIM5, IM5, IM7 and SD4 forms (VLEPEM Rev. 0,
+## Appendix A and Table B-3).
+
+# CHECK: se_addi 3, 1
+0x20 0x03
+
+# CHECK: se_addi 31, 32
+0x21 0xff
+
+# CHECK: se_cmpli 0, 1
+0x22 0x00
+
+# CHECK: se_cmpli 24, 17
+0x23 0x08
+
+# CHECK: se_subi 7, 32
+0x25 0xf7
+
+# CHECK: se_subi. 25, 1
+0x26 0x09
+
+# CHECK: se_cmpi 3, 0
+0x2a 0x03
+
+# CHECK: se_cmpi 4, 31
+0x2b 0xf4
+
+# CHECK: se_bmaski 5, 0
+0x2c 0x05
+
+# CHECK: se_bmaski 6, 16
+0x2d 0x06
+
+# CHECK: se_andi 7, 31
+0x2f 0xf7
+
+# CHECK: se_bclri 24, 0
+0x60 0x08
+
+# CHECK: se_bgeni 25, 31
+0x63 0xf9
+
+# CHECK: se_bseti 26, 15
+0x64 0xfa
+
+# CHECK: se_btsti 27, 1
+0x66 0x1b
+
+# CHECK: se_srwi 28, 3
+0x68 0x3c
+
+# CHECK: se_srawi 29, 31
+0x6b 0xfd
+
+# CHECK: se_slwi 30, 1
+0x6c 0x1e
+
+# CHECK: se_li 3, 0
+0x48 0x03
+
+# CHECK: se_li 31, 127
+0x4f 0xff
+
+# CHECK: se_lbz 3, 0(4)
+0x80 0x34
+
+# CHECK: se_lbz 31, 15(24)
+0x8f 0xf8
+
+# CHECK: se_stb 0, 7(1)
+0x97 0x01
+
+# CHECK: se_lhz 3, 30(4)
+0xaf 0x34
+
+# CHECK: se_sth 5, 2(6)
+0xb1 0x56
+
+# CHECK: se_lwz 7, 60(24)
+0xcf 0x78
+
+# CHECK: se_stw 31, 4(0)
+0xd1 0xf0
