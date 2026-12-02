@@ -322,6 +322,13 @@ static unsigned parseSectionFlags(const Triple &TT, StringRef flagsStr,
         return -1U;
       flags |= ELF::SHF_X86_64_LARGE;
       break;
+    case 'v':
+      // PowerPC VLE code section (VLE Programming Interface Manual, Rev. 1,
+      // section 2.2.2). The letter follows GNU as.
+      if (TT.getArch() != Triple::ppc)
+        return -1U;
+      flags |= ELF::SHF_PPC_VLE;
+      break;
     case 'R':
       if (TT.isOSSolaris())
         flags |= ELF::SHF_SUNW_NODISCARD;

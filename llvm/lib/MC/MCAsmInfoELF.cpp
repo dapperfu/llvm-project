@@ -145,6 +145,9 @@ void MCAsmInfoELF::printSwitchToSection(const MCSection &Section,
   } else if (Arch == Triple::hexagon) {
     if (Sec.Flags & ELF::SHF_HEX_GPREL)
       OS << 's';
+  } else if (Arch == Triple::ppc) {
+    if (Sec.Flags & ELF::SHF_PPC_VLE)
+      OS << 'v';
   } else if (Arch == Triple::x86_64) {
     if (Sec.Flags & ELF::SHF_X86_64_LARGE)
       OS << 'l';
