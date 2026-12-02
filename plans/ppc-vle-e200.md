@@ -75,13 +75,20 @@ These documents are cited by the manuals above but are not in `reference/`:
    primary opcode 31 and opcode 4) are marked with a new TSFlags bit, `VLE`
    shared. In a VLE section the asm parser and disassembler accept only `e_`
    and `se_` instructions plus those shared ones.
-4. **VLE mode is a section property** (`SHF_PPC_VLE`, VLEPIM 2.2.2).
-   - The asm parser tracks it per section.
-   - The ELF streamer sets `SHF_PPC_VLE` on sections that receive VLE
-     instructions.
-   - The disassembler takes VLE mode from the subtarget (`+vle`).
-   - llvm-objdump picks that mode per section from `SHF_PPC_VLE`.
-5. **Codegen** follows the microMIPS model in the Mips backend:
+4. **VLE mode follows the subtarget (`+vle`), as GNU as `-mvle` does.**
+   - With `+vle` the asm parser accepts `e_`/`se_` instructions and the
+     shared Book E instructions, and rejects the rest. GNU as behaves the
+     same way: under `-mvle`, `addi`, `li` and `blr` are "unrecognized
+     opcode", `add` and `mr` assemble unchanged, and `nop` becomes `se_nop`.
+   - The ELF streamer sets `SHF_PPC_VLE` (VLEPIM 2.2.2) on every section that
+     receives an instruction, and emits `.PPC.EMB.apuinfo` (VLEPIM 2.2.1).
+     GNU as does the same, including for sections declared without `v`.
+   - The disassembler takes VLE mode from the subtarget. llvm-objdump picks it
+     per section from `SHF_PPC_VLE`.
+5. **e200z6 is modelled without VLE.** `E200Z6_RM.pdf` (Rev. 0, 2004/2006)
+   never mentions VLE. `-mcpu=e200z6 -mvle` is accepted, because features are
+   orthogonal, but it is not backed by the manual.
+6. **Codegen** follows the microMIPS model in the Mips backend:
    - ISel patterns for VLE instructions are predicated `HasVLE`.
    - Book E instructions that have no VLE encoding get `NotVLE` where a VLE
      pattern replaces them.
@@ -198,8 +205,8 @@ Each milestone lands as a series of atomic commits with lit tests.
 | Milestone | State |
 | --- | --- |
 | M0 Plan | done |
-| M1 ELF/binary format | in progress |
-| M2 Features/cores/clang | not started |
+| M1 ELF/binary format | done (apuinfo emission moves to M3 item 8) |
+| M2 Features/cores/clang | in progress |
 | M3 MC layer | not started |
 | M4 Codegen | not started |
 | M5 Scheduling | not started |
