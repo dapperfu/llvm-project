@@ -213,6 +213,16 @@ public:
 
   bool writeNopData(raw_ostream &OS, uint64_t Count,
                     const MCSubtargetInfo *STI) const override {
+    // VLE code is halfword aligned and is padded with se_nop (se_or 0, 0;
+    // VLEPIM Rev. 1, Table A-23), as GNU as -mvle does. An odd byte, which can
+    // only follow data, is zero.
+    if (STI && STI->hasFeature(PPC::FeatureVLE)) {
+      OS.write_zeros(Count % 2);
+      for (uint64_t I = 0; I != Count / 2; ++I)
+        support::endian::write<uint16_t>(OS, 0x4400, Endian);
+      return true;
+    }
+
     uint64_t NumNops = Count / 4;
     for (uint64_t i = 0; i != NumNops; ++i)
       support::endian::write<uint32_t>(OS, 0x60000000, Endian);
