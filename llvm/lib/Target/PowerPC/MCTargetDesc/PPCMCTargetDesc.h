@@ -58,6 +58,11 @@ std::optional<unsigned> encodeVLESCI8(uint32_t Value);
 /// Return the 32-bit value of the VLE SCI8 field \p Field (VLEPEM Table 3-2).
 uint32_t decodeVLESCI8(unsigned Field);
 
+/// Return true if the 32-bit Book E instruction word \p Insn has the same
+/// encoding in VLE code, that is, it is one of the non-VLE rows of VLEPEM
+/// Table B-3.
+bool isVLESharedInstr(uint32_t Insn);
+
 } // namespace PPC
 
 MCCodeEmitter *createPPCMCCodeEmitter(const MCInstrInfo &MCII,

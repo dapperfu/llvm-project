@@ -18,6 +18,7 @@
 #include "PPCTargetStreamer.h"
 #include "PPCXCOFFStreamer.h"
 #include "TargetInfo/PowerPCTargetInfo.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/BinaryFormat/ELF.h"
@@ -134,6 +135,20 @@ std::optional<unsigned> PPC::encodeVLESCI8(uint32_t Value) {
       return 1 << 10 | SCL << 8 | UI8;
   }
   return std::nullopt;
+}
+
+bool PPC::isVLESharedInstr(uint32_t Insn) {
+  struct SharedInstr {
+    uint32_t Opcode;
+    uint32_t Mask;
+  };
+  static constexpr SharedInstr SharedInstrs[] = {
+#define PPC_VLE_SHARED(Form, Opcode, Mask, Mnemonic) {Opcode, Mask},
+#include "PPCVLESharedInstrs.def"
+  };
+  return llvm::any_of(SharedInstrs, [Insn](const SharedInstr &I) {
+    return (Insn & I.Mask) == I.Opcode;
+  });
 }
 
 uint32_t PPC::decodeVLESCI8(unsigned Field) {

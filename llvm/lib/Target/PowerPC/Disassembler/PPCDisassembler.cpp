@@ -488,6 +488,10 @@ DecodeStatus PPCDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
         decodeInstruction(DecoderTableVLE32, MI, Inst, Address, this, STI);
     if (Result != MCDisassembler::Fail)
       return Result;
+    // Other than the VLE instructions, VLE code has only the Book E
+    // instructions whose encoding it keeps (VLEPEM 2.2.1 and Table B-3).
+    if (!PPC::isVLESharedInstr(Inst))
+      return MCDisassembler::Fail;
   }
 
   if (STI.hasFeature(PPC::FeatureSPE)) {

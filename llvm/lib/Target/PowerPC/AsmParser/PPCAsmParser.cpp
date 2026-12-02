@@ -12,6 +12,7 @@
 #include "PPCInstrInfo.h"
 #include "TargetInfo/PowerPCTargetInfo.h"
 #include "llvm/ADT/Twine.h"
+#include "llvm/MC/MCCodeEmitter.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
@@ -25,6 +26,7 @@
 #include "llvm/MC/MCSymbolELF.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/Endian.h"
 #include "llvm/Support/SourceMgr.h"
 #include "llvm/Support/raw_ostream.h"
 
@@ -102,6 +104,8 @@ struct PPCOperand;
 
 class PPCAsmParser : public MCTargetAsmParser {
   const bool IsPPC64;
+  // Encodes Book E instructions to check whether VLE code may use them.
+  std::unique_ptr<MCCodeEmitter> CodeEmitter;
 
   void Warning(SMLoc L, const Twine &Msg) { getParser().Warning(L, Msg); }
 
@@ -133,6 +137,9 @@ class PPCAsmParser : public MCTargetAsmParser {
 
   void processInstruction(MCInst &Inst, const OperandVector &Ops);
 
+  bool isAvailableInVLE(const MCInst &Inst);
+  unsigned checkTargetMatchPredicate(MCInst &Inst) override;
+
   /// @name Auto-generated Match Functions
   /// {
 
@@ -141,6 +148,9 @@ class PPCAsmParser : public MCTargetAsmParser {
 
   /// }
 
+  enum PPCMatchResultTy {
+    Match_NotAvailableInVLE = FIRST_TARGET_MATCH_RESULT_TY,
+  };
 
 public:
   PPCAsmParser(const MCSubtargetInfo &STI, MCAsmParser &,
@@ -1341,6 +1351,37 @@ static bool validateMemOp(const OperandVector &Operands, bool isMemriOp) {
   return true;
 }
 
+// In VLE code, an instruction must be a VLE instruction or a Book E
+// instruction whose encoding VLE keeps (VLEPEM 2.2.1 and Table B-3). As with
+// GNU as -mvle, the others are rejected.
+bool PPCAsmParser::isAvailableInVLE(const MCInst &Inst) {
+  const MCInstrDesc &Desc = MII.get(Inst.getOpcode());
+  if (Desc.TSFlags & PPCII::VLE)
+    return true;
+  // Assembler pseudos are checked once processInstruction has expanded them.
+  if (Desc.isPseudo())
+    return true;
+  if (Desc.getSize() != 4)
+    return false;
+
+  if (!CodeEmitter)
+    CodeEmitter.reset(createPPCMCCodeEmitter(MII, getContext()));
+  SmallVector<char, 4> Code;
+  SmallVector<MCFixup, 4> Fixups;
+  CodeEmitter->encodeInstruction(Inst, Code, Fixups, getSTI());
+  uint32_t Insn = support::endian::read32(
+      Code.data(), getSTI().getTargetTriple().isLittleEndian()
+                       ? llvm::endianness::little
+                       : llvm::endianness::big);
+  return PPC::isVLESharedInstr(Insn);
+}
+
+unsigned PPCAsmParser::checkTargetMatchPredicate(MCInst &Inst) {
+  if (getSTI().hasFeature(PPC::FeatureVLE) && !isAvailableInVLE(Inst))
+    return Match_NotAvailableInVLE;
+  return Match_Success;
+}
+
 bool PPCAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
                                            OperandVector &Operands,
                                            MCStreamer &Out, uint64_t &ErrorInfo,
@@ -1354,11 +1395,15 @@ bool PPCAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
       return Error(IDLoc, "invalid operand for instruction");
     // Post-process instructions (typically extended mnemonics)
     processInstruction(Inst, Operands);
+    if (getSTI().hasFeature(PPC::FeatureVLE) && !isAvailableInVLE(Inst))
+      return Error(IDLoc, "instruction is not available in VLE code");
     Inst.setLoc(IDLoc);
     Out.emitInstruction(Inst, getSTI());
     return false;
   case Match_MissingFeature:
     return Error(IDLoc, "instruction use requires an option to be enabled");
+  case Match_NotAvailableInVLE:
+    return Error(IDLoc, "instruction is not available in VLE code");
   case Match_MnemonicFail: {
     FeatureBitset FBS = ComputeAvailableFeatures(getSTI().getFeatureBits());
     std::string Suggestion = PPCMnemonicSpellCheck(
