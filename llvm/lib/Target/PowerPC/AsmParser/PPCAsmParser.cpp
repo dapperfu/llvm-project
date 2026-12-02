@@ -446,6 +446,15 @@ public:
 
   bool isEvenRegNumber() const { return isRegNumber() && (getImm() & 1) == 0; }
 
+  // GPRs that the 16-bit VLE formats can name (VLEPEM Table A-1): RX, RY and
+  // RZ name GPR0-GPR7 and GPR24-GPR31, ARX and ARY name GPR8-GPR23.
+  bool isVLEGPRNumber() const {
+    return isRegNumber() && (getImm() < 8 || getImm() >= 24);
+  }
+  bool isVLEAltGPRNumber() const {
+    return isRegNumber() && getImm() >= 8 && getImm() < 24;
+  }
+
   bool isCRBitMask() const {
     return Kind == Immediate && isUInt<8>(getImm()) &&
            llvm::has_single_bit<uint32_t>(getImm());
@@ -461,6 +470,14 @@ public:
   void addRegGPRCOperands(MCInst &Inst, unsigned N) const {
     assert(N == 1 && "Invalid number of operands!");
     Inst.addOperand(MCOperand::createReg(RRegs[getRegNum()]));
+  }
+
+  void addRegVLEGPRCOperands(MCInst &Inst, unsigned N) const {
+    addRegGPRCOperands(Inst, N);
+  }
+
+  void addRegVLEAltGPRCOperands(MCInst &Inst, unsigned N) const {
+    addRegGPRCOperands(Inst, N);
   }
 
   void addRegGPRC_NOR0Operands(MCInst &Inst, unsigned N) const {

@@ -211,6 +211,30 @@ PPCMCCodeEmitter::getVSRpEvenEncoding(const MCInst &MI, unsigned OpNo,
   return RegBits;
 }
 
+// The RX, RY and RZ fields of the 16-bit VLE formats encode GPR0-GPR7 as 0-7
+// and GPR24-GPR31 as 8-15 (VLEPEM Table A-1).
+unsigned PPCMCCodeEmitter::getVLEGPREncoding(const MCInst &MI, unsigned OpNo,
+                                             SmallVectorImpl<MCFixup> &Fixups,
+                                             const MCSubtargetInfo &STI) const {
+  assert(MI.getOperand(OpNo).isReg() && "Operand should be a register");
+  unsigned Reg = getMachineOpValue(MI, MI.getOperand(OpNo), Fixups, STI);
+  assert((Reg < 8 || (Reg >= 24 && Reg < 32)) &&
+         "Register not encodable in a 16-bit VLE instruction");
+  return Reg < 8 ? Reg : Reg - 16;
+}
+
+// The ARX and ARY fields of the 16-bit VLE formats encode GPR8-GPR23 as 0-15
+// (VLEPEM Table A-1).
+unsigned
+PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
+                                       SmallVectorImpl<MCFixup> &Fixups,
+                                       const MCSubtargetInfo &STI) const {
+  assert(MI.getOperand(OpNo).isReg() && "Operand should be a register");
+  unsigned Reg = getMachineOpValue(MI, MI.getOperand(OpNo), Fixups, STI);
+  assert(Reg >= 8 && Reg < 24 && "Register is not an alternate VLE register");
+  return Reg - 8;
+}
+
 template <MCFixupKind Fixup>
 uint64_t PPCMCCodeEmitter::getImmEncoding(const MCInst &MI, unsigned OpNo,
                                           SmallVectorImpl<MCFixup> &Fixups,
@@ -490,6 +514,10 @@ void PPCMCCodeEmitter::encodeInstruction(const MCInst &MI,
       IsLittleEndian ? llvm::endianness::little : llvm::endianness::big;
   switch (Size) {
   case 0:
+    break;
+  case 2:
+    // A 16-bit VLE instruction (VLEPEM A.1).
+    support::endian::write<uint16_t>(CB, Bits, E);
     break;
   case 4:
     support::endian::write<uint32_t>(CB, Bits, E);

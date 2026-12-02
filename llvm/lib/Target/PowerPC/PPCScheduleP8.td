@@ -19,7 +19,7 @@ def P8Model : SchedMachineModel {
   // TODO: Due to limitation of instruction definitions, non-P8 instructions
   // are required to be listed here. Change this after it got fixed.
   let CompleteModel = 0;
-  let UnsupportedFeatures = [HasSPE, PrefixInstrs, MMA,
+  let UnsupportedFeatures = [HasSPE, HasVLE, PrefixInstrs, MMA,
                              PairedVectorMemops, PCRelativeMemops,
                              IsISA3_0, IsISA3_1, IsISAFuture];
 }
