@@ -542,8 +542,12 @@ bool PPCTargetInfo::initFeatureMap(
   std::optional<llvm::StringMap<bool>> FeaturesOpt =
       llvm::PPC::getPPCDefaultTargetFeatures(TheTriple,
                                              llvm::PPC::normalizeCPUName(CPU));
-  if (FeaturesOpt)
+  if (FeaturesOpt) {
     Features = FeaturesOpt.value();
+    // A core with no floating-point unit at all, such as e200z1, is soft-float.
+    if (!Features.lookup("hard-float"))
+      Features["hard-float"] = false;
+  }
 
   if (!ppcUserFeaturesCheck(Diags, FeaturesVec))
     return false;
@@ -617,6 +621,7 @@ bool PPCTargetInfo::hasFeature(StringRef Feature) const {
       .Case("power9-vector", HasP9Vector)
       .Case("power10-vector", HasP10Vector)
       .Case("pcrelative-memops", HasPCRelativeMemops)
+      .Case("hard-float", FloatABI == HardFloat)
       .Case("spe", HasSPE)
       .Case("mma", HasMMA)
       .Case("rop-protect", HasROPProtect)
