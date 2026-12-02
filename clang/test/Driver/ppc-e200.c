@@ -1,4 +1,4 @@
-/// e200 cores.
+/// e200 cores and the PowerPC Variable-Length Encoding (VLE) option.
 
 // RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z1 2>&1 | \
 // RUN:   FileCheck %s --check-prefixes=Z1,SOFT
@@ -28,3 +28,9 @@
 // RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z4 \
 // RUN:   -msoft-float 2>&1 | FileCheck %s --check-prefix=SOFT
 
+// RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z4 -mvle \
+// RUN:   2>&1 | FileCheck %s --check-prefix=VLE
+// RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z4 -mvle \
+// RUN:   -mno-vle 2>&1 | FileCheck %s --check-prefix=NOVLE
+// VLE: "-target-feature" "+vle"
+// NOVLE: "-target-feature" "-vle"

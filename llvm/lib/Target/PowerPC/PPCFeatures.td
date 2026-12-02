@@ -139,6 +139,13 @@ def FeatureMSYNC     : SubtargetFeature<"msync", "HasOnlyMSYNC", "true",
                               [FeatureBookE]>;
 def FeatureE500      : SubtargetFeature<"e500", "IsE500", "true",
                                         "Enable E500/E500mc instructions">;
+// The Variable-Length Encoding (VLE) category: the 16- and 32-bit e_ and se_
+// instructions of the VLE Programming Environments Manual (VLEPEM), Rev. 0.
+// Code is generated in VLE when this is set, as with GCC's -mvle. Selecting a
+// core that can run VLE pages does not set it, because those cores also run
+// Book E pages (VLEPEM 2.2).
+def FeatureVLE       : SubtargetFeature<"vle", "HasVLE", "true",
+                         "Enable Variable-Length Encoding (VLE) instructions">;
 def FeatureSecurePlt : SubtargetFeature<"secure-plt","IsSecurePlt", "true",
                                         "Enable secure plt mode">;
 def FeaturePPC4xx    : SubtargetFeature<"ppc4xx", "IsPPC4xx", "true",
@@ -389,6 +396,9 @@ def IsPPC4xx  : Predicate<"Subtarget->isPPC4xx()">;
 def IsPPC6xx  : Predicate<"Subtarget->isPPC6xx()">;
 def IsE500  : Predicate<"Subtarget->isE500()">;
 def HasSPE  : Predicate<"Subtarget->hasSPE()">;
+def HasVLE  : Predicate<"Subtarget->hasVLE()">,
+              AssemblerPredicate<(all_of FeatureVLE), "vle">;
+def NotVLE  : Predicate<"!Subtarget->hasVLE()">;
 def HasICBT : Predicate<"Subtarget->hasICBT()">;
 def HasPartwordAtomics : Predicate<"Subtarget->hasPartwordAtomics()">;
 def HasQuadwordAtomics : Predicate<"Subtarget->hasQuadwordAtomics()">;
