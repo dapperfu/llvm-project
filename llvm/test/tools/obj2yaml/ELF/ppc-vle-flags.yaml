@@ -1,0 +1,45 @@
+## Check that yaml2obj and obj2yaml handle the PowerPC VLE section and segment
+## flags SHF_PPC_VLE and PF_PPC_VLE (0x10000000), defined by the VLE
+## Programming Interface Manual, Rev. 1, section 2.2.2.
+
+# RUN: yaml2obj -DMACHINE=EM_PPC %s -o %t.ppc
+# RUN: obj2yaml %t.ppc | FileCheck %s
+
+# CHECK:      ProgramHeaders:
+# CHECK-NEXT:   - Type:            PT_LOAD
+# CHECK-NEXT:     Flags:           [ PF_X, PF_R, PF_PPC_VLE ]
+# CHECK:      Sections:
+# CHECK-NEXT:   - Name:            .text_vle
+# CHECK-NEXT:     Type:            SHT_PROGBITS
+# CHECK-NEXT:     Flags:           [ SHF_ALLOC, SHF_EXECINSTR, SHF_PPC_VLE ]
+
+## The bit is processor-specific, so the names are not known for other machines.
+
+# RUN: not yaml2obj -DMACHINE=EM_PPC64 -DPF=PF_W %s 2>&1 | \
+# RUN:   FileCheck %s --check-prefix=SHF-ERR
+# SHF-ERR: error: unknown bit value
+# SHF-ERR-NEXT: Flags: [ SHF_ALLOC, SHF_EXECINSTR, SHF_PPC_VLE ]
+
+# RUN: not yaml2obj -DMACHINE=EM_PPC64 -DSHF=SHF_WRITE %s 2>&1 | \
+# RUN:   FileCheck %s --check-prefix=PF-ERR
+# PF-ERR: error: unknown bit value
+# PF-ERR-NEXT: Flags: [ PF_X, PF_R, PF_PPC_VLE ]
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2MSB
+  Type:    ET_EXEC
+  Machine: [[MACHINE]]
+Sections:
+  - Name:    .text_vle
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR, [[SHF=SHF_PPC_VLE]] ]
+    Address: 0x1000
+    Size:    0x4
+ProgramHeaders:
+  - Type:     PT_LOAD
+    Flags:    [ PF_X, PF_R, [[PF=PF_PPC_VLE]] ]
+    FirstSec: .text_vle
+    LastSec:  .text_vle
+    VAddr:    0x1000
