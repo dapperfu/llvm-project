@@ -82,6 +82,10 @@ public:
                           const MCSubtargetInfo &STI, raw_ostream &O);
   void printImmZeroOperand(const MCInst *MI, unsigned OpNo,
                            const MCSubtargetInfo &STI, raw_ostream &O);
+  void printVLEBranchOperand(const MCInst *MI, uint64_t Address, unsigned OpNo,
+                             const MCSubtargetInfo &STI, raw_ostream &O);
+  bool printVLECondBranch(const MCInst *MI, uint64_t Address,
+                          const MCSubtargetInfo &STI, raw_ostream &O);
   void printBranchOperand(const MCInst *MI, uint64_t Address, unsigned OpNo,
                           const MCSubtargetInfo &STI, raw_ostream &O);
   void printAbsBranchOperand(const MCInst *MI, unsigned OpNo,

@@ -124,6 +124,19 @@ unsigned PPCELFObjectWriter::getRelocType(const MCFixup &Fixup,
     case PPC::fixup_ppc_brcond14abs:
       Type = ELF::R_PPC_REL14;
       break;
+    // VLE branches (VLEPIM Rev. 1, Table 2-4).
+    case PPC::fixup_ppc_vle_rel8:
+    case PPC::fixup_ppc_vle_rel15:
+    case PPC::fixup_ppc_vle_rel24:
+      if (Spec != PPC::S_None) {
+        reportError(Loc, "unsupported relocation type");
+        break;
+      }
+      Type = Fixup.getKind() == PPC::fixup_ppc_vle_rel8 ? ELF::R_PPC_VLE_REL8
+             : Fixup.getKind() == PPC::fixup_ppc_vle_rel15
+                 ? ELF::R_PPC_VLE_REL15
+                 : ELF::R_PPC_VLE_REL24;
+      break;
     case PPC::fixup_ppc_half16:
       switch (Spec) {
       default:

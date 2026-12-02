@@ -56,6 +56,11 @@ void PPCInstPrinter::printRegName(raw_ostream &OS, MCRegister Reg) {
 void PPCInstPrinter::printInst(const MCInst *MI, uint64_t Address,
                                StringRef Annot, const MCSubtargetInfo &STI,
                                raw_ostream &O) {
+  if (printVLECondBranch(MI, Address, STI, O)) {
+    printAnnotation(O, Annot);
+    return;
+  }
+
   // Customize printing of the addis instruction on AIX. When an operand is a
   // symbol reference, the instruction syntax is changed to look like a load
   // operation, i.e:
@@ -447,6 +452,82 @@ void PPCInstPrinter::printBranchOperand(const MCInst *MI, uint64_t Address,
       O << "+";
     O << Imm;
   }
+}
+
+// VLE branch displacements are in halfwords (VLEPEM Table 3-2).
+void PPCInstPrinter::printVLEBranchOperand(const MCInst *MI, uint64_t Address,
+                                           unsigned OpNo,
+                                           const MCSubtargetInfo &STI,
+                                           raw_ostream &O) {
+  if (!MI->getOperand(OpNo).isImm())
+    return printOperand(MI, OpNo, STI, O);
+  int32_t Imm = SignExtend32<32>((unsigned)MI->getOperand(OpNo).getImm() << 1);
+  if (PrintBranchImmAsAddress) {
+    O << formatHex((Address + Imm) & 0xffffffff);
+    return;
+  }
+  O << ".";
+  if (Imm >= 0)
+    O << "+";
+  O << Imm;
+}
+
+// Print e_bc[l] and se_bc with the simplified mnemonics of VLEPIM Rev. 1,
+// Appendix A.5 and Table A-23, as GNU objdump does. Returns false for the
+// encodings that have no simplified form.
+bool PPCInstPrinter::printVLECondBranch(const MCInst *MI, uint64_t Address,
+                                        const MCSubtargetInfo &STI,
+                                        raw_ostream &O) {
+  unsigned Opcode = MI->getOpcode();
+  unsigned BO, BI;
+  switch (Opcode) {
+  default:
+    return false;
+  case PPC::E_BC:
+  case PPC::E_BCL:
+  case PPC::SE_BC:
+    BO = MI->getOperand(0).getImm();
+    BI = MRI.getEncodingValue(MI->getOperand(1).getReg());
+    break;
+  case PPC::E_BCC:
+  case PPC::E_BCCL: {
+    // A PPC::Predicate code and a CR field, encoded as in VLEForm_BD15_pred.
+    unsigned Code = MI->getOperand(0).getImm();
+    BO = (Code >> 3) & 1;
+    BI = MRI.getEncodingValue(MI->getOperand(1).getReg()) * 4 + (Code >> 5);
+    break;
+  }
+  }
+  // BO32 2 and 3 decrement the CTR and branch on nonzero and zero (VLEPEM
+  // Table 2-5); they have simplified forms only without a CR bit.
+  if (BO >= 2 && BI != 0)
+    return false;
+
+  O << '\t' << (Opcode == PPC::SE_BC ? "se_b" : "e_b");
+  if (BO >= 2) {
+    O << (BO == 2 ? "dnz" : "dz");
+  } else {
+    // BO32 and BO16 0 branch if the bit is false, 1 if it is true (VLEPEM
+    // Tables 2-5 and 2-6). The condition names follow VLEPIM Table A-13.
+    static const char *const TrueConds[] = {"lt", "gt", "eq", "so"};
+    static const char *const FalseConds[] = {"ge", "le", "ne", "ns"};
+    O << (BO ? TrueConds[BI & 3] : FalseConds[BI & 3]);
+  }
+  if (Opcode == PPC::E_BCL || Opcode == PPC::E_BCCL)
+    O << 'l';
+  O << ' ';
+
+  // A CR field other than CR0 is written as the first operand.
+  unsigned Field = BI >> 2;
+  if (BO < 2 && Field != 0) {
+    if (showRegistersWithPercentPrefix("cr"))
+      O << '%';
+    if (showRegistersWithPrefix())
+      O << "cr";
+    O << Field << ", ";
+  }
+  printVLEBranchOperand(MI, Address, 2, STI, O);
+  return true;
 }
 
 void PPCInstPrinter::printAbsBranchOperand(const MCInst *MI, unsigned OpNo,

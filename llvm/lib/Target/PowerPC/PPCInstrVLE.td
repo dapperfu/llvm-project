@@ -18,6 +18,40 @@
 //===----------------------------------------------------------------------===//
 
 //===----------------------------------------------------------------------===//
+// Branch operands
+//===----------------------------------------------------------------------===//
+
+// BD8, BD15 and BD24 (VLEPEM Table 3-2, Table A-1): signed branch
+// displacements in halfwords, relative to the branch instruction.
+class VLEBrTargetAsmOperand<int width> : AsmOperandClass {
+  let Name = "VLEBr" # width;
+  let PredicateMethod = "isVLEBranchTarget<" # width # ">";
+  let RenderMethod = "addVLEBranchTargetOperands";
+}
+def PPCVLEBr8AsmOperand : VLEBrTargetAsmOperand<8>;
+def PPCVLEBr15AsmOperand : VLEBrTargetAsmOperand<15>;
+def PPCVLEBr24AsmOperand : VLEBrTargetAsmOperand<24>;
+
+class VLEBrTarget<int width, string fixup> : Operand<OtherVT> {
+  let PrintMethod = "printVLEBranchOperand";
+  let EncoderMethod = "getVLEBranchEncoding<" # fixup # ">";
+  let DecoderMethod = "decodeVLEBranchTarget<" # width # ">";
+  let ParserMatchClass = !cast<AsmOperandClass>("PPCVLEBr" # width #
+                                                "AsmOperand");
+  let OperandType = "OPERAND_PCREL";
+}
+def vlebrtarget8 : VLEBrTarget<8, "PPC::fixup_ppc_vle_rel8">;
+def vlebrtarget15 : VLEBrTarget<15, "PPC::fixup_ppc_vle_rel15">;
+def vlebrtarget24 : VLEBrTarget<24, "PPC::fixup_ppc_vle_rel24">;
+
+// A branch predicate: the PPC::Predicate code (see PPCPredicates.h) and one of
+// CR0-CR3.
+def vlepred : Operand<OtherVT> {
+  let PrintMethod = "printPredicateOperand";
+  let MIOperandInfo = (ops i32imm:$bibo, vlecrrc:$reg);
+}
+
+//===----------------------------------------------------------------------===//
 // 16-bit formats
 //===----------------------------------------------------------------------===//
 
@@ -48,6 +82,7 @@ class VLEI16<dag OOL, dag IOL, string asmstr, InstrItinClass itin>
   bits<1> SExt32To64 = 0;
   bits<1> ZExt32To64 = 0;
   bits<1> MemriOp = 0;
+  bits<1> VLE = 1;
   let TSFlags{0} = PPC970_First;
   let TSFlags{1} = PPC970_Single;
   let TSFlags{2} = PPC970_Cracked;
@@ -57,6 +92,7 @@ class VLEI16<dag OOL, dag IOL, string asmstr, InstrItinClass itin>
   let TSFlags{8} = SExt32To64;
   let TSFlags{9} = ZExt32To64;
   let TSFlags{10} = MemriOp;
+  let TSFlags{11} = VLE;
 
   // Fields used for relation models.
   string BaseName = "";
@@ -216,6 +252,30 @@ def SE_ANDC : VLEForm_RR_tied<0x45, "se_andc $RX, $RY", IIC_IntGeneral>;
 def SE_AND : VLEForm_RR_tied<0x46, "se_and $RX, $RY", IIC_IntGeneral>;
 let Defs = [CR0] in
 def SE_AND_rec : VLEForm_RR_tied<0x47, "se_and. $RX, $RY", IIC_IntGeneral>;
+}
+
+// BD8 form (VLEPEM A.2.2, Figure A-1) for se_bc: OPCD 0:4, BO16 5, BI16 6:7,
+// BD8 8:15.
+class VLEForm_BD8_bc<dag OOL, dag IOL, string asmstr>
+    : VLEI16<OOL, IOL, asmstr, IIC_BrB> {
+  bits<1> BO16;
+  bits<2> BI16;
+  bits<8> BD8;
+
+  let Inst{0...4} = 0b11100;
+  let Inst{5} = BO16;
+  let Inst{6...7} = BI16;
+  let Inst{8...15} = BD8;
+}
+
+// BD8 form for se_b[l]: OPCD 0:5, XO 6, LK 7, BD8 8:15.
+class VLEForm_BD8_b<bit lk, dag OOL, dag IOL, string asmstr>
+    : VLEI16<OOL, IOL, asmstr, IIC_BrB> {
+  bits<8> BD8;
+
+  let Inst{0...6} = 0b1110100;
+  let Inst{7} = lk;
+  let Inst{8...15} = BD8;
 }
 
 //===----------------------------------------------------------------------===//
@@ -584,7 +644,86 @@ class VLEForm_M<bit xo, dag OOL, dag IOL, string asmstr, InstrItinClass itin>
   let Inst{31} = xo;
 }
 
-let DecoderNamespace = "VLE", Predicates = [HasVLE] in {
+// BD24 form (VLEPEM A.11, Figure A-10): OPCD 0:5, 0 (bit 6), BD24 7:30,
+// LK 31.
+class VLEForm_BD24<bit lk, dag OOL, dag IOL, string asmstr>
+    : I<30, OOL, IOL, asmstr, IIC_BrB> {
+  bits<24> BD24;
+
+  let Inst{6} = 0;
+  let Inst{7...30} = BD24;
+  let Inst{31} = lk;
+}
+
+// BD15 form (VLEPEM A.10, Figure A-9): OPCD 0:9, BO32 10:11, BI32 12:15,
+// BD15 16:30, LK 31.
+class VLEForm_BD15<bit lk, dag OOL, dag IOL, string asmstr>
+    : I<30, OOL, IOL, asmstr, IIC_BrB> {
+  bits<2> BO32;
+  bits<4> BI32;
+  bits<15> BD15;
+
+  let Inst{6...9} = 0b1000;
+  let Inst{10...11} = BO32;
+  let Inst{12...15} = BI32;
+  let Inst{16...30} = BD15;
+  let Inst{31} = lk;
+}
+
+// BD15 form taking a branch predicate. A PPC::Predicate code holds the BO
+// field of Book E bc (bit 3 set for "branch if true") and the bit within the
+// CR field; BO32 is 0b0x (VLEPEM Table 2-5).
+class VLEForm_BD15_pred<bit lk, dag OOL, dag IOL, string asmstr>
+    : I<30, OOL, IOL, asmstr, IIC_BrB> {
+  bits<7> BIBO;
+  bits<3> CR;
+  bits<15> BD15;
+
+  let Inst{6...9} = 0b1000;
+  let Inst{10} = 0;
+  let Inst{11} = BIBO{3};
+  let Inst{12...13} = CR{1...0};
+  let Inst{14...15} = BIBO{6...5};
+  let Inst{16...30} = BD15;
+  let Inst{31} = lk;
+}
+
+let DecoderNamespace = "VLE", Predicates = [HasVLE], VLE = 1 in {
+
+//===----------------------------------------------------------------------===//
+// 32-bit branches (BD24 and BD15 forms)
+//===----------------------------------------------------------------------===//
+
+// e_b[l], e_bc[l] (VLEPEM ch. 3; Table B-3: 78000000, 7A000000). BO32 2 and 3
+// decrement the CTR (VLEPEM Table 2-5). With LK = 1, CIA + 4 is placed into
+// the LR (VLEPEM 2.1.2).
+let isBranch = 1, isTerminator = 1, hasSideEffects = 0 in {
+let isBarrier = 1 in
+def E_B : VLEForm_BD24<0, (outs), (ins vlebrtarget24:$BD24), "e_b $BD24">;
+let Defs = [CTR], Uses = [CTR] in
+def E_BC : VLEForm_BD15<0, (outs),
+                        (ins u2imm:$BO32, vlecrbitrc:$BI32,
+                             vlebrtarget15:$BD15),
+                        "e_bc $BO32, $BI32, $BD15">;
+let isCodeGenOnly = 1 in
+def E_BCC : VLEForm_BD15_pred<0, (outs),
+                              (ins (vlepred $BIBO, $CR):$cond,
+                                   vlebrtarget15:$BD15),
+                              "e_b${cond:cc} ${cond:reg}, $BD15">;
+}
+let isCall = 1, hasSideEffects = 0, Defs = [LR], Uses = [RM] in {
+def E_BL : VLEForm_BD24<1, (outs), (ins vlebrtarget24:$BD24), "e_bl $BD24">;
+let Defs = [LR, CTR], Uses = [CTR, RM] in
+def E_BCL : VLEForm_BD15<1, (outs),
+                         (ins u2imm:$BO32, vlecrbitrc:$BI32,
+                              vlebrtarget15:$BD15),
+                         "e_bcl $BO32, $BI32, $BD15">;
+let isCodeGenOnly = 1 in
+def E_BCCL : VLEForm_BD15_pred<1, (outs),
+                               (ins (vlepred $BIBO, $CR):$cond,
+                                    vlebrtarget15:$BD15),
+                               "e_b${cond:cc}l ${cond:reg}, $BD15">;
+}
 
 //===----------------------------------------------------------------------===//
 // 32-bit loads and stores (D and D8 forms)
@@ -867,4 +1006,75 @@ def E_LI : VLEForm_LI20<(outs gprc:$RT), (ins vles20imm:$LI20),
                         "e_li $RT, $LI20", IIC_IntSimple>;
 }
 
-} // DecoderNamespace = "VLE", Predicates = [HasVLE]
+} // DecoderNamespace = "VLE", Predicates = [HasVLE], VLE = 1
+
+//===----------------------------------------------------------------------===//
+// 16-bit branches (BD8 form)
+//===----------------------------------------------------------------------===//
+
+// se_b[l], se_bc (VLEPEM ch. 3; Table B-3: E800, E000). se_bc tests a bit of
+// CR0. With LK = 1, CIA + 2 is placed into the LR (VLEPEM 2.1.2).
+let isBranch = 1, isTerminator = 1, hasSideEffects = 0 in {
+let isBarrier = 1 in
+def SE_B : VLEForm_BD8_b<0, (outs), (ins vlebrtarget8:$BD8), "se_b $BD8">;
+def SE_BC : VLEForm_BD8_bc<(outs),
+                           (ins u1imm:$BO16, vlecr0bitrc:$BI16,
+                                vlebrtarget8:$BD8),
+                           "se_bc $BO16, $BI16, $BD8">;
+}
+let isCall = 1, hasSideEffects = 0, Defs = [LR], Uses = [RM] in
+def SE_BL : VLEForm_BD8_b<1, (outs), (ins vlebrtarget8:$BD8), "se_bl $BD8">;
+
+//===----------------------------------------------------------------------===//
+// Simplified branch mnemonics (VLEPIM Rev. 1, Appendix A.4 and A.5)
+//===----------------------------------------------------------------------===//
+
+let Predicates = [HasVLE] in {
+// e_b<cond>[l] [crS,] target and se_b<cond> target (VLEPIM Tables A-13 to
+// A-15). crS defaults to CR0 and must be CR0 for the 16-bit form. The printer
+// writes these forms itself, so the aliases are parse-only.
+multiclass VLEBranchMnemonic<string cond, int bibo, bit bo16, Register cr0bit> {
+  def : InstAlias<"e_b" # cond # " $cc, $dst",
+                  (E_BCC (vlepred bibo, vlecrrc:$cc), vlebrtarget15:$dst), 0>;
+  def : InstAlias<"e_b" # cond # " $dst",
+                  (E_BCC (vlepred bibo, CR0), vlebrtarget15:$dst), 0>;
+  def : InstAlias<"e_b" # cond # "l $cc, $dst",
+                  (E_BCCL (vlepred bibo, vlecrrc:$cc), vlebrtarget15:$dst), 0>;
+  def : InstAlias<"e_b" # cond # "l $dst",
+                  (E_BCCL (vlepred bibo, CR0), vlebrtarget15:$dst), 0>;
+  def : InstAlias<"se_b" # cond # " $dst",
+                  (SE_BC bo16, cr0bit, vlebrtarget8:$dst), 0>;
+}
+defm : VLEBranchMnemonic<"lt", 12, 1, CR0LT>;
+defm : VLEBranchMnemonic<"le", 36, 0, CR0GT>;
+defm : VLEBranchMnemonic<"eq", 76, 1, CR0EQ>;
+defm : VLEBranchMnemonic<"ge", 4, 0, CR0LT>;
+defm : VLEBranchMnemonic<"gt", 44, 1, CR0GT>;
+defm : VLEBranchMnemonic<"nl", 4, 0, CR0LT>;
+defm : VLEBranchMnemonic<"ne", 68, 0, CR0EQ>;
+defm : VLEBranchMnemonic<"ng", 36, 0, CR0GT>;
+defm : VLEBranchMnemonic<"so", 108, 1, CR0UN>;
+defm : VLEBranchMnemonic<"ns", 100, 0, CR0UN>;
+defm : VLEBranchMnemonic<"un", 108, 1, CR0UN>;
+defm : VLEBranchMnemonic<"nu", 100, 0, CR0UN>;
+
+// e_bdnz[l], e_bdz[l] (VLEPIM Table A-23): BO32 2 and 3 with no CR bit.
+def : InstAlias<"e_bdnz $dst", (E_BC 2, CR0LT, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_bdnzl $dst", (E_BCL 2, CR0LT, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_bdz $dst", (E_BC 3, CR0LT, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_bdzl $dst", (E_BCL 3, CR0LT, vlebrtarget15:$dst), 0>;
+
+// e_bt[l], e_bf[l], se_bt, se_bf (VLEPIM Table A-23).
+def : InstAlias<"e_bt $bi, $dst",
+                (E_BC 1, vlecrbitrc:$bi, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_bf $bi, $dst",
+                (E_BC 0, vlecrbitrc:$bi, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_btl $bi, $dst",
+                (E_BCL 1, vlecrbitrc:$bi, vlebrtarget15:$dst), 0>;
+def : InstAlias<"e_bfl $bi, $dst",
+                (E_BCL 0, vlecrbitrc:$bi, vlebrtarget15:$dst), 0>;
+def : InstAlias<"se_bt $bi, $dst",
+                (SE_BC 1, vlecr0bitrc:$bi, vlebrtarget8:$dst), 0>;
+def : InstAlias<"se_bf $bi, $dst",
+                (SE_BC 0, vlecr0bitrc:$bi, vlebrtarget8:$dst), 0>;
+} // Predicates = [HasVLE]

@@ -58,6 +58,11 @@ class I<bits<6> opcode, dag OOL, dag IOL, string asmstr, InstrItinClass itin>
   bits<1> MemriOp = 0;
   let TSFlags{10} = MemriOp;
 
+  // Indicate that this is a Variable-Length Encoding (VLE) instruction, one of
+  // the e_ and se_ instructions of PPCInstrVLE.td.
+  bits<1> VLE = 0;
+  let TSFlags{11} = VLE;
+
   // Fields used for relation models.
   string BaseName = "";
 

@@ -445,6 +445,19 @@ def VLEAltGPRC : PPCRegisterClass<[i32], 32, (sequence "R%u", 8, 23)>;
 // 2.3.1.1 and Table A-1).
 def VLECRRC : PPCRegisterClass<[i32], 32, (add CR0, CR1, CR2, CR3)>;
 
+// CR bits that VLE branch conditionals can test: BI32 names a bit of CR0-CR3
+// and BI16 a bit of CR0 (VLE Programming Environments Manual, Rev. 0, 2.3.2
+// and Table A-1).
+def VLECRBITRC : PPCRegisterClassWithSize<[i1], 32,
+                                          (add CR0LT, CR0GT, CR0EQ, CR0UN,
+                                               CR1LT, CR1GT, CR1EQ, CR1UN,
+                                               CR2LT, CR2GT, CR2EQ, CR2UN,
+                                               CR3LT, CR3GT, CR3EQ, CR3UN),
+                                          32>;
+def VLECR0BITRC : PPCRegisterClassWithSize<[i1], 32,
+                                           (add CR0LT, CR0GT, CR0EQ, CR0UN),
+                                           32>;
+
 def CRRC : PPCRegisterClass<[i32], 32,
   (add CR0, CR1, CR5, CR6,
        CR7, CR2, CR3, CR4)> {
@@ -526,6 +539,20 @@ def PPCRegVLECRRCAsmOperand : AsmOperandClass {
 }
 def vlecrrc : RegisterOperand<VLECRRC> {
   let ParserMatchClass = PPCRegVLECRRCAsmOperand;
+}
+def PPCRegVLECRBITRCAsmOperand : AsmOperandClass {
+  let Name = "RegVLECRBITRC"; let PredicateMethod = "isVLECRBitNumber";
+  let RenderMethod = "addRegCRBITRCOperands";
+}
+def vlecrbitrc : RegisterOperand<VLECRBITRC> {
+  let ParserMatchClass = PPCRegVLECRBITRCAsmOperand;
+}
+def PPCRegVLECR0BITRCAsmOperand : AsmOperandClass {
+  let Name = "RegVLECR0BITRC"; let PredicateMethod = "isVLECR0BitNumber";
+  let RenderMethod = "addRegCRBITRCOperands";
+}
+def vlecr0bitrc : RegisterOperand<VLECR0BITRC> {
+  let ParserMatchClass = PPCRegVLECR0BITRCAsmOperand;
 }
 def PPCRegVLEAltGPRCAsmOperand : AsmOperandClass {
   let Name = "RegVLEAltGPRC"; let PredicateMethod = "isVLEAltGPRNumber";
