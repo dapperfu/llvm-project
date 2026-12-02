@@ -17,3 +17,6 @@
 
 # CHECK: {{.*}}.s:[[# @LINE+1]]:30: error: unknown flag
 .section SHF_X86_64_LARGE,"l",@progbits
+
+# CHECK: {{.*}}.s:[[# @LINE+1]]:25: error: unknown flag
+.section SHF_PPC_VLE,"v",@progbits
