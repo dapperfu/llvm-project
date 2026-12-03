@@ -3060,6 +3060,31 @@ bool PPCTargetLowering::getPreIndexedAddressParts(SDNode *N, SDValue &Base,
 //  LowerOperation implementation
 //===----------------------------------------------------------------------===//
 
+/// Return true if 32-bit code reaches a symbol position-independently: through
+/// the PIC base and the GOT (or .got2), or with a call through the PLT.
+///
+/// VLE code cannot. The Power Architecture 32-bit ABI Supplement 1.0 Embedded
+/// defines the GOT and PLT relocations only for Book E fields (Table 4-9: the
+/// R_PPC_GOT16 forms are half16; R_PPC_PLTREL24, and R_PPC_LOCAL24PC for the
+/// GOT pointer, are low24, bits 6-29 of the Book E branch). None of the VLE
+/// relocations 216-233 refers to the GOT or the PLT, and the BD24 field of
+/// e_bl is bits 7-30 (VLEPEM, e_bl). The ABI also gives EABI files
+/// absolute load addresses (5.3) and excludes the secure PLT (B.2). So in VLE
+/// code this diagnoses the access and returns false: the absolute address is
+/// used instead, and nothing else reports the Book E PIC sequence.
+static bool usePICAccess(SelectionDAG &DAG, const SDLoc &DL,
+                         const PPCSubtarget &Subtarget) {
+  if (!DAG.getTarget().isPositionIndependent())
+    return false;
+  if (!Subtarget.hasVLE())
+    return true;
+  DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
+      DAG.getMachineFunction().getFunction(),
+      "position-independent code is not supported in VLE code",
+      DL.getDebugLoc()));
+  return false;
+}
+
 /// Return true if we should reference labels using a PICBase, set the HiOpFlags
 /// and LoOpFlags to the target MO flags.
 static void getLabelAccessInfo(bool IsPIC, const PPCSubtarget &Subtarget,
@@ -3139,7 +3164,7 @@ SDValue PPCTargetLowering::LowerConstantPool(SDValue Op,
   }
 
   unsigned MOHiFlag, MOLoFlag;
-  bool IsPIC = isPositionIndependent();
+  bool IsPIC = usePICAccess(DAG, SDLoc(CP), Subtarget);
   getLabelAccessInfo(IsPIC, Subtarget, MOHiFlag, MOLoFlag);
 
   if (IsPIC && Subtarget.isSVR4ABI()) {
@@ -3227,7 +3252,7 @@ SDValue PPCTargetLowering::LowerJumpTable(SDValue Op, SelectionDAG &DAG) const {
   }
 
   unsigned MOHiFlag, MOLoFlag;
-  bool IsPIC = isPositionIndependent();
+  bool IsPIC = usePICAccess(DAG, SDLoc(JT), Subtarget);
   getLabelAccessInfo(IsPIC, Subtarget, MOHiFlag, MOLoFlag);
 
   if (IsPIC && Subtarget.isSVR4ABI()) {
@@ -3266,13 +3291,13 @@ SDValue PPCTargetLowering::LowerBlockAddress(SDValue Op,
   }
 
   // 32-bit position-independent ELF stores the BlockAddress in the .got.
-  if (Subtarget.is32BitELFABI() && isPositionIndependent())
+  bool IsPIC = usePICAccess(DAG, SDLoc(BASDN), Subtarget);
+  if (Subtarget.is32BitELFABI() && IsPIC)
     return getTOCEntry(
         DAG, SDLoc(BASDN),
         DAG.getTargetBlockAddress(BA, PtrVT, BASDN->getOffset()));
 
   unsigned MOHiFlag, MOLoFlag;
-  bool IsPIC = isPositionIndependent();
   getLabelAccessInfo(IsPIC, Subtarget, MOHiFlag, MOLoFlag);
   SDValue TgtBAHi = DAG.getTargetBlockAddress(BA, PtrVT, 0, MOHiFlag);
   SDValue TgtBALo = DAG.getTargetBlockAddress(BA, PtrVT, 0, MOLoFlag);
@@ -3647,7 +3672,7 @@ SDValue PPCTargetLowering::LowerGlobalAddress(SDValue Op,
   }
 
   unsigned MOHiFlag, MOLoFlag;
-  bool IsPIC = isPositionIndependent();
+  bool IsPIC = usePICAccess(DAG, DL, Subtarget);
   getLabelAccessInfo(IsPIC, Subtarget, MOHiFlag, MOLoFlag, GV);
 
   if (IsPIC && Subtarget.isSVR4ABI()) {
@@ -5553,10 +5578,12 @@ static SDValue transformCallee(const SDValue &Callee, SelectionDAG &DAG,
   // The PLT is only used in 32-bit ELF PIC mode.  Attempting to use the PLT in
   // a static relocation model causes some versions of GNU LD (2.17.50, at
   // least) to force BSS-PLT, instead of secure-PLT, even if all objects are
-  // built with secure-PLT.
-  bool UsePlt =
-      Subtarget.is32BitELFABI() && !isLocalCallee() &&
-      Subtarget.getTargetMachine().getRelocationModel() == Reloc::PIC_;
+  // built with secure-PLT. VLE code has no PLT calls: usePICAccess diagnoses
+  // them, so ask only for a direct call.
+  auto UsePlt = [&]() {
+    return Subtarget.is32BitELFABI() && !isLocalCallee() &&
+           usePICAccess(DAG, dl, Subtarget);
+  };
 
   const auto getAIXFuncEntryPointSymbolSDNode = [&](const GlobalValue *GV) {
     const TargetMachine &TM = Subtarget.getTargetMachine();
@@ -5577,7 +5604,7 @@ static SDValue transformCallee(const SDValue &Callee, SelectionDAG &DAG,
       return getAIXFuncEntryPointSymbolSDNode(GV);
     }
     return DAG.getTargetGlobalAddress(GV, dl, Callee.getValueType(), 0,
-                                      UsePlt ? PPCII::MO_PLT : 0);
+                                      UsePlt() ? PPCII::MO_PLT : 0);
   }
 
   if (ExternalSymbolSDNode *S = dyn_cast<ExternalSymbolSDNode>(Callee)) {
@@ -5605,7 +5632,7 @@ static SDValue transformCallee(const SDValue &Callee, SelectionDAG &DAG,
       SymName = getExternalFunctionEntryPointSymbol(SymName)->getName().data();
     }
     return DAG.getTargetExternalSymbol(SymName, Callee.getValueType(),
-                                       UsePlt ? PPCII::MO_PLT : 0);
+                                       UsePlt() ? PPCII::MO_PLT : 0);
   }
 
   // No transformation needed.
