@@ -78,6 +78,7 @@ LLVMInitializePowerPCTarget() {
   initializePPCLowerMASSVEntriesPass(PR);
   initializePPCGenScalarMASSEntriesPass(PR);
   initializePPCExpandAtomicPseudoPass(PR);
+  initializePPCVLEBaseSelectPass(PR);
   initializePPCVLEConversionPass(PR);
   initializePPCVLEPreparePass(PR);
   initializePPCVLESizeReductionPass(PR);
@@ -450,6 +451,10 @@ void PPCPassConfig::addMachineSSAOptimization() {
 }
 
 void PPCPassConfig::addPreRegAlloc() {
+  // Choose base registers so that VLE loads and stores fit the 16-bit forms
+  // PPCVLESizeReduction selects after register allocation.
+  if (getOptLevel() != CodeGenOptLevel::None)
+    addPass(createPPCVLEBaseSelectPass());
   // Rewrite the Book E instructions that need virtual registers to become VLE
   // ones; PPCVLEConversion converts the rest after register allocation.
   addPass(createPPCVLEPreparePass());

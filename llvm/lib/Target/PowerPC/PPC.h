@@ -51,6 +51,7 @@ class ModulePass;
   FunctionPass *createPPCBoolRetToIntPass();
   FunctionPass *createPPCPreEmitPeepholePass();
   FunctionPass *createPPCExpandAtomicPseudoPass();
+  FunctionPass *createPPCVLEBaseSelectPass();
   FunctionPass *createPPCVLEConversionPass();
   FunctionPass *createPPCVLESizeReductionPass();
   /// Whether PPCVLESizeReduction runs (-ppc-vle-16bit-forms).
@@ -81,6 +82,7 @@ class ModulePass;
   void initializePPCTLSDynamicCallPass(PassRegistry &);
   void initializePPCMIPeepholePass(PassRegistry&);
   void initializePPCExpandAtomicPseudoPass(PassRegistry &);
+  void initializePPCVLEBaseSelectPass(PassRegistry &);
   void initializePPCVLEConversionPass(PassRegistry &);
   void initializePPCVLESizeReductionPass(PassRegistry &);
   void initializePPCVLEPreparePass(PassRegistry &);
