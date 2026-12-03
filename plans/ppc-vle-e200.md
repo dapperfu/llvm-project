@@ -330,7 +330,7 @@ static (see Testing).
    - Done: branch selection for BD15 (inverted `e_bc` over `e_b`).
 7. Asm printer pseudos: done for the acquire fence (`CFENCE_VLE`, CR0, as
    NXP GCC), `MovePCtoLR` and `llvm.ppc.eieio`. TLS is diagnosed (see Open
-   items). PIC is not supported (see Open items).
+   items). PIC is diagnosed (see Open items).
 8. 32-to-16-bit size reduction to `se_` forms [VLEPEM 2.2.1, register limits
    in Table A-1], with branch selection for BD8. Not started.
 9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
@@ -574,11 +574,22 @@ references").
   TLS relocations for split fields, and the Power.org 32-bit ABI Embedded
   (B.2) excludes TLS from the EABI. (NXP GCC emits Book E `addis`/`addi`
   for TLS under `-mvle`, which its own assembler rejects.)
-- Position-independent code is not supported in VLE code. No reference
-  defines it for VLE: VLEPIM is silent, and the VLE relocations have no
-  GOT or PLT forms. GNU as puts `R_PPC_PLTREL24` on `e_bl foo@plt`, which
-  is the Book E `bl` field, not BD24. The asm printer's PIC expansions are
-  rejected by the VLE check.
+- Position-independent code is diagnosed in VLE code. No reference
+  defines it for VLE: VLEPIM is silent, and none of the VLE relocations
+  216-233 refers to the GOT or the PLT. The Power.org 32-bit ABI Embedded
+  defines the GOT and PLT relocations only on Book E fields (Table 4-9:
+  `R_PPC_GOT16*` half16; `R_PPC_PLTREL24` and `R_PPC_LOCAL24PC`, which
+  sets up the GOT pointer, low24, bits 6-29 of `bl`, where `e_bl` has BD24
+  in bits 7-30), gives EABI files absolute load addresses (5.3) and
+  excludes the secure PLT (B.2). Code generation reports each access that
+  needs the PIC base, the GOT or the PLT (global, constant pool, jump table
+  and block addresses, calls to preemptible functions and libcalls) with
+  "position-independent code is not supported in VLE code" and lowers it
+  as absolute; code without such accesses compiles. llvm-mc rejects
+  `@plt`/`@local` on VLE branches and `@got` on split16 fields, and keeps
+  the half16 `@got` forms on `e_lwz`/`e_add16i`. GNU as puts
+  `R_PPC_PLTREL24` on `e_bl foo@plt`, which is the Book E `bl` field, not
+  BD24.
 - GNU-only differences found by the codegen sweep: GNU as -mvle rejects
   `lbarx`/`lharx`/`stbcx.`/`sthcx.` and `popcntb`, which Power ISA 2.07B
   Book VLE and VLEPEM 2.4.7 allow; it assembles `eieio` as `mbar 1` where
