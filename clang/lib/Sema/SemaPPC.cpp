@@ -205,6 +205,35 @@ bool SemaPPC::CheckPPCBuiltinFunctionCall(const TargetInfo &TI,
            SemaRef.BuiltinConstantArgRange(TheCall, 2, 0, 15);
   case PPC::BI__builtin_altivec_dss:
     return SemaRef.BuiltinConstantArgRange(TheCall, 0, 0, 3);
+  // The "5-bit unsigned literal" of __ev_addiw, __ev_subifw, __ev_slwi,
+  // __ev_srwiu, __ev_srwis and __ev_rlwi (SPE2PIM 3.8; pp. 3-55, 3-914, 3-810,
+  // 3-842, 3-841, 3-726). The builtins take it second.
+  case PPC::BI__builtin_spe_evaddiw:
+  case PPC::BI__builtin_spe_evsubifw:
+  case PPC::BI__builtin_spe_evslwi:
+  case PPC::BI__builtin_spe_evsrwiu:
+  case PPC::BI__builtin_spe_evsrwis:
+  case PPC::BI__builtin_spe_evrlwi:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 31);
+  // The "5-bit signed literal" of __ev_splati and __ev_splatfi (SPE2PIM 3.8;
+  // pp. 3-820, 3-812).
+  case PPC::BI__builtin_spe_evsplati:
+  case PPC::BI__builtin_spe_evsplatfi:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 0, -16, 15);
+  // The predicate form of a compare: 0 _all_, 1 _any_, 2 _upper_, 3 _lower_
+  // (SPE2PIM 2.2.4.2).
+  case PPC::BI__builtin_spe_evcmpeq:
+  case PPC::BI__builtin_spe_evcmpgts:
+  case PPC::BI__builtin_spe_evcmpgtu:
+  case PPC::BI__builtin_spe_evcmplts:
+  case PPC::BI__builtin_spe_evcmpltu:
+  case PPC::BI__builtin_spe_evfscmpeq:
+  case PPC::BI__builtin_spe_evfscmpgt:
+  case PPC::BI__builtin_spe_evfscmplt:
+  case PPC::BI__builtin_spe_evfststeq:
+  case PPC::BI__builtin_spe_evfststgt:
+  case PPC::BI__builtin_spe_evfststlt:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 0, 0, 3);
   case PPC::BI__builtin_tbegin:
   case PPC::BI__builtin_tend:
     return SemaRef.BuiltinConstantArgRange(TheCall, 0, 0, 1);
