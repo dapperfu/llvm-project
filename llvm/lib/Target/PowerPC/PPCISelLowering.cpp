@@ -140,8 +140,9 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
   if (!useSoftFloat()) {
     if (hasSPE()) {
       addRegisterClass(MVT::f32, &PPC::GPRCRegClass);
-      // EFPU2 APU only supports f32
-      if (!Subtarget.hasEFPU2())
+      // The single-precision embedded floating-point units (SPFP APU, EFPU2)
+      // only support f32.
+      if (!Subtarget.hasSPFP())
         addRegisterClass(MVT::f64, &PPC::SPERCRegClass);
     } else {
       addRegisterClass(MVT::f32, &PPC::F4RCRegClass);

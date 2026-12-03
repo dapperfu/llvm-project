@@ -79,7 +79,10 @@ def : ProcessorModel<"g5", G5Model,
 // sync/lwsync ("Memory Synchronization and Reservation Instructions"), and read
 // the time base through mfspr (TBL is SPR 268).
 // The embedded floating-point units are single precision only; there are no
-// efd* instructions, which is what FeatureEFPU2 models.
+// efd* instructions (FeatureSPFP). The e200z3 and e200z6 have the SPE APU with
+// the single-precision floating-point APU; the e200z4 and e200z7 have SPE 1.1
+// with EFPU2. The e200z760n3 SPE is version 2.1 (e200z7 RM ch. 6), a superset
+// of SPE 1.1 that is not modelled here.
 // FeatureVLE is not implied: the cores also execute Book E pages.
 
 // e200z1 Power Architecture Core RM, Rev. 0: Table 3-1, 3.6, 3.9.1. No
@@ -87,11 +90,12 @@ def : ProcessorModel<"g5", G5Model,
 def : ProcessorModel<"e200z1", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
                    FeatureMFTB]>;
-// ST UM0434 e200z3 PowerPC core RM: 3.1.1, 3.3. SPE APU and single-precision
-// scalar and vector embedded floating point.
+// ST UM0434 e200z3 PowerPC core RM: 3.1.1, 3.3. SPE APU (5.10.3) and
+// single-precision scalar and vector embedded floating point (5.10.4), with
+// the multiply-add instructions (Table 3; EB689).
 def : ProcessorModel<"e200z3", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
-                   FeatureMFTB, FeatureEFPU2]>;
+                   FeatureMFTB, FeatureSPFP, FeatureEFPMulAdd]>;
 // e200z4 Power Architecture Core RM: Table 3-1, 3.6, 3.9, 3.10. Embedded
 // Floating-Point Unit version 2 (ch. 6), SPE 1.1 (ch. 7), the enhanced
 // reservations lbarx/lharx/stbcx./sthcx. (3.14), Debug Notify Halt (3.11.1)
@@ -102,10 +106,11 @@ def : ProcessorModel<"e200z4", NoSchedModel,
                    FeatureDNH, FeatureVolatileContext]>;
 // e200z6 PowerPC Core RM, Rev. 0: Table 3-1, 3.3, 3.6.1, 3.6.3, 3.6.4. SPE
 // APU and single-precision scalar and vector embedded floating point. This
-// manual does not describe VLE.
+// manual does not describe VLE. The multiply-add instructions are only on the
+// e200z6 parts with VLE (EB689 Table 1), so FeatureEFPMulAdd is not set.
 def : ProcessorModel<"e200z6", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
-                   FeatureMFTB, FeatureEFPU2]>;
+                   FeatureMFTB, FeatureSPFP]>;
 // e200z7 Power Architecture Core RM (e200z760): 3.1, 3.5, 3.8, 3.9, 3.13.
 // Embedded floating-point unit (ch. 5), SPE (ch. 6), the enhanced
 // reservations, Debug Notify Halt (3.10.1) and Volatile Context Save/Restore

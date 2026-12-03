@@ -132,7 +132,9 @@ let DecoderNamespace = "SPE", Predicates = [HasSPE] in {
 def BRINC          : EVXForm_1<527, (outs gprc:$RT), (ins gprc:$RA, gprc:$RB),
                                "brinc $RT, $RA, $RB", IIC_IntSimple, []>;
 
-// Double-precision floating point
+// Double-precision floating point: SPE.Embedded Float Scalar Double, absent
+// from the single-precision units (FeatureSPFP).
+let Predicates = [HasSPE, HasSPEFloatDouble] in {
 def EFDABS         : EFXForm_2<740, (outs sperc:$RT), (ins sperc:$RA),
                                 "efdabs $RT, $RA", IIC_FPDGeneral,
                                 [(set f64:$RT, (fabs f64:$RA))]>;
@@ -234,6 +236,7 @@ def EFDTSTGT       : EFXForm_3<764, (outs crrc:$crD), (ins sperc:$RA, sperc:$RB)
 def EFDTSTLT       : EFXForm_3<765, (outs crrc:$crD), (ins sperc:$RA, sperc:$RB),
                                "efdtstlt $crD, $RA, $RB", IIC_FPDGeneral>;
 }
+} // Predicates = [HasSPE, HasSPEFloatDouble]
 
 // Single-precision floating point
 def EFSABS         : EFXForm_2<708, (outs spe4rc:$RT), (ins spe4rc:$RA),
@@ -811,6 +814,98 @@ def SPESTWX       : XForm_8<31, 151, (outs), (ins spe4rc:$RST, (memrr $RA, $RB):
 }
 
 } // HasSPE
+
+// Embedded floating-point multiply-add: rD is both the addend and the result
+// (EB689, Rev. 0, Table 2 and 2.2; e200z4 RM Tables 6-16 and 6-17).
+let DecoderNamespace = "SPE", Predicates = [HasSPE, HasEFPMulAdd] in {
+def EFSMADD        : EFXForm_1<706, (outs spe4rc:$RT),
+                               (ins spe4rc:$RTi, spe4rc:$RA, spe4rc:$RB),
+                               "efsmadd $RT, $RA, $RB", IIC_FPFused, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EFSMSUB        : EFXForm_1<707, (outs spe4rc:$RT),
+                               (ins spe4rc:$RTi, spe4rc:$RA, spe4rc:$RB),
+                               "efsmsub $RT, $RA, $RB", IIC_FPFused, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EFSNMADD       : EFXForm_1<714, (outs spe4rc:$RT),
+                               (ins spe4rc:$RTi, spe4rc:$RA, spe4rc:$RB),
+                               "efsnmadd $RT, $RA, $RB", IIC_FPFused, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EFSNMSUB       : EFXForm_1<715, (outs spe4rc:$RT),
+                               (ins spe4rc:$RTi, spe4rc:$RA, spe4rc:$RB),
+                               "efsnmsub $RT, $RA, $RB", IIC_FPFused, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EVFSMADD       : EVXForm_1<642, (outs sperc:$RT),
+                               (ins sperc:$RTi, sperc:$RA, sperc:$RB),
+                               "evfsmadd $RT, $RA, $RB", IIC_VecComplex, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EVFSMSUB       : EVXForm_1<643, (outs sperc:$RT),
+                               (ins sperc:$RTi, sperc:$RA, sperc:$RB),
+                               "evfsmsub $RT, $RA, $RB", IIC_VecComplex, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EVFSNMADD      : EVXForm_1<650, (outs sperc:$RT),
+                               (ins sperc:$RTi, sperc:$RA, sperc:$RB),
+                               "evfsnmadd $RT, $RA, $RB", IIC_VecComplex, []>,
+                     RegConstraint<"$RTi = $RT">;
+def EVFSNMSUB      : EVXForm_1<651, (outs sperc:$RT),
+                               (ins sperc:$RTi, sperc:$RA, sperc:$RB),
+                               "evfsnmsub $RT, $RA, $RB", IIC_VecComplex, []>,
+                     RegConstraint<"$RTi = $RT">;
+} // Predicates = [HasSPE, HasEFPMulAdd]
+
+// The other EFPU2 additions (e200z4 RM 6.6, Tables 6-16 and 6-17; the
+// e200z759n3 RM and e200z7 RM ch. 5 have the same opcodes). The
+// half-precision conversions share their extended opcode with the integer
+// conversions and have 0b00100 in the rA field.
+let DecoderNamespace = "SPE", Predicates = [HasSPE, HasEFPU2] in {
+def EFSMAX         : EFXForm_1<688, (outs spe4rc:$RT), (ins spe4rc:$RA, spe4rc:$RB),
+                               "efsmax $RT, $RA, $RB", IIC_FPSGeneral, []>;
+def EFSMIN         : EFXForm_1<689, (outs spe4rc:$RT), (ins spe4rc:$RA, spe4rc:$RB),
+                               "efsmin $RT, $RA, $RB", IIC_FPSGeneral, []>;
+def EFSSQRT        : EFXForm_2<711, (outs spe4rc:$RT), (ins spe4rc:$RA),
+                               "efssqrt $RT, $RA", IIC_FPSqrtS, []>;
+let RA = 4 in {
+def EFSCFH         : EFXForm_1<721, (outs spe4rc:$RT), (ins gprc:$RB),
+                               "efscfh $RT, $RB", IIC_FPSGeneral, []>;
+def EFSCTH         : EFXForm_1<725, (outs gprc:$RT), (ins spe4rc:$RB),
+                               "efscth $RT, $RB", IIC_FPSGeneral, []>;
+def EVFSCFH        : EVXForm_1<657, (outs sperc:$RT), (ins sperc:$RB),
+                               "evfscfh $RT, $RB", IIC_VecComplex, []>;
+def EVFSCTH        : EVXForm_1<661, (outs sperc:$RT), (ins sperc:$RB),
+                               "evfscth $RT, $RB", IIC_VecComplex, []>;
+}
+def EVFSSQRT       : EVXForm_2<647, (outs sperc:$RT), (ins sperc:$RA),
+                               "evfssqrt $RT, $RA", IIC_FPSqrtS, []>;
+def EVFSMAX        : EVXForm_1<672, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsmax $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSMIN        : EVXForm_1<673, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsmin $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSADDSUB     : EVXForm_1<674, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsaddsub $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSSUBADD     : EVXForm_1<675, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfssubadd $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSSUM        : EVXForm_1<676, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfssum $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSDIFF       : EVXForm_1<677, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsdiff $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSSUMDIFF    : EVXForm_1<678, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfssumdiff $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSDIFFSUM    : EVXForm_1<679, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsdiffsum $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSADDX       : EVXForm_1<680, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsaddx $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSSUBX       : EVXForm_1<681, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfssubx $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSADDSUBX    : EVXForm_1<682, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsaddsubx $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSSUBADDX    : EVXForm_1<683, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfssubaddx $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSMULX       : EVXForm_1<684, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsmulx $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSMULE       : EVXForm_1<686, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsmule $RT, $RA, $RB", IIC_VecComplex, []>;
+def EVFSMULO       : EVXForm_1<687, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
+                               "evfsmulo $RT, $RA, $RB", IIC_VecComplex, []>;
+} // Predicates = [HasSPE, HasEFPU2]
 
 let Predicates = [HasSPE] in {
 def SELECT_CC_SPE4 : PPCCustomInserterPseudo<(outs spe4rc:$dst),

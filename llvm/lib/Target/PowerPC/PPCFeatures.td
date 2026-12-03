@@ -82,9 +82,31 @@ def FeatureAltivec   : SubtargetFeature<"altivec","HasAltivec", "true",
 def FeatureSPE       : SubtargetFeature<"spe","HasSPE", "true",
                                         "Enable SPE instructions",
                                         [FeatureHardFloat]>;
+// The single-precision embedded floating-point APU (SPFP APU) of the e200z3
+// and e200z6: the scalar and vector single-precision instructions, without the
+// double-precision efd* ones (e200z3 RM 5.10.4, Table 107; e200z6 RM 3.6.4,
+// Table 3-6). Double precision is then soft-float.
+def FeatureSPFP : SubtargetFeature<"spfp", "HasSPFP", "true",
+                    "Enable only single-precision SPE embedded floating point "
+                    "(no efd* instructions)",
+                    [FeatureSPE]>;
+// The embedded floating-point multiply-add instructions efsmadd, efsmsub,
+// efsnmadd, efsnmsub and their vector forms evfsmadd, evfsmsub, evfsnmadd and
+// evfsnmsub: on the e200z3 and on the e200z6 cores with VLE (EB689, Rev. 0,
+// Tables 1 and 2; e200z3 RM Table 3), and part of EFPU2.
+def FeatureEFPMulAdd : SubtargetFeature<"efp-madd", "HasEFPMulAdd", "true",
+                         "Enable the embedded floating-point multiply-add "
+                         "instructions",
+                         [FeatureSPE]>;
+// Embedded Floating-Point Unit, version 2 (EFPU2) of the e200z4 and e200z7:
+// single precision only, with the multiply-add instructions and the
+// additions of e200z4 RM Tables 6-16 and 6-17 (min, max, square root,
+// half-precision conversions and the vector add/subtract and multiply
+// variants). The e200z759n3 RM ch. 5 and the e200z7 RM ch. 5 have the same
+// opcode tables.
 def FeatureEFPU2 : SubtargetFeature<"efpu2", "HasEFPU2", "true",
                                         "Enable Embedded Floating-Point APU 2 instructions",
-                                        [FeatureSPE]>;
+                                        [FeatureSPFP, FeatureEFPMulAdd]>;
 def FeatureMFOCRF    : SubtargetFeature<"mfocrf","HasMFOCRF", "true",
                                         "Enable the MFOCRF instruction">;
 def FeatureFSqrt     : SubtargetFeature<"fsqrt","HasFSQRT", "true",
@@ -409,6 +431,13 @@ def IsPPC4xx  : Predicate<"Subtarget->isPPC4xx()">;
 def IsPPC6xx  : Predicate<"Subtarget->isPPC6xx()">;
 def IsE500  : Predicate<"Subtarget->isE500()">;
 def HasSPE  : Predicate<"Subtarget->hasSPE()">;
+// SPE.Embedded Float Scalar Double (efd*), which single-precision units lack.
+def HasSPEFloatDouble : Predicate<"!Subtarget->hasSPFP()">,
+                        AssemblerPredicate<(all_of (none_of FeatureSPFP))>;
+def HasEFPMulAdd : Predicate<"Subtarget->hasEFPMulAdd()">,
+                   AssemblerPredicate<(all_of FeatureEFPMulAdd), "efp-madd">;
+def HasEFPU2 : Predicate<"Subtarget->hasEFPU2()">,
+               AssemblerPredicate<(all_of FeatureEFPU2), "efpu2">;
 def HasVLE  : Predicate<"Subtarget->hasVLE()">,
               AssemblerPredicate<(all_of FeatureVLE), "vle">;
 def NotVLE  : Predicate<"!Subtarget->hasVLE()">;

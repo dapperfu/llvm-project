@@ -1,0 +1,33 @@
+# RUN: llvm-mc --disassemble %s -triple powerpc-unknown-eabi -mcpu=e200z4 \
+# RUN:   | FileCheck %s
+# RUN: llvm-mc --disassemble %s -triple powerpc-unknown-eabi -mcpu=e200z3 \
+# RUN:   | FileCheck %s --check-prefix=Z3
+
+# The e200z4 multiply-add and EFPU2 instructions (EB689 Table 2; e200z4 RM
+# Tables 6-16 and 6-17). The e200z3 has only the
+# multiply-add instructions, so it decodes the EFPU2 ones as other opcode 4
+# instructions or not at all.
+
+# CHECK: efsmadd 3, 4, 5
+# Z3: efsmadd 3, 4, 5
+0x10 0x64 0x2a 0xc2
+# CHECK: evfsnmsub 3, 4, 5
+# Z3: evfsnmsub 3, 4, 5
+0x10 0x64 0x2a 0x8b
+# CHECK: efsmax 3, 4, 5
+# Z3-NOT: efsmax
+0x10 0x64 0x2a 0xb0
+# CHECK: efssqrt 3, 4
+0x10 0x64 0x02 0xc7
+# CHECK: efscfh 3, 5
+0x10 0x64 0x2a 0xd1
+# CHECK: efscfsi 3, 5
+0x10 0x60 0x2a 0xd1
+# CHECK: evfscth 3, 5
+0x10 0x64 0x2a 0x95
+# CHECK: evfsctsi 3, 5
+0x10 0x60 0x2a 0x95
+# CHECK: evfsaddsubx 3, 4, 5
+0x10 0x64 0x2a 0xaa
+# CHECK: evfsmulo 3, 4, 5
+0x10 0x64 0x2a 0xaf
