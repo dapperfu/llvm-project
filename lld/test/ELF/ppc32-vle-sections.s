@@ -20,6 +20,7 @@
 # PHDR:      Type: PT_LOAD
 # PHDR:      Type: PT_LOAD
 # PHDR:      Flags [ (0x10000005)
+# PHDR-NEXT:   PF_PPC_VLE (0x10000000)
 # PHDR-NEXT:   PF_R (0x4)
 # PHDR-NEXT:   PF_X (0x1)
 # PHDR-NEXT: ]
