@@ -712,8 +712,9 @@ def E_BCC : VLEForm_BD15_pred<0, (outs),
                               "e_b${cond:cc} ${cond:reg}, $BD15">;
 }
 // As CTRL_DEP: e_bcc that is not a terminator, for the control dependency of
-// CFENCE_VLE.
-let isBranch = 1, hasSideEffects = 0, isCodeGenOnly = 1 in
+// CFENCE_VLE. As for CTRL_DEP, hasSideEffects keeps it ordered before the
+// isync and keeps it from being a trivially dead instruction.
+let isBranch = 1, hasSideEffects = 1, isCodeGenOnly = 1 in
 def E_CTRL_DEP : VLEForm_BD15_pred<0, (outs),
                                    (ins (vlepred $BIBO, $CR):$cond,
                                         vlebrtarget15:$BD15),
