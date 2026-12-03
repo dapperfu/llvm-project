@@ -370,12 +370,25 @@ bool PPCVLEConversion::convert(MachineInstr &MI) {
     return true;
   }
 
-  // li: e_li has a 20-bit signed immediate (LI20).
-  case PPC::LI:
-    if (!MI.getOperand(1).isImm())
-      return false;
-    MI.setDesc(TII->get(PPC::E_LI));
+  // li: e_li has a 20-bit signed immediate (LI20). The relocations of
+  // e_li's split field are not defined for symbols with @l, so li of a
+  // symbol becomes e_li 0 and an e_add16i, whose D field takes them
+  // (VLEPIM Rev. 1, Table 2-4).
+  case PPC::LI: {
+    if (MI.getOperand(1).isImm()) {
+      MI.setDesc(TII->get(PPC::E_LI));
+      return true;
+    }
+    Register Dst = MI.getOperand(0).getReg();
+    buildBefore(MI, PPC::E_LI).addReg(Dst, RegState::Define).addImm(0);
+    buildBefore(MI, PPC::E_ADD16I)
+        .addReg(Dst, RegState::Define)
+        .addReg(Dst)
+        .add(MI.getOperand(1));
+    MI.eraseFromParent();
+    ++NumExpanded;
     return true;
+  }
 
   // lis: e_lis has the 16-bit immediate of the I16L form.
   case PPC::LIS: {
