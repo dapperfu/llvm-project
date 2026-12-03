@@ -3,11 +3,10 @@ r"""Generate the SPE2PIM operation intrinsics of clang/lib/Headers/spe.h.
 
 Every intrinsic of SPE2PIM 3.7.1 (SPE2) and 3.7.2 (EFP2) whose instruction has
 a __builtin_spe_* builtin becomes an inline function (or a macro, when it takes
-a literal the builtin needs as a constant) over that builtin, preceded by a
-comment that cites its SPE2PIM page. The aliases and compositions that
-SPE2PIM 3.8 gives for intrinsics without a page follow. Intrinsics whose
-instructions LLVM does not have (the SPE2 additions, see plans/spe2pim.md)
-are left out.
+a literal the builtin needs as a constant or a pointer it updates) over that
+builtin, preceded by a comment that cites its SPE2PIM page. A function whose
+builtin needs efpu2 or spe2 carries that target feature. The aliases and
+compositions that SPE2PIM 3.8 gives for intrinsics without a page follow.
 
 Usage:
   python3 plans/tools/gen_spe_header.py plans/spe2pim-index.tsv \
@@ -35,7 +34,23 @@ SCALE = {
     'evlwwsplat': 4,
     'evstdd': 8, 'evstdw': 8, 'evstdh': 8,
     'evstwhe': 4, 'evstwho': 4, 'evstwwe': 4, 'evstwwo': 4,
+    # SPE2: __ev_lbbsplatb p. 3-413 (b, unscaled), __ev_ldb p. 3-415 (b*8),
+    # __ev_lhhsplath p. 3-429 (b*2), __ev_lwbe p. 3-438, __ev_lwbos p. 3-441,
+    # __ev_lwbou p. 3-443, __ev_lwbsplatw p. 3-445 and __ev_lwhsplatw
+    # p. 3-454 (b*4); __ev_stdb p. 3-845 (c*8), __ev_sthb p. 3-853 (c*2),
+    # __ev_stwb p. 3-855, __ev_stwbe p. 3-857 and __ev_stwbo p. 3-859 (c*4).
+    'evlbbsplatb': 1, 'evldb': 8, 'evlhhsplath': 2,
+    'evlwbe': 4, 'evlwbos': 4, 'evlwbou': 4, 'evlwbsplatw': 4,
+    'evlwhsplatw': 4,
+    'evstdb': 8, 'evsthb': 2, 'evstwb': 4, 'evstwbe': 4, 'evstwbo': 4,
 }
+
+# Mnemonics with no builtin of their own: __ev_rndwh and __ev_rndw are the
+# same instruction (SPE2PIM p. 3-743).
+SAME = {'evrndwh': 'evrndw'}
+
+# The strongest feature first, for a 3.8 composition of two intrinsics.
+FEATURE_ORDER = ['spe2', 'efpu2', 'spe', '']
 
 # SPE2PIM 2.2.4.2: the predicate forms of a compare, in the order of the
 # builtins' first argument.
@@ -85,18 +100,21 @@ class Gen:
     def __init__(self, builtins):
         self.builtins = builtins
         self.out = []
-        self.defined = set()
+        self.defined = {}               # intrinsic -> required feature
         self.skipped = []
+        self.asm = ''                   # the row's mnemonic, for the citation
 
     def emit(self, name, page, mn, text, feats):
+        # Cite the mnemonic SPE2PIM prints, not the builtin's name.
+        if mn.endswith('_rc') or mn in SAME.values():
+            mn = self.asm
         cite = '/* SPE2PIM p. %s: %s */' % (page, mn) if page else mn
-        attrs = '__SPE_ATTRS'
-        if feats == 'efpu2':
-            attrs = '__SPE_EFPU2_ATTRS'
+        attrs = {'efpu2': '__SPE_EFPU2_ATTRS',
+                 'spe2': '__SPE_SPE2_ATTRS'}.get(feats, '__SPE_ATTRS')
         self.out.append(cite)
         self.out.append(text.replace('@ATTRS', attrs))
         self.out.append('')
-        self.defined.add(name)
+        self.defined[name] = feats
 
     def function(self, name, page, mn, ret, params, body, feats):
         sig = ', '.join('%s __%s' % (t, p) for t, p in params) or 'void'
@@ -112,6 +130,7 @@ class Gen:
         text = '#define %s(%s) (%s)' % (
             name, ', '.join('__%s' % p for _, p in params), body)
         self.emit(name, page, mn, text, '')
+        self.defined[name] = feats
 
     def row(self, name, sec, page, maps, proto):
         if maps == '-' or proto == '-':
@@ -120,11 +139,22 @@ class Gen:
         ret, params = parse_proto(proto)
         insns = [i.strip() for i in maps.split(';')]
         first = insns[0]
-        if first.startswith('d=a '):
-            self.skipped.append(name)      # SPE2 three-operand accumulate
-            return
+        # "d=a": the instruction's rD is also its first source, the
+        # intrinsic's parameter a (the *aa3 dot products, __ev_insb and
+        # __ev_insh); the builtins take a first.
+        tied = first.startswith('d=a ')
+        if tied:
+            first = first[4:]
         mn, _, ops = first.partition(' ')
         ops = ops.split(',')
+        asm = mn
+        mn = SAME.get(mn, mn)
+        # The record forms "evX." (SPE2PIM 3.7.1, for example __ev_seteqb_rc,
+        # p. 3-787) are the builtins __builtin_spe_evX_rc.
+        if mn.endswith('.'):
+            mn = mn[:-1] + '_rc'
+        self.asm = asm if asm == SAME.get(asm, asm) else \
+            '%s, the same instruction as %s' % (asm, mn)
 
         # Select: compare, then evsel (SPE2PIM 2.2.4.2).
         if len(insns) == 2 and insns[1].startswith('evsel '):
@@ -155,6 +185,38 @@ class Gen:
                           self.builtins[mn][1])
             return
 
+        sig = self.builtins.get(mn, ('', ''))[0]
+        # The update forms (SPE2PIM 3.2.2, for example __ev_lddu p. 3-417):
+        # the builtin takes the address of the pointer variable, stores the
+        # new effective address back to it, and takes the literal unscaled.
+        if sig in ('V2iv*IUi', 'vV2iv*IUi'):
+            feats = self.builtins[mn][1]
+            if sig.startswith('v'):
+                (_, v), (_, p), (_, o) = params
+                body = '__builtin_spe_%s(%s, &(__%s), (__%s))' % (
+                    mn, vec(v), p, o)
+            else:
+                (_, p), (_, o) = params
+                body = '__spe_from_v2s32(__builtin_spe_%s(&(__%s), (__%s)))' \
+                    % (mn, p, o)
+            self.macro(name, page, mn, params, body, feats)
+            return
+        # The modify forms (SPE2PIM 3.2.3, for example __ev_lddmx p. 3-418)
+        # in the linear mode of 3.2.3.1, the only one the intrinsics'
+        # pointer parameter can select: see __SPE_LOAD_MX in spe.h.
+        if sig in ('V2iV2i*i', 'vV2iV2i*i'):
+            feats = self.builtins[mn][1]
+            if sig.startswith('v'):
+                (_, v), (_, p), (_, o) = params
+                body = '__SPE_STORE_MX(__builtin_spe_%s, __%s, __%s, __%s)' % (
+                    mn, v, p, o)
+            else:
+                (_, p), (_, o) = params
+                body = '__SPE_LOAD_MX(__builtin_spe_%s, __%s, __%s)' % (
+                    mn, p, o)
+            self.macro(name, page, mn, params, body, feats)
+            return
+
         # Loads and stores take an effective address.
         dform = mn if mn in SCALE else (mn[:-1] if mn.endswith('x') and
                                         mn[:-1] in SCALE else None)
@@ -171,7 +233,8 @@ class Gen:
             if '&' in pt:
                 self.skipped.append(name)  # update and modify forms
                 return
-            off = '__%s' % o if xform else '__%s * %d' % (o, SCALE[dform])
+            off = '__%s' % o if xform or SCALE[dform] == 1 else \
+                '__%s * %d' % (o, SCALE[dform])
             ptr = pt if store else 'const ' + pt
             cptr = '(char *)' if store else '(const char *)'
             sig = [(ptr, p), ('int32_t' if xform else 'uint32_t', o)]
@@ -214,8 +277,20 @@ class Gen:
                        '__spe_from_v2s32(__builtin_spe_%s((__%s)))'
                        % (mn, lits[0]), feats)
             return
-        nvec = {'V2iV2i': 1, 'V2iV2iV2i': 2}[sig]
-        assert ops[1:] == ['a', 'b'][:nvec] and len(vecs) == nvec, \
+        if lits:
+            # The other literals (__ev_xtrb, __ev_xtrh, __ev_xtrd, __ev_insb,
+            # __ev_insh): the builtin takes the parameters in prototype order.
+            assert sig in ('V2iV2iIUiIUi', 'V2iV2iV2iIUi',
+                           'V2iV2iV2iIUiIUi'), (name, sig)
+            args = ', '.join(vec(p) if 'literal' not in t else '(__%s)' % p
+                             for t, p in params)
+            self.macro(name, page, mn, params,
+                       '__spe_from_v2s32(__builtin_spe_%s(%s))' % (mn, args),
+                       feats)
+            return
+        nvec = {'V2i': 0, 'V2iV2i': 1, 'V2iV2iV2i': 2, 'V2iV2iV2iV2i': 3}[sig]
+        expect = ['b', 'c'] if tied else ['a', 'b']
+        assert ops[1:] == expect[:nvec] and len(vecs) == nvec, \
             (name, ops, params)
         body = 'return __spe_from_v2s32(__builtin_spe_%s(%s))' % (
             mn, ', '.join(vec(p) for p in vecs))
@@ -231,7 +306,7 @@ class Gen:
                                 % (page, m.group(1)))
                 self.out.append('#define %s %s' % (name, m.group(1)))
                 self.out.append('')
-                self.defined.add(name)
+                self.defined[name] = self.defined[m.group(1)]
             else:
                 self.skipped.append(name)
             return
@@ -239,18 +314,22 @@ class Gen:
         # 3.8 leaves out the return of G's result.
         m = re.search(r'temp = (__ev_\w+)\(a, ?b\);.*\b(__ev_\w+)\(temp'
                       r'(, \(__ev64_u32__\)\{1, 1\})?\);', note)
-        if not m or not {m.group(1), m.group(2)} <= self.defined:
+        if not m or not {m.group(1), m.group(2)} <= self.defined.keys():
             self.skipped.append(name)
             return
         extra = ', __ev_create_u32(1, 1)' if m.group(3) else ''
         body = 'return %s(%s(__a, __b)%s)' % (m.group(2), m.group(1), extra)
+        feats = min((self.defined[m.group(1)], self.defined[m.group(2)]),
+                    key=FEATURE_ORDER.index)
+        attrs = {'efpu2': '__SPE_EFPU2_ATTRS',
+                 'spe2': '__SPE_SPE2_ATTRS'}.get(feats, '__SPE_ATTRS')
         self.out.append('/* SPE2PIM p. %s (3.8): %s, then %s */'
                         % (page, m.group(1), m.group(2)))
         self.out.append(
-            'static __inline__ __ev64_opaque__ __SPE_ATTRS %s(__ev64_opaque__ '
-            '__a, __ev64_opaque__ __b) {\n  %s;\n}' % (name, body))
+            'static __inline__ __ev64_opaque__ %s %s(__ev64_opaque__ '
+            '__a, __ev64_opaque__ __b) {\n  %s;\n}' % (attrs, name, body))
         self.out.append('')
-        self.defined.add(name)
+        self.defined[name] = feats
 
 
 def main(index, builtins_def, header):
@@ -273,8 +352,8 @@ def main(index, builtins_def, header):
     end = text.index(END)
     body = '\n'.join(gen.out)
     open(header, 'w').write(text[:start] + '\n' + body + text[end:])
-    print('%d intrinsics defined, %d left out' % (len(gen.defined),
-                                                  len(gen.skipped)),
+    print('%d intrinsics defined, %d left out: %s'
+          % (len(gen.defined), len(gen.skipped), ' '.join(gen.skipped)),
           file=sys.stderr)
 
 
