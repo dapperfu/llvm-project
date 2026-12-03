@@ -1718,12 +1718,16 @@ void PPCAsmPrinter::emitInstruction(const MachineInstr *MI) {
     break;
   }
   case PPC::PseudoEIEIO: {
-    EmitToStreamer(
-        *OutStreamer,
-        MCInstBuilder(PPC::ORI).addReg(PPC::X2).addReg(PPC::X2).addImm(0));
-    EmitToStreamer(
-        *OutStreamer,
-        MCInstBuilder(PPC::ORI).addReg(PPC::X2).addReg(PPC::X2).addImm(0));
+    // In VLE code, ori 2,2,0 is e_ori 2,2,0 (VLEPEM ch. 3).
+    MCInst Ori =
+        Subtarget->hasVLE()
+            ? MCInstBuilder(PPC::E_ORI)
+                  .addReg(PPC::R2)
+                  .addReg(PPC::R2)
+                  .addImm(0)
+            : MCInstBuilder(PPC::ORI).addReg(PPC::X2).addReg(PPC::X2).addImm(0);
+    EmitToStreamer(*OutStreamer, Ori);
+    EmitToStreamer(*OutStreamer, Ori);
     EmitToStreamer(*OutStreamer, MCInstBuilder(PPC::EnforceIEIO));
     return;
   }
