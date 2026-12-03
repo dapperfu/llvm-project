@@ -247,6 +247,10 @@ def EFSADD         : EFXForm_1<704, (outs spe4rc:$RT), (ins spe4rc:$RA, spe4rc:$
                                 "efsadd $RT, $RA, $RB", IIC_FPAddSub,
                                 [(set f32:$RT, (any_fadd f32:$RA, f32:$RB))]>;
 
+// efscfd reads a double-precision operand: the e200z4, e200z759n3 and e200z7
+// RMs mark it "optional, not implemented" (e200z4 RM Table 6-17) and the
+// e200z3 and e200z6 tables do not list it.
+let Predicates = [HasSPE, HasSPEFloatDouble] in
 def EFSCFD         : EFXForm_2a<719, (outs spe4rc:$RT), (ins sperc:$RB),
                                 "efscfd $RT, $RB", IIC_FPSGeneral,
                                 [(set f32:$RT, (any_fpround f64:$RB))]>;

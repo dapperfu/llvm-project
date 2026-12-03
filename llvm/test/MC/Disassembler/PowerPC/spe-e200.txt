@@ -7,8 +7,7 @@
 
 # The e200z4 multiply-add and EFPU2 instructions (EB689 Table 2; e200z4 RM
 # Tables 6-16 and 6-17), in Book E and in VLE code. The e200z3 has only the
-# multiply-add instructions, so it decodes the EFPU2 ones as other opcode 4
-# instructions or not at all.
+# multiply-add instructions, so the EFPU2 ones do not decode for it.
 
 # CHECK: efsmadd 3, 4, 5
 # Z3: efsmadd 3, 4, 5

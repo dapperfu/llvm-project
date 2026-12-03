@@ -27,6 +27,10 @@ evfscfh %r3, %r5
 efdadd %r3, %r4, %r5
 # NOEFD: :[[@LINE+1]]:{{[0-9]+}}: error: instruction use requires an option to be enabled
 efdcfs %r3, %r5
+# efscfd converts from double precision: "optional, not implemented" in the
+# e200z4 RM (Table 6-17) and absent from the e200z3 and e200z6 tables.
+# NOEFD: :[[@LINE+1]]:{{[0-9]+}}: error: instruction use requires an option to be enabled
+efscfd %r3, %r5
 
 # The single-precision instructions are on every core with SPE.
 efsadd %r3, %r4, %r5

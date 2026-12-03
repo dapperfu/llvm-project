@@ -1,0 +1,23 @@
+# On a core with SPE, a primary opcode 4 word that is not an SPE instruction
+# of that core does not decode: Vector (AltiVec) and Legacy Integer
+# Multiply-Accumulate share the opcode with SPE and are not on such a core
+# (Power ISA 2.07B, Figure 1 "Category Listing", note 1).
+
+# RUN: llvm-mc --disassemble %s -triple powerpc-unknown-eabi -mcpu=e500 2>&1 \
+# RUN:   | FileCheck %s --check-prefixes=SPE,E500
+# RUN: llvm-mc --disassemble %s -triple powerpc-unknown-eabi -mcpu=e200z4 2>&1 \
+# RUN:   | FileCheck %s --check-prefixes=SPE,Z4
+# RUN: llvm-mc --disassemble %s -triple powerpc-unknown-eabi -mcpu=g4 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=VEC
+
+# vaddubm 3, 4, 5
+# SPE: [[@LINE+2]]:1: warning: invalid instruction encoding
+# VEC: vaddubm 3, 4, 5
+0x10 0x64 0x28 0x00
+
+# efscfd 3, 5 reads a double-precision operand: e500 has it, and the e200z4
+# RM marks it "optional, not implemented" (Table 6-17).
+# E500: efscfd 3, 5
+# Z4: [[@LINE+2]]:1: warning: invalid instruction encoding
+# VEC: vinsdlx 3, 0, 5
+0x10 0x60 0x2a 0xcf

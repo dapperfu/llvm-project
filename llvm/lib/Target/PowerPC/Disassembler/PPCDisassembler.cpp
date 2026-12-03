@@ -531,6 +531,13 @@ DecodeStatus PPCDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
         decodeInstruction(DecoderTableSPE32, MI, Inst, Address, this, STI);
     if (result != MCDisassembler::Fail)
       return result;
+    // The rest of primary opcode 4 is Vector (AltiVec) and Legacy Integer
+    // Multiply-Accumulate, which share the opcode with SPE and so are not on
+    // a core that has it (Power ISA 2.07B, Figure 1 "Category Listing", note
+    // 1). Without this, an SPE word the core lacks, such as a vector one on a
+    // scalar-only EFPU2 core, would decode as an AltiVec instruction.
+    if ((Inst >> 26) == 4)
+      return MCDisassembler::Fail;
   }
 
   return decodeInstruction(DecoderTable32, MI, Inst, Address, this, STI);
