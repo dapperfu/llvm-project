@@ -333,6 +333,11 @@ static (see Testing).
      next to `.sbss`, `R_PPC_EMB_SDA21`, `R_PPC_VLE_SDA21[_LO]` (with the
      `e_li` rewrite for sdata0) and `R_PPC_VLE_SDAREL_*` [PPCEABI Table 4-2,
      Power.org 32-bit ABI 4.8 and 4.13, VLEPIM Table 2-4, Table 2-5].
+   - Gaps in VLE code, and in PF_PPC_VLE segments with `-z separate-code`,
+     are filled with `se_illegal` (0x0000) rather than the Book E trap
+     word: a gap can start at a halfword, where half of 0x7fe00008 is not
+     a VLE instruction (0x0008 is `se_rfi`) [VLEPEM ch. 3, `se_illegal`].
+     Found by the image check.
    All checked against NXP GNU ld 2.28 on the same objects.
 3. Done: clang driver. `ld.lld` is the default linker of the
    `powerpc*-*-eabi` bare-metal toolchain, which uses compiler-rt. PowerPC
@@ -500,10 +505,6 @@ references").
     VLEPIM 2.2.1).
   - No C library is built; newlib's own build for VLE is not covered here.
 - Found by the image check:
-  - lld fills 2-byte gaps between input sections of VLE code with `7fe0`,
-    the first half of the Book E `trap` word (0x7fe00008), which is not a
-    VLE instruction. `se_illegal` (0x0000) raises a program interrupt
-    [VLEPEM ch. 3]; the NXP GNU-linked image has 0x0000 in such gaps.
   - Linker-defined small-data bases differ when the script puts `.sdata`
     and `.sbss` inside `.data` and `.bss`, or leaves `.sdata2` empty: lld
     sets `_SDA_BASE_` and `_SDA2_BASE_` to 0, as Power.org 32-bit ABI 4.8.1
