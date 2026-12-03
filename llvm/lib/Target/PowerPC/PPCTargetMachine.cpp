@@ -78,6 +78,8 @@ LLVMInitializePowerPCTarget() {
   initializePPCLowerMASSVEntriesPass(PR);
   initializePPCGenScalarMASSEntriesPass(PR);
   initializePPCExpandAtomicPseudoPass(PR);
+  initializePPCVLEConversionPass(PR);
+  initializePPCVLEPreparePass(PR);
   initializeGlobalISel(PR);
   initializePPCCTRLoopsPass(PR);
   initializePPCDAGToDAGISelLegacyPass(PR);
@@ -447,6 +449,10 @@ void PPCPassConfig::addMachineSSAOptimization() {
 }
 
 void PPCPassConfig::addPreRegAlloc() {
+  // Rewrite the Book E instructions that need virtual registers to become VLE
+  // ones; PPCVLEConversion converts the rest after register allocation.
+  addPass(createPPCVLEPreparePass());
+
   if (getOptLevel() != CodeGenOptLevel::None) {
     insertPass(CLOpts.schedule_vsx_fma_mutation_early
                    ? &TwoAddressInstructionPassID
@@ -478,6 +484,9 @@ void PPCPassConfig::addPreEmitPass2() {
   // possibility for other passes to break the requirements for forward
   // progress in the LL/SC block.
   addPass(createPPCExpandAtomicPseudoPass());
+  // Rewrite Book E instructions as VLE ones once nothing else creates Book E
+  // instructions; branch selection needs the final instructions and sizes.
+  addPass(createPPCVLEConversionPass());
   // Must run branch selection immediately preceding the asm printer.
   addPass(createPPCBranchSelectionPass());
 }

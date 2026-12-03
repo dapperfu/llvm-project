@@ -4424,6 +4424,35 @@ bool PPCInstrInfo::instrHasImmForm(unsigned Opc, bool IsVFReg,
     }
     break;
   }
+
+  // In VLE code, the update forms become D8-form instructions with an 8-bit
+  // displacement (VLE Programming Environments Manual, Rev. 0, ch. 3). The VLE
+  // forms of the compares and of addic and subfic hold only an SCI8 immediate,
+  // or a 16-bit one for CR0, so once registers are allocated they cannot
+  // always be converted; before then PPCVLEPrepare rewrites them.
+  if (Subtarget.hasVLE()) {
+    switch (III.ImmOpcode) {
+    case PPC::LBZU:
+    case PPC::LHZU:
+    case PPC::LHAU:
+    case PPC::LWZU:
+    case PPC::STBU:
+    case PPC::STHU:
+    case PPC::STWU:
+      III.ImmWidth = 8;
+      break;
+    case PPC::CMPWI:
+    case PPC::CMPLWI:
+    case PPC::ADDIC:
+    case PPC::ADDIC_rec:
+    case PPC::SUBFIC:
+      if (PostRA)
+        return false;
+      break;
+    default:
+      break;
+    }
+  }
   return true;
 }
 
