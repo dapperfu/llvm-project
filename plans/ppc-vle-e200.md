@@ -93,7 +93,8 @@ whose SPE is SPE 2.1, while e200z759n3 has SPE 1.1, so SPE2 needs its own
 feature (NXP GCC uses `-mspe2`) or separate CPU names. The SPE in
 `-mcpu=e200z4` (`FeatureEFPU2` implies `FeatureSPE`) is that of e200z446n3; the
 MPC57xx e200z4 variants have 32-bit GPRs and no SPE. M7 models SPE 1.1 for
-all of them; SPE 2.1 is not modelled.
+all of them, and `FeatureSPE2` (`spe2`) adds SPE 2.1 to `-mcpu=e200z7`; code
+for the e200z759n3 can turn it off with `-mattr=-spe2`.
 
 Manuals in `reference/` that cover SPE 1.1 and EFPU2:
 
@@ -149,7 +150,9 @@ Where the SPE2 encodings are (web search, 2026-12-03):
 Needed, not in `reference/`:
 
 1. **SPE2 encodings**: the SPE2 APU hardware specification, obtainable only
-   from NXP under NDA (see above).
+   from NXP under NDA (see above). In its place, the user decided on
+   2026-12-03 to derive them as a black box from the NXP assembler (M7 item
+   7).
 2. **SPE PIM**, the SPE APU Programming Interface Manual (Freescale SPEPIM
    Rev. 0, 2004, or ST PM0045 Rev. 3, 09/2013, 315 pp, public on st.com).
    Needed only for C-level SPE support: the `__ev64_opaque__` type, the
@@ -446,7 +449,35 @@ references").
    - Done: constant offsets that fit the 5-bit UIMM scaled by the access size
      use the D-form loads and stores (evldd 24(r3), evlhhesplat 6(r3)); other
      offsets use the indexed forms.
-   - Open: SPE2 (no encodings in `reference/`).
+7. Done: SPE2 MC layer (4ee67db6b557). No manual has the encodings, so by
+   the user's decision (2026-12-03, "blackbox") they come from probing the NXP
+   assembler, never from binutils source:
+   - `plans/tools/probe_spe2_encodings.py` assembles each SPE2PIM "Maps to"
+     mnemonic with `powerpc-eabivle-as -mspe2`, changes one operand bit at a
+     time and derives each field, its bit order, scale and range, then checks
+     the layout on three more operand sets. Output: `plans/spe2-encodings.tsv`
+     (995 mnemonics: SPE2PIM's 988 and 7 SPE 2.1 ones of Z7RM Tables 6-3,
+     6-6 and 6-9 that SPE2PIM lacks).
+   - Validation: the probe reproduces the SPEPEM encodings of all 211 SPE 1.1
+     and EFPU2 mnemonics LLVM already had, on four operand sets each with a
+     different value per field (`plans/tools/check_spe2_probe.py`); no two
+     probed words overlap except `evrndwh`/`evrndw` (one instruction,
+     SPE2PIM p. 3-743).
+   - `PPCInstrSPE2.td` (783 defs, `plans/tools/gen_spe2_td.py`): SPE2PIM
+     syntax, accumulator uses and defs from the SPE2PIM pages (they match
+     LLVM's SPE 1.1 records on all 209 shared mnemonics), D-form, X-form,
+     update and modify loads and stores (SPE2PIM 3.2). Update forms refuse a
+     0 displacement and `evxtrd` a 0 offset, as the NXP assembler does.
+   - Tests from the probe table (`plans/tools/gen_spe2_tests.py`): every
+     SPE2 mnemonic assembled and disassembled in Book E and VLE.
+   - Z7RM erratum-like names: `evrndndw[ss|us]` (SPE2PIM `evrnddnw`),
+     `evunkpkhihui` (`evunpkhihui`); `evextzh` has no encoding ("use
+     evclrh").
+   - Not checked by the assembler: rA = 0 in the update and modify forms
+     (SPE2PIM 3.2.2, 3.2.3 call it illegal; the NXP assembler and LLVM's
+     `lwzu` accept it).
+   - Open: the SPE2-only builtins and `<spe.h>` intrinsics (SPE2PIM session,
+     plans/spe2pim.md step 8), and a clang `-mspe2` option.
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
@@ -509,7 +540,7 @@ references").
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
 | M6 Toolchain without GCC | done (see Open items) |
-| M7 SPE 1.1 and embedded FP | done; `<spe.h>` in the SPE2PIM session |
+| M7 SPE 1.1 and embedded FP | done, SPE2 MC layer included; SPE2 intrinsics in the SPE2PIM session |
 
 ## Open items
 
