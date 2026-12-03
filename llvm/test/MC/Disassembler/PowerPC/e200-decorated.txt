@@ -1,0 +1,52 @@
+# Decorated storage (Power ISA 2.07B Book II ch. 8) and the cache-bypass forms
+# of the MPC57xx e200z4 cores (MPC5744P RM, Rev. 6, Table 34-1), in VLE code
+# on the e200z4251n3 and in Book E code. Cores without the feature do not
+# decode them.
+
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4251n3 \
+# RUN:   %s | FileCheck %s
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4 \
+# RUN:   -mattr=+decorated-cache-bypass %s | FileCheck %s
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4 %s \
+# RUN:   2>&1 | FileCheck %s --check-prefix=NODS
+
+# NODS-COUNT-13: warning: invalid instruction encoding
+
+# CHECK: lbdx 5, 3, 4
+0x7c 0xa3 0x24 0x06
+
+# CHECK: lhdx 5, 3, 4
+0x7c 0xa3 0x24 0x46
+
+# CHECK: lwdx 5, 3, 4
+0x7c 0xa3 0x24 0x86
+
+# CHECK: stbdx 5, 3, 4
+0x7c 0xa3 0x25 0x06
+
+# CHECK: sthdx 5, 3, 4
+0x7c 0xa3 0x25 0x46
+
+# CHECK: stwdx 5, 3, 4
+0x7c 0xa3 0x25 0x86
+
+# CHECK: dsn 3, 4
+0x7c 0x03 0x23 0xc6
+
+# CHECK: lbdcbx 5, 3, 4
+0x7c 0xa3 0x24 0x04
+
+# CHECK: lhdcbx 5, 3, 4
+0x7c 0xa3 0x24 0x44
+
+# CHECK: lwdcbx 5, 3, 4
+0x7c 0xa3 0x24 0x84
+
+# CHECK: stbdcbx 5, 3, 4
+0x7c 0xa3 0x25 0x04
+
+# CHECK: sthdcbx 5, 3, 4
+0x7c 0xa3 0x25 0x44
+
+# CHECK: stwdcbx 5, 3, 4
+0x7c 0xa3 0x25 0x84

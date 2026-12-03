@@ -106,6 +106,20 @@ emit([('EVX', 0x10000000 | xo, bits(0, 5) | bits(21, 31) | 0x10000000 | xo,
        bits(0, 5) | bits(11, 15) | bits(21, 31) | 0x10040000 | xo, mnem)
       for xo, mnem in EFP_HALF])
 
+# Decorated storage: primary opcode 31 X-form words, so available in VLE
+# (Power ISA 2.07B Book VLE ch. 7: categories whose instructions all use
+# primary opcode 4 or 31). The extended opcodes of lbdx to stwdx and dsn are
+# those of Power ISA 2.07B Book II ch. 8 (EREF 2.0 gives dsn as 473, an
+# error); the cache-bypass forms are those of MPC5744P RM Table 34-1.
+DS_EXTRA = [(515, 'lbdx'), (547, 'lhdx'), (579, 'lwdx'),
+            (643, 'stbdx'), (675, 'sthdx'), (707, 'stwdx'), (483, 'dsn'),
+            (514, 'lbdcbx'), (546, 'lhdcbx'), (578, 'lwdcbx'),
+            (642, 'stbdcbx'), (674, 'sthdcbx'), (706, 'stwdcbx')]
+sys.stdout.write('\n// Decorated storage: Power ISA 2.07B Book II ch. 8 and Book VLE ch. 7;\n'
+                 '// the cache-bypass forms of MPC5744P RM Table 34-1.\n')
+emit([('X', 0x7C000000 | xo << 1, mask('X', 31, mnem) | 0x7C000000 | xo << 1,
+       mnem) for xo, mnem in DS_EXTRA])
+
 # SPE2 (SPE 2.1, e200z7 RM ch. 6): the SPE2 instructions are primary opcode 4
 # EVX words, available in VLE as the other primary opcode 4 categories are
 # (Power ISA 2.07B Book VLE ch. 7). The encodings and fixed-bit masks are

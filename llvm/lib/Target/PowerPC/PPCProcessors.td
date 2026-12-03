@@ -110,17 +110,20 @@ def : ProcessorModel<"e200z4", NoSchedModel,
 // -mvle. It is VLE only: "the base PowerISA 2.06 fixed-length 32-bit
 // instruction set is not directly supported" (14.2), so FeatureVLE is implied.
 // It has 32-bit GPRs, scalar EFPU2 without SPE (Table 15-6), the enhanced
-// reservations, e_dnh, se_dnh and e_sc (Table 15-5), and a core MPU in place
-// of the MMU (15.9). Table 15-5 omits e_lmv* and e_stmv*, but NXP's MPC5744P
-// interrupt handlers use them and the e200z4 RM 3.15 defines them for the
-// e200z4 family. Not modelled: the Lightweight Signal Processing (LSP) APU and
-// e_dni/se_dni, which no reference in this tree encodes, and the time base,
-// which the core lacks (Figure 15-1 has no TBL or TBU).
+// reservations, e_dnh, se_dnh and e_sc (Table 15-5), a core MPU in place of
+// the MMU (15.9), and decorated storage with the cache-bypass forms for the
+// Decorated Storage Memory Controller (ch. 34, Table 34-1; DMEMCTL0[DBYPDEC]).
+// Table 15-5 omits e_lmv* and e_stmv*, but NXP's MPC5744P interrupt handlers
+// use them and the e200z4 RM 3.15 defines them for the e200z4 family. Not
+// modelled: the Lightweight Signal Processing (LSP) APU, e_dni/se_dni and
+// dsncb, which no reference in this tree encodes, and the time base, which
+// the core lacks (Figure 15-1 has no TBL or TBU).
 def : ProcessorModel<"e200z4251n3", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureVLE, FeatureISEL,
                    FeatureMSYNC, FeatureMFTB, FeatureEFPU2,
                    FeatureOnlyScalarEFP, FeaturePartwordAtomic, FeatureDNH,
-                   FeatureVolatileContext, FeatureVLESC, FeatureMPU]>;
+                   FeatureVolatileContext, FeatureVLESC, FeatureMPU,
+                   FeatureDecoratedCacheBypass]>;
 // e200z6 PowerPC Core RM, Rev. 0: Table 3-1, 3.3, 3.6.1, 3.6.3, 3.6.4. SPE
 // APU and single-precision scalar and vector embedded floating point. This
 // manual does not describe VLE. The multiply-add instructions are only on the

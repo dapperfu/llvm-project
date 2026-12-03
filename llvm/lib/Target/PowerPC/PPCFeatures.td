@@ -214,6 +214,22 @@ def FeatureMPU       : SubtargetFeature<"mpu", "HasMPU", "true",
                          "Enable the e200 core MPU instructions mpure, mpuwe "
                          "and mpusync",
                          [FeatureBookE]>;
+// The Decorated Storage category: loads and stores that send a decoration
+// (rA) with the address (rB) to the device, and the notify dsn (Power ISA
+// 2.07B Book II ch. 8; EREF 2.0 4.6.1.2.9). The MPC57xx e200z4 cores issue
+// them to the Decorated Storage Memory Controller (MPC5744P RM, Rev. 6,
+// ch. 34).
+def FeatureDecoratedStorage : SubtargetFeature<"decorated-storage",
+                         "HasDecoratedStorage", "true",
+                         "Enable the decorated storage instructions",
+                         [FeatureBookE]>;
+// The cache-bypass decorated loads and stores l[bhw]dcbx and st[bhw]dcbx of
+// the MPC57xx e200z4 cores (MPC5744P RM, Rev. 6, 34.1, Table 34-1), which the
+// Power ISA and the EREF do not define.
+def FeatureDecoratedCacheBypass : SubtargetFeature<"decorated-cache-bypass",
+                         "HasDecoratedCacheBypass", "true",
+                         "Enable the cache-bypass decorated loads and stores",
+                         [FeatureDecoratedStorage]>;
 def FeatureSecurePlt : SubtargetFeature<"secure-plt","IsSecurePlt", "true",
                                         "Enable secure plt mode">;
 def FeaturePPC4xx    : SubtargetFeature<"ppc4xx", "IsPPC4xx", "true",
@@ -492,6 +508,11 @@ def HasVLESC : Predicate<"Subtarget->hasVLESC()">,
                AssemblerPredicate<(all_of FeatureVLESC), "vle-esc">;
 def HasMPU  : Predicate<"Subtarget->hasMPU()">,
               AssemblerPredicate<(all_of FeatureMPU), "mpu">;
+def HasDecoratedStorage : Predicate<"Subtarget->hasDecoratedStorage()">,
+    AssemblerPredicate<(all_of FeatureDecoratedStorage), "decorated-storage">;
+def HasDecoratedCacheBypass : Predicate<"Subtarget->hasDecoratedCacheBypass()">,
+    AssemblerPredicate<(all_of FeatureDecoratedCacheBypass),
+                       "decorated-cache-bypass">;
 // Book E and Power ISA 3.0 define different wait instructions: extended opcode
 // 62 with WC and WH in the EREF (Wait category) and the e200 reference manuals,
 // and extended opcode 30 with L in Power ISA 3.0.
