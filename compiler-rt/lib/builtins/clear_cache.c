@@ -168,7 +168,13 @@ void __clear_cache(void *start, void *end) {
 
   for (uintptr_t line = start_line; line < end_line; line += line_size)
     __asm__ volatile("icbi 0, %0" : : "r"(line));
+#if defined(__VLE__)
+  // VLE has no isync; se_isync has its semantics (VLE Programming
+  // Environments Manual, Rev. 0, 2.5.1). dcbf, sync and icbi are shared.
+  __asm__ volatile("se_isync");
+#else
   __asm__ volatile("isync");
+#endif
 #elif defined(__sparc__)
   const size_t dword_size = 8;
   const size_t len = (uintptr_t)end - (uintptr_t)start;
