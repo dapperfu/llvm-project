@@ -255,6 +255,8 @@ namespace {
       if (CurDAG->isBaseWithConstantOffset(N)) {
         Off = cast<ConstantSDNode>(N.getOperand(1))->getSExtValue();
         Ptr = N.getOperand(0);
+      } else if (N.getOpcode() == ISD::ADD || CurDAG->isADDLike(N)) {
+        return false; // Register + register: the indexed form needs no add.
       }
       if (Off < 0 || Off > 31 * int64_t(Scale) || Off % Scale != 0 ||
           isa<FrameIndexSDNode>(Ptr))

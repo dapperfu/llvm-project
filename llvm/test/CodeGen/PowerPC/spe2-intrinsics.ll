@@ -2191,6 +2191,14 @@ define <2 x i32> @evlbbsplatb(ptr %p) {
   ret <2 x i32> %r
 }
 
+define <2 x i32> @evlbbsplatb_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlbbsplatb_x:
+; CHECK: evlbbsplatbx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
+  %r = call <2 x i32> @llvm.ppc.spe.evlbbsplatb(ptr %q)
+  ret <2 x i32> %r
+}
+
 define <2 x i32> @evlbbsplatbmx(<2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evlbbsplatbmx:
 ; CHECK: evlbbsplatbmx {{[0-9]+}}, 3, 4
@@ -2211,6 +2219,14 @@ define <2 x i32> @evldb(ptr %p) {
 ; CHECK-LABEL: evldb:
 ; CHECK: evldb 3, 24(3)
   %q = getelementptr i8, ptr %p, i32 24
+  %r = call <2 x i32> @llvm.ppc.spe.evldb(ptr %q)
+  ret <2 x i32> %r
+}
+
+define <2 x i32> @evldb_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evldb_x:
+; CHECK: evldbx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
   %r = call <2 x i32> @llvm.ppc.spe.evldb(ptr %q)
   ret <2 x i32> %r
 }
@@ -2335,6 +2351,14 @@ define <2 x i32> @evlhhsplath(ptr %p) {
   ret <2 x i32> %r
 }
 
+define <2 x i32> @evlhhsplath_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlhhsplath_x:
+; CHECK: evlhhsplathx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
+  %r = call <2 x i32> @llvm.ppc.spe.evlhhsplath(ptr %q)
+  ret <2 x i32> %r
+}
+
 define <2 x i32> @evlhhsplathmx(<2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evlhhsplathmx:
 ; CHECK: evlhhsplathmx {{[0-9]+}}, 3, 4
@@ -2373,6 +2397,14 @@ define <2 x i32> @evlwbe(ptr %p) {
   ret <2 x i32> %r
 }
 
+define <2 x i32> @evlwbe_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlwbe_x:
+; CHECK: evlwbex 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
+  %r = call <2 x i32> @llvm.ppc.spe.evlwbe(ptr %q)
+  ret <2 x i32> %r
+}
+
 define <2 x i32> @evlwbemx(<2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evlwbemx:
 ; CHECK: evlwbemx {{[0-9]+}}, 3, 4
@@ -2393,6 +2425,14 @@ define <2 x i32> @evlwbos(ptr %p) {
 ; CHECK-LABEL: evlwbos:
 ; CHECK: evlwbos 3, 12(3)
   %q = getelementptr i8, ptr %p, i32 12
+  %r = call <2 x i32> @llvm.ppc.spe.evlwbos(ptr %q)
+  ret <2 x i32> %r
+}
+
+define <2 x i32> @evlwbos_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlwbos_x:
+; CHECK: evlwbosx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
   %r = call <2 x i32> @llvm.ppc.spe.evlwbos(ptr %q)
   ret <2 x i32> %r
 }
@@ -2421,6 +2461,14 @@ define <2 x i32> @evlwbou(ptr %p) {
   ret <2 x i32> %r
 }
 
+define <2 x i32> @evlwbou_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlwbou_x:
+; CHECK: evlwboux 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
+  %r = call <2 x i32> @llvm.ppc.spe.evlwbou(ptr %q)
+  ret <2 x i32> %r
+}
+
 define <2 x i32> @evlwboumx(<2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evlwboumx:
 ; CHECK: evlwboumx {{[0-9]+}}, 3, 4
@@ -2441,6 +2489,14 @@ define <2 x i32> @evlwbsplatw(ptr %p) {
 ; CHECK-LABEL: evlwbsplatw:
 ; CHECK: evlwbsplatw 3, 12(3)
   %q = getelementptr i8, ptr %p, i32 12
+  %r = call <2 x i32> @llvm.ppc.spe.evlwbsplatw(ptr %q)
+  ret <2 x i32> %r
+}
+
+define <2 x i32> @evlwbsplatw_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlwbsplatw_x:
+; CHECK: evlwbsplatwx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
   %r = call <2 x i32> @llvm.ppc.spe.evlwbsplatw(ptr %q)
   ret <2 x i32> %r
 }
@@ -2529,6 +2585,14 @@ define <2 x i32> @evlwhsplatw(ptr %p) {
 ; CHECK-LABEL: evlwhsplatw:
 ; CHECK: evlwhsplatw 3, 12(3)
   %q = getelementptr i8, ptr %p, i32 12
+  %r = call <2 x i32> @llvm.ppc.spe.evlwhsplatw(ptr %q)
+  ret <2 x i32> %r
+}
+
+define <2 x i32> @evlwhsplatw_x(ptr %p, i32 %n) {
+; CHECK-LABEL: evlwhsplatw_x:
+; CHECK: evlwhsplatwx 3, 3, 4
+  %q = getelementptr i8, ptr %p, i32 %n
   %r = call <2 x i32> @llvm.ppc.spe.evlwhsplatw(ptr %q)
   ret <2 x i32> %r
 }
@@ -4617,6 +4681,14 @@ define void @evstdb(<2 x i32> %v, ptr %p) {
   ret void
 }
 
+define void @evstdb_x(<2 x i32> %v, ptr %p, i32 %n) {
+; CHECK-LABEL: evstdb_x:
+; CHECK: evstdbx 3, 4, 5
+  %q = getelementptr i8, ptr %p, i32 %n
+  call void @llvm.ppc.spe.evstdb(<2 x i32> %v, ptr %q)
+  ret void
+}
+
 define <2 x i32> @evstdbmx(<2 x i32> %v, <2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evstdbmx:
 ; CHECK: evstdbmx 3, 4, 5
@@ -4681,6 +4753,14 @@ define void @evsthb(<2 x i32> %v, ptr %p) {
   ret void
 }
 
+define void @evsthb_x(<2 x i32> %v, ptr %p, i32 %n) {
+; CHECK-LABEL: evsthb_x:
+; CHECK: evsthbx 3, 4, 5
+  %q = getelementptr i8, ptr %p, i32 %n
+  call void @llvm.ppc.spe.evsthb(<2 x i32> %v, ptr %q)
+  ret void
+}
+
 define <2 x i32> @evsthbmx(<2 x i32> %v, <2 x i32> %a, i32 %b) {
 ; CHECK-LABEL: evsthbmx:
 ; CHECK: evsthbmx 3, 4, 5
@@ -4703,10 +4783,26 @@ define void @evstwb(<2 x i32> %v, ptr %p) {
   ret void
 }
 
+define void @evstwb_x(<2 x i32> %v, ptr %p, i32 %n) {
+; CHECK-LABEL: evstwb_x:
+; CHECK: evstwbx 3, 4, 5
+  %q = getelementptr i8, ptr %p, i32 %n
+  call void @llvm.ppc.spe.evstwb(<2 x i32> %v, ptr %q)
+  ret void
+}
+
 define void @evstwbe(<2 x i32> %v, ptr %p) {
 ; CHECK-LABEL: evstwbe:
 ; CHECK: evstwbe 3, 12(4)
   %q = getelementptr i8, ptr %p, i32 12
+  call void @llvm.ppc.spe.evstwbe(<2 x i32> %v, ptr %q)
+  ret void
+}
+
+define void @evstwbe_x(<2 x i32> %v, ptr %p, i32 %n) {
+; CHECK-LABEL: evstwbe_x:
+; CHECK: evstwbex 3, 4, 5
+  %q = getelementptr i8, ptr %p, i32 %n
   call void @llvm.ppc.spe.evstwbe(<2 x i32> %v, ptr %q)
   ret void
 }
@@ -4736,6 +4832,14 @@ define void @evstwbo(<2 x i32> %v, ptr %p) {
 ; CHECK-LABEL: evstwbo:
 ; CHECK: evstwbo 3, 12(4)
   %q = getelementptr i8, ptr %p, i32 12
+  call void @llvm.ppc.spe.evstwbo(<2 x i32> %v, ptr %q)
+  ret void
+}
+
+define void @evstwbo_x(<2 x i32> %v, ptr %p, i32 %n) {
+; CHECK-LABEL: evstwbo_x:
+; CHECK: evstwbox 3, 4, 5
+  %q = getelementptr i8, ptr %p, i32 %n
   call void @llvm.ppc.spe.evstwbo(<2 x i32> %v, ptr %q)
   ret void
 }
