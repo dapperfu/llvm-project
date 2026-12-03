@@ -31,6 +31,8 @@
 #include "llvm/MC/MCELFObjectWriter.h"
 #include "llvm/MC/MCELFStreamer.h"
 #include "llvm/MC/MCExpr.h"
+#include "llvm/MC/MCFixup.h"
+#include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrAnalysis.h"
 #include "llvm/MC/MCInstrInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
@@ -45,6 +47,7 @@
 #include "llvm/Option/LibraryOptions.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/Endian.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FormattedStream.h"
 #include "llvm/Support/raw_ostream.h"
@@ -154,6 +157,25 @@ bool PPC::isVLESharedInstr(uint32_t Insn) {
   return llvm::any_of(SharedInstrs, [Insn](const SharedInstr &I) {
     return (Insn & I.Mask) == I.Opcode;
   });
+}
+
+bool PPC::isAvailableInVLE(const MCInst &Inst, const MCInstrInfo &MCII,
+                           MCCodeEmitter &Emitter,
+                           const MCSubtargetInfo &STI) {
+  const MCInstrDesc &Desc = MCII.get(Inst.getOpcode());
+  if (Desc.TSFlags & PPCII::VLE)
+    return true;
+  if (Desc.getSize() != 4)
+    return false;
+
+  SmallVector<char, 4> Code;
+  SmallVector<MCFixup, 4> Fixups;
+  Emitter.encodeInstruction(Inst, Code, Fixups, STI);
+  uint32_t Insn = support::endian::read32(
+      Code.data(), STI.getTargetTriple().isLittleEndian()
+                       ? llvm::endianness::little
+                       : llvm::endianness::big);
+  return isVLESharedInstr(Insn);
 }
 
 uint32_t PPC::decodeVLESCI8(unsigned Field) {

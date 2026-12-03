@@ -27,6 +27,7 @@ namespace llvm {
 class MCAsmBackend;
 class MCCodeEmitter;
 class MCContext;
+class MCInst;
 class MCInstrDesc;
 class MCInstrInfo;
 class MCObjectTargetWriter;
@@ -62,6 +63,13 @@ uint32_t decodeVLESCI8(unsigned Field);
 /// encoding in VLE code, that is, it is one of the non-VLE rows of VLEPEM
 /// Table B-3.
 bool isVLESharedInstr(uint32_t Insn);
+
+/// Return true if \p Inst may appear in VLE code: it is a VLE instruction, or
+/// a 32-bit Book E instruction that VLE keeps with the same encoding (VLEPEM
+/// 2.2.1 and Table B-3). \p Emitter encodes the Book E instructions for the
+/// check.
+bool isAvailableInVLE(const MCInst &Inst, const MCInstrInfo &MCII,
+                      MCCodeEmitter &Emitter, const MCSubtargetInfo &STI);
 
 } // namespace PPC
 
