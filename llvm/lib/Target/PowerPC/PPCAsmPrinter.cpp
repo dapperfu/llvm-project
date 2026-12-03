@@ -186,6 +186,9 @@ public:
                                     PPCMCExpr::Specifier Kind);
   void emitInstruction(const MachineInstr *MI) override;
 
+  /// Mark the section of \p MF as holding VLE code (SHF_PPC_VLE).
+  void markVLESection(const MachineFunction &MF);
+
   /// Emit \p Inst. In VLE code, first check that it is a VLE instruction or
   /// a Book E instruction that VLE keeps, so that code generation never puts
   /// a Book E-only instruction into a VLE section (VLEPEM 2.2.1).
@@ -210,6 +213,8 @@ public:
                                            int64_t Offset);
   bool runOnMachineFunction(MachineFunction &MF) override {
     Subtarget = &MF.getSubtarget<PPCSubtarget>();
+    if (Subtarget->hasVLE())
+      markVLESection(MF);
     bool Changed = AsmPrinter::runOnMachineFunction(MF);
     emitXRayTable();
     return Changed;
@@ -822,6 +827,21 @@ getTOCEntryTypeForMO(const MachineOperand &MO) {
 const MCExpr *PPCAsmPrinter::symbolWithSpecifier(const MCSymbol *S,
                                                  PPCMCExpr::Specifier Spec) {
   return MCSymbolRefExpr::create(S, Spec, OutContext);
+}
+
+// Sections that hold VLE code are marked SHF_PPC_VLE (VLEPIM Rev. 1, 2.2.2).
+// The ELF streamer marks a section when it receives an instruction, which is
+// too late for the section directive of assembly output. Mark the function's
+// section before AsmPrinter switches to it, so the directive carries the flag
+// ("axv", as GCC prints it) and reassembling it does not change the flags.
+void PPCAsmPrinter::markVLESection(const MachineFunction &MF) {
+  if (MF.front().isBeginSection())
+    return;
+  if (!TM.getTargetTriple().isOSBinFormatELF())
+    return;
+  auto *Sec = static_cast<MCSectionELF *>(
+      getObjFileLowering().SectionForGlobal(&MF.getFunction(), TM));
+  Sec->setFlags(Sec->getFlags() | ELF::SHF_PPC_VLE);
 }
 
 void PPCAsmPrinter::EmitToStreamer(MCStreamer &S, const MCInst &Inst) {
