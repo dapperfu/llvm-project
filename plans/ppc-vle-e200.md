@@ -668,7 +668,10 @@ references").
   `__PPCE200Z4__` (NXP GCC builds for this core with `-mcpu=e200z4 -mvle`),
   `__VLE__`, `__PPCVLE__`, `__NO_FPRS__`. `build_e200_runtimes.sh` builds an
   `e200z4251n3` variant, and `e200_devkit_check.sh` decodes the DEVKIT
-  images for this core. Still not modelled:
+  images for this core. The DEVKIT-Makefile builds use it for clang
+  (`LLVM_CPU`, DEVKIT-Makefile 3f384f9; GCC and the EWL directory keep
+  `e200z4`): all 20 clang images are byte-identical to the `-mcpu=e200z4`
+  ones. Still not modelled:
   - LSP: no LSP APU reference manual is in `reference/` (see "Not available
     or out of scope").
   - `e_dni`/`se_dni` (Table 15-5): no reference in `reference/` encodes them.
@@ -680,7 +683,6 @@ references").
   - The e200z4201n3 (MPC5744P rev. 1.0, no LSP) and the other MPC57xx
     e200z4/z7 variants of AN4802 Table 3 have no `-mcpu` of their own; their
     manuals are not in `reference/`.
-  - The DEVKIT-Makefile examples still build with `-mcpu=e200z4 -mvle`.
 - Done: SPR mnemonics (VLEPIM A.8, `mt<spr> rS` = `mtspr <n>,rS`). The asm
   parser accepts `mt<spr>`/`mf<spr>` for every SPR in Table 2-15 of Z1RM,
   Z4RM and Z7RM (only `mf` for the read-only ones; `mtmmucsr0` and
