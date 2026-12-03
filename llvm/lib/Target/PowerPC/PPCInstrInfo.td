@@ -4990,6 +4990,81 @@ foreach SPRG = 0-3 in {
   def : InstAlias<"mtsprg"#SPRG#" $RT", (MTSPR !add(SPRG, 272), gprc:$RT)>;
 }
 
+// SPR simplified mnemonics of the e200 cores (VLEPIM A.8): mt<spr> rS is
+// mtspr <n>,rS and mf<spr> rD is mfspr rD,<n>. The names and numbers are those
+// of Table 2-15 "Special Purpose Registers" in the e200z1, e200z4 and e200z7
+// RMs (the e200z1 table is a subset; IVOR35 and L1FINV0 are e200z7 only), and
+// EREF 2.0 Table 3-2 gives the same numbers for the registers it defines.
+// Registers that Table 2-15 marks read-only get only the mf form. The aliases
+// are not used for printing (EmitPriority 0). Names LLVM already maps are left
+// alone: mtesr/mfesr, mtdear/mfdear and mttcr/mftcr are the PPC4xx SPRs 980,
+// 981 and 986 below rather than ESR (62), DEAR (61) and TCR (340), and
+// mtsprg4-7 and mfsprg4-7 are above.
+multiclass E200SPRAlias<string name, int spr> {
+  def : InstAlias<"mt"#name#" $Rx", (MTSPR spr, gprc:$Rx), 0>;
+  def : InstAlias<"mf"#name#" $Rx", (MFSPR gprc:$Rx, spr), 0>;
+}
+class E200SPRReadAlias<string name, int spr>
+  : InstAlias<"mf"#name#" $Rx", (MFSPR gprc:$Rx, spr), 0>;
+
+defm : E200SPRAlias<"pid0", 48>;
+defm : E200SPRAlias<"decar", 54>;
+defm : E200SPRAlias<"csrr0", 58>;
+defm : E200SPRAlias<"csrr1", 59>;
+defm : E200SPRAlias<"ivpr", 63>;
+defm : E200SPRAlias<"usprg0", 256>;
+defm : E200SPRAlias<"pir", 286>;   // Read-only on the e200z1.
+defm : E200SPRAlias<"dbsr", 304>;  // mtspr clears the bits set in rS.
+foreach N = 0-2 in
+  defm : E200SPRAlias<"dbcr"#N, !add(N, 308)>;
+foreach N = 1-4 in
+  defm : E200SPRAlias<"iac"#N, !add(N, 311)>;
+foreach N = 1-2 in {
+  defm : E200SPRAlias<"dac"#N, !add(N, 315)>;
+  defm : E200SPRAlias<"dvc"#N, !add(N, 317)>;
+}
+defm : E200SPRAlias<"tsr", 336>;   // mtspr clears the bits set in rS.
+foreach N = 0-15 in
+  defm : E200SPRAlias<"ivor"#N, !add(N, 400)>;
+foreach N = 32-35 in
+  defm : E200SPRAlias<"ivor"#N, !add(N, 496)>;
+def : E200SPRReadAlias<"l1cfg0", 515>;
+def : E200SPRReadAlias<"l1cfg1", 516>;
+defm : E200SPRAlias<"dbcr3", 561>;
+defm : E200SPRAlias<"dbcnt", 562>;
+defm : E200SPRAlias<"dbcr4", 563>;
+defm : E200SPRAlias<"dbcr5", 564>;
+foreach N = 5-8 in
+  defm : E200SPRAlias<"iac"#N, !add(N, 560)>;
+def : E200SPRReadAlias<"dberc0", 569>;
+defm : E200SPRAlias<"mcsrr0", 570>;
+defm : E200SPRAlias<"mcsrr1", 571>;
+defm : E200SPRAlias<"mcsr", 572>;  // mtspr clears the bits set in rS.
+defm : E200SPRAlias<"mcar", 573>;
+defm : E200SPRAlias<"dsrr0", 574>;
+defm : E200SPRAlias<"dsrr1", 575>;
+defm : E200SPRAlias<"ddam", 576>;
+defm : E200SPRAlias<"dbcr6", 603>;
+defm : E200SPRAlias<"sprg8", 604>;
+defm : E200SPRAlias<"sprg9", 605>;
+foreach N = [0, 1, 2, 3, 4, 6] in
+  defm : E200SPRAlias<"mas"#N, !add(N, 624)>;
+def : E200SPRReadAlias<"tlb0cfg", 688>;
+def : E200SPRReadAlias<"tlb1cfg", 689>;
+defm : E200SPRAlias<"l1finv1", 959>;
+defm : E200SPRAlias<"devent", 975>;
+defm : E200SPRAlias<"hid0", 1008>;
+defm : E200SPRAlias<"hid1", 1009>;
+defm : E200SPRAlias<"l1csr0", 1010>;
+defm : E200SPRAlias<"l1csr1", 1011>;
+// MMUCSR0 (e200z4 RM 2.4.17 and Figure 1-2), which Table 2-15 lists as MMUCSR.
+defm : E200SPRAlias<"mmucsr0", 1012>;
+defm : E200SPRAlias<"mmucsr", 1012>;
+defm : E200SPRAlias<"bucsr", 1013>;
+def : E200SPRReadAlias<"mmucfg", 1015>;
+defm : E200SPRAlias<"l1finv0", 1016>;
+def : E200SPRReadAlias<"svr", 1023>;
+
 def : InstAlias<"mfasr $RT", (MFSPR gprc:$RT, 280)>;
 def : InstAlias<"mtasr $RT", (MTSPR 280, gprc:$RT)>;
 
