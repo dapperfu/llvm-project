@@ -241,23 +241,40 @@ static (see Testing).
   model.
 
 ### M6: Toolchain without GCC (required)
-1. Assembler: clang's integrated assembler already handles VLE (M3). Section
+1. Done: assembler. Clang's integrated assembler handles VLE (M3); section
    directives may add or omit the `v` flag, as with GNU as.
-2. lld:
-   - Apply the VLE relocations `R_PPC_VLE_REL8` through `R_PPC_VLE_HA16D`
-     [VLEPIM Table 2-2, Table 2-4] and `R_PPC_VLE_ADDR20` [Power.org 32-bit
-     ABI 4.13.5].
-   - Set `PF_PPC_VLE` on segments of `SHF_PPC_VLE` sections and never mix VLE
-     and Book E code in one output section or segment [VLEPIM 2.2.2].
-   - Merge `.PPC.EMB.apuinfo` [VLEPIM 2.2.1].
-   - Small data: `_SDA_BASE_`/`_SDA2_BASE_`, the EMB SDA relocations
-     [PPCEABI Table 4-2] and `R_PPC_VLE_SDA21[_LO]`/`R_PPC_VLE_SDAREL_*`
-     [VLEPIM Table 2-4, Table 2-5].
-3. clang driver: `ld.lld` as the default linker for `powerpc*-*-eabi`
-   bare-metal targets, which already use compiler-rt.
-4. compiler-rt builtins built for e200 (Book E and VLE) with the new clang.
-5. End-to-end: compile, assemble and link a C program with LLVM tools only,
-   and check the result against the manuals (GNU tools only as an oracle).
+2. Done: lld.
+   - VLE relocations `R_PPC_VLE_REL8` through `R_PPC_VLE_HA16D` [VLEPIM
+     Table 2-2, Table 2-4] and `R_PPC_VLE_ADDR20` [Power.org 32-bit ABI
+     4.13.5].
+   - `PF_PPC_VLE` on segments of `SHF_PPC_VLE` sections; VLE and Book E code
+     never share an output section or a VLE segment (error) [VLEPIM 2.2.2].
+   - `.PPC.EMB.apuinfo` merged per APU, highest revision [VLEPIM 2.2.1].
+   - Small data: `_SDA_BASE_`/`_SDA2_BASE_` 32 KB into their areas, `.sdata`
+     next to `.sbss`, `R_PPC_EMB_SDA21`, `R_PPC_VLE_SDA21[_LO]` (with the
+     `e_li` rewrite for sdata0) and `R_PPC_VLE_SDAREL_*` [PPCEABI Table 4-2,
+     Power.org 32-bit ABI 4.8 and 4.13, VLEPIM Table 2-4, Table 2-5].
+   All checked against NXP GNU ld 2.28 on the same objects.
+3. Done: clang driver. `ld.lld` is the default linker of the
+   `powerpc*-*-eabi` bare-metal toolchain, which uses compiler-rt. PowerPC
+   multilib flags (`-mcpu`, `-mvle`/`-mno-vle`, float ABI) select runtime
+   variants from `lib/clang-runtimes/multilib.yaml`.
+4. Done: compiler-rt builtins build for e200 (Book E and VLE), with the
+   32-bit GPR save/restore functions `_savegpr_m`, `_restgpr_m[_x|_t]` that
+   libgcc's crtsavres provided [Power.org 32-bit ABI 3.3.4, 6.1.2], and
+   `se_isync` in `__clear_cache` under VLE.
+   `plans/tools/build_e200_runtimes.sh` builds the variants and the
+   `multilib.yaml`.
+5. Done: end to end. With NXP's newlib (the user's C library, not a GCC
+   component) in a variant directory, `clang --target=powerpc-unknown-eabi
+   -mcpu=e200z4 [-mvle] prog.c` compiles, assembles and links with clang,
+   ld.lld and compiler-rt only, for VLE and for Book E.
+
+Using it:
+1. Build LLVM with `clang` and `lld` (`build-e200`).
+2. Run `plans/tools/build_e200_runtimes.sh`.
+3. Put a C library (headers, `libc.a`, `crt0.o`, ...) in
+   `build-e200/lib/clang-runtimes/<variant>/{include,lib}`.
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
@@ -276,8 +293,13 @@ static (see Testing).
   give the same code. The two differences are `eieio` (GNU `mbar 1`, see
   Open items) and GNU writing the `R_PPC_VLE_HA16A` value into the RELA
   section contents, where LLVM writes 0.
-- Link check: a C program built with `clang -mcpu=e200z4 -mvle` links
-  against the NXP newlib with GNU ld.
+- Link check: a C program built with `clang -mcpu=e200z4 [-mvle]` links
+  against NXP's newlib with ld.lld and compiler-rt only (M6). All its calls
+  land on function entries, except calls to undefined weak functions, which
+  lld resolves to the branch itself on PowerPC.
+- lld: `lld/test/ELF/ppc32-vle-reloc.s`, `ppc32-vle-sections.s`,
+  `ppc32-apuinfo.s` and `ppc32-sda.s`; the results match NXP GNU ld on the
+  same objects.
 - `clang/test/Driver/`, `clang/test/Preprocessor/`: e200 CPUs, `-mvle`,
   macros.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
@@ -292,7 +314,7 @@ static (see Testing).
 | M3 MC layer | done |
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
-| M6 Toolchain without GCC | in progress |
+| M6 Toolchain without GCC | done (see Open items) |
 
 ## Open items
 
@@ -318,3 +340,14 @@ static (see Testing).
 - Found while sweeping, not VLE-specific and not fixed here: the PPC32 setjmp
   lowering can print `**BASE POINTER**` as a register, and the asm parser
   does not accept quoted symbol names as branch targets.
+- M6 gaps, all outside what LLVM codegen or newlib needs today:
+  - compiler-rt has no SPE save/restore functions (`_save32gpr_m`,
+    `_save64gpr_m`, ...) and no GOT forms (`_g`, which return through a
+    `blrl` at `_GLOBAL_OFFSET_TABLE_-4`).
+  - lld rejects the EABI relocations llvm-mc never emits (`R_PPC_EMB_NADDR*`,
+    `SDAI16`, `SDA2I16`, `SDA2REL`, `RELSEC16`, `RELST_*`, `BIT_FLD`,
+    `RELSDA`, `MRKREF` and `R_PPC_EMB_SPE_*`).
+  - lld has no VLE thunks: an `e_bl` beyond +-16 MB is an error.
+  - lld does not warn when merging raises an APU revision (optional in
+    VLEPIM 2.2.1).
+  - No C library is built; newlib's own build for VLE is not covered here.
