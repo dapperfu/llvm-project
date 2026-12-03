@@ -1085,8 +1085,8 @@ def : InstAlias<"e_nop", (E_ORI R0, R0, 0)>;
 def : InstAlias<"nop", (SE_OR R0, R0), 0>;
 
 // VLE code reads the time base with mfspr: VLEPEM Table B-3 has no mftb, and
-// TBL and TBU are SPRs 268 and 269 (e.g. e200z4 RM, Table 2-15). GNU as -mvle
-// accepts the same spellings.
+// mftb and mftbu are extended mnemonics for mfspr 268 and 269 (Power ISA
+// 2.07B, Table 134; e200z4 RM, Table 2-15).
 def : InstAlias<"mftb $Rx", (MFSPR gprc:$Rx, 268), 0>;
 def : InstAlias<"mftbl $Rx", (MFSPR gprc:$Rx, 268), 0>;
 def : InstAlias<"mftbu $Rx", (MFSPR gprc:$Rx, 269), 0>;
