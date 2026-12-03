@@ -13,6 +13,7 @@
 
 #include "PPC.h"
 #include "PPCInstrInfo.h"
+#include "PPCSubtarget.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
@@ -163,6 +164,11 @@ protected:
 public:
     bool runOnMachineFunction(MachineFunction &MF) override {
       if (skipFunction(MF.getFunction()))
+        return false;
+
+      // VLE has no conditional branch to the LR: se_blr is unconditional
+      // (VLE Programming Environments Manual, Rev. 0, 2.3.2 and Table B-3).
+      if (MF.getSubtarget<PPCSubtarget>().hasVLE())
         return false;
 
       TII = MF.getSubtarget().getInstrInfo();

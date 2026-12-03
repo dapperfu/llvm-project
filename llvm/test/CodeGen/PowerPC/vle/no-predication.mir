@@ -1,0 +1,32 @@
+# RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z4 -run-pass=if-converter \
+# RUN:   -verify-machineinstrs %s -o - | FileCheck %s --check-prefix=BOOKE
+# RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle \
+# RUN:   -run-pass=if-converter -verify-machineinstrs %s -o - \
+# RUN:   | FileCheck %s --check-prefix=VLE
+
+# If-conversion predicates returns into conditional branches to the link
+# register. VLE has none: se_blr is unconditional (VLE Programming
+# Environments Manual, Rev. 0, 2.3.2 and Table B-3), so nothing is
+# predicable in VLE code.
+
+# BOOKE: BCCLR
+# VLE-NOT: BCCLR
+# VLE: BCC 12, $cr0
+# VLE: BLR
+
+---
+name: return_if
+tracksRegLiveness: true
+body: |
+  bb.0:
+    successors: %bb.1, %bb.2
+    liveins: $r3, $r4, $cr0
+    BCC 12, $cr0, %bb.2
+  bb.1:
+    liveins: $r3, $r4
+    BLR implicit $lr, implicit $rm, implicit $r3
+  bb.2:
+    liveins: $r4
+    $r3 = OR $r4, $r4
+    BLR implicit $lr, implicit $rm, implicit $r3
+...

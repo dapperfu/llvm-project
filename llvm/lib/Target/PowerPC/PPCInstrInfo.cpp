@@ -2165,6 +2165,15 @@ bool PPCInstrInfo::foldImmediate(MachineInstr &UseMI, MachineInstr &DefMI,
   return Changed;
 }
 
+bool PPCInstrInfo::isPredicable(const MachineInstr &MI) const {
+  // The predicable instructions are branches to LR and CTR, whose VLE forms
+  // se_blr and se_bctr are unconditional (VLE Programming Environments
+  // Manual, Rev. 0, 2.3.2 and Table B-3).
+  if (Subtarget.hasVLE())
+    return false;
+  return TargetInstrInfo::isPredicable(MI);
+}
+
 static bool MBBDefinesCTR(MachineBasicBlock &MBB) {
   for (MachineInstr &MI : MBB)
     if (MI.definesRegister(PPC::CTR, /*TRI=*/nullptr) ||
