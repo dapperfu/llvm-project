@@ -7,6 +7,11 @@
 #            build wrote (make flash programs the ELF itself)
 #   startup  the GCC image against the LLVM image, through both maps
 #   opcodes  16-bit/32-bit VLE and mnemonic counts, per function
+#   registers
+#            the peripheral registers each function of the two images reads
+#            and writes, named from the example's include/MPC5744P.h, with
+#            the access widths
+# and at the end the registers all the examples exercise (coverage).
 #
 # Usage: plans/tools/e200_devkit_check.sh DEVKIT_DIR [EXAMPLE...]
 #   DEVKIT_DIR  a DEVKIT-Makefile checkout (TOOLCHAIN=gcc|llvm make)
@@ -72,6 +77,7 @@ check() { # LABEL LOG COMMAND...: run a check, log it, print its summary
 
 status=0
 summary=()
+jsons=()
 for ex in "$@"; do
   echo "== $ex"
   line="$ex:"
@@ -90,17 +96,32 @@ for ex in "$@"; do
       line+=" build-$tc"
     fi
   done
+  l=$OUT/llvm/Examples/MPC5744P/$ex
+  hdr=()
+  [ -f "$l/include/MPC5744P.h" ] && hdr=(--header "$l/include/MPC5744P.h")
   if [ "${#ok[@]}" -eq 2 ]; then
     g=$OUT/gcc/Examples/MPC5744P/$ex
-    l=$OUT/llvm/Examples/MPC5744P/$ex
     check startup "$l/.check.startup" "${CHECK[@]}" startup "$g/$ex.elf" "$g/$ex.map" \
       "$l/$ex.elf" "$l/$ex.map" || { status=1; line+=" startup"; }
     check opcodes "$l/.check.opcodes" "${CHECK[@]}" opcodes "$g/$ex.elf" \
       "$l/$ex.elf" || { status=1; line+=" opcodes"; }
+    check registers "$l/.check.registers" "${CHECK[@]}" registers \
+      "$g/$ex.elf" "$l/$ex.elf" "${hdr[@]}" --json "$l/.registers.json" \
+      --name "$ex" || { status=1; line+=" registers"; }
+    jsons+=("$l/.registers.json")
+  elif [[ " ${ok[*]} " == *" llvm "* ]]; then
+    check registers "$l/.check.registers" "${CHECK[@]}" registers \
+      "$l/$ex.elf" --labels llvm "${hdr[@]}" --json "$l/.registers.json" \
+      --name "$ex" || { status=1; line+=" registers"; }
+    jsons+=("$l/.registers.json")
   fi
   [ "$line" = "$ex:" ] && line+=" ok"
   summary+=("$line")
 done
+if [ "${#jsons[@]}" -gt 0 ]; then
+  echo
+  "${CHECK[@]}" coverage "${jsons[@]}"
+fi
 echo
 echo "== summary (logs: $OUT/<toolchain>/Examples/MPC5744P/<example>/.check.*)"
 printf '  %s\n' "${summary[@]}"
