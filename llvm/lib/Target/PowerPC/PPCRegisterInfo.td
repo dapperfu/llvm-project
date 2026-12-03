@@ -323,7 +323,15 @@ def GPRC : PPCGPRRegisterClass<[i32,f32], 32,
              // https://www.ibm.com/docs/en/ssw_aix_72/assembler/assembler_pdf.pdf.
              // This also helps setting the correct `NumOfGPRsSaved' in traceback table.
              (add (sequence "R%u", 2, 12),
-                  (sequence "R%u", 31, 13), R0, R1, FP, BP)>;
+                  (sequence "R%u", 31, 13), R0, R1, FP, BP),
+             // In VLE code, the registers that the 16-bit instructions can
+             // name come first: GPR0-GPR7 and GPR24-GPR31 (VLE Programming
+             // Environments Manual, Rev. 0, Table A-1). Volatiles come before
+             // nonvolatiles (RegisterClassInfo moves unused callee-saved
+             // registers last in any case), and nonvolatiles run from R31
+             // down so that the saved registers stay contiguous for e_stmw.
+             (add (sequence "R%u", 3, 7), R0, (sequence "R%u", 8, 12),
+                  (sequence "R%u", 31, 13), R2, R1, FP, BP)>;
 
 def G8RC : PPCGPRRegisterClass<[i64], 64,
              (add (sequence "X%u", 2, 12),
@@ -333,7 +341,9 @@ def G8RC : PPCGPRRegisterClass<[i64], 64,
              // put it at the end of the list.
              (add (sub G8RC, X2), X2),
              (add (sequence "X%u", 2, 12),
-                  (sequence "X%u", 31, 13), X0, X1, FP8, BP8)>;
+                  (sequence "X%u", 31, 13), X0, X1, FP8, BP8),
+             // VLE is 32-bit only.
+             (add G8RC)>;
 
 // For some instructions r0 is special (representing the value 0 instead of
 // the value in the r0 register), and we use these register subclasses to
@@ -344,7 +354,10 @@ def GPRC_NOR0 : PPCGPRRegisterClass<[i32,f32], 32,
                   // put it at the end of the list.
                   (add (sub GPRC_NOR0, R2), R2),
                   (add (sequence "R%u", 2, 12),
-                       (sequence "R%u", 31, 13), R1, FP, BP, ZERO)>;
+                       (sequence "R%u", 31, 13), R1, FP, BP, ZERO),
+                  // VLE: as for GPRC.
+                  (add (sequence "R%u", 3, 12), (sequence "R%u", 31, 13), R2,
+                       R1, FP, BP, ZERO)>;
 
 def G8RC_NOX0 : PPCGPRRegisterClass<[i64], 64,
                   (add (sub G8RC, X0), ZERO8),
@@ -352,7 +365,8 @@ def G8RC_NOX0 : PPCGPRRegisterClass<[i64], 64,
                   // put it at the end of the list.
                   (add (sub G8RC_NOX0, X2), X2),
                   (add (sequence "X%u", 2, 12),
-                       (sequence "X%u", 31, 13), X1, FP8, BP8, ZERO8)>;
+                       (sequence "X%u", 31, 13), X1, FP8, BP8, ZERO8),
+                  (add G8RC_NOX0)>;
 
 // The 64-bit GPRs of the SPE hold f64 (efd*) and the 64-bit SPE vector types
 // (SPE2PIM 2.2.1).

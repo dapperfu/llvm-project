@@ -12,17 +12,17 @@
 define i32 @relax_bcc(i32 %a, i32 %b) {
 ; CHECK-LABEL: relax_bcc:
 ; CHECK:       # %bb.0: # %entry
-; CHECK-NEXT:    cmplw 3, 4
+; CHECK-NEXT:    se_cmpl 3, 4
 ; CHECK-NEXT:    e_bne .+8
 ; CHECK-NEXT:    e_b .LBB0_2
 ; CHECK-NEXT:  # %bb.1: # %near
-; CHECK-NEXT:    e_add16i 3, 3, 2
+; CHECK-NEXT:    se_addi 3, 2
 ; CHECK-NEXT:    #APP
 ; CHECK-NEXT:    .space 40000
 ; CHECK-NEXT:    #NO_APP
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB0_2:
-; CHECK-NEXT:    e_li 3, 1
+; CHECK-NEXT:    se_li 3, 1
 ; CHECK-NEXT:    se_blr
 entry:
   %c = icmp eq i32 %a, %b
@@ -39,8 +39,8 @@ far:
 define void @relax_bdnz(ptr %p) {
 ; CHECK-LABEL: relax_bdnz:
 ; CHECK:       # %bb.0: # %entry
-; CHECK-NEXT:    e_li 3, 100
-; CHECK-NEXT:    mtctr 3
+; CHECK-NEXT:    se_li 3, 100
+; CHECK-NEXT:    se_mtctr 3
 ; CHECK-NEXT:  .LBB1_1: # %loop
 ; CHECK-NEXT:    #
 ; CHECK-NEXT:    #APP
@@ -66,8 +66,8 @@ exit:
 
 ; The long forms in the object file: 4-byte e_bc over a 4-byte e_b.
 ; DIS-LABEL: <relax_bcc>:
-; DIS:       4: e_bne 0xc <relax_bcc+0xc>
-; DIS-NEXT:  8: e_b 0x9c52 <relax_bcc+0x9c52>
+; DIS:       2: e_bne 0xa <relax_bcc+0xa>
+; DIS-NEXT:  6: e_b 0x9c4e <relax_bcc+0x9c4e>
 ; DIS-LABEL: <relax_bdnz>:
-; DIS:       138a0: e_bdz 0x138a8 <relax_bdnz+0x9c50>
-; DIS-NEXT:  138a4: e_b 0x9c60 <relax_bdnz+0x8>
+; DIS:       13898: e_bdz 0x138a0 <relax_bdnz+0x9c4c>
+; DIS-NEXT:  1389c: e_b 0x9c58 <relax_bdnz+0x4>

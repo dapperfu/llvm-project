@@ -13,11 +13,11 @@
 define i32 @scmp_i32(i32 %a, i32 %b) {
 ; CHECK-LABEL: scmp_i32:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    cmpw 3, 4
+; CHECK-NEXT:    se_cmp 3, 4
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 %b)
   ret i32 %r
@@ -26,11 +26,11 @@ define i32 @scmp_i32(i32 %a, i32 %b) {
 define i32 @scmp_i32_zero(i32 %a) {
 ; CHECK-LABEL: scmp_i32_zero:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    e_cmpi 0, 3, 0
+; CHECK-NEXT:    se_cmpi 3, 0
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 0)
   ret i32 %r
@@ -43,8 +43,8 @@ define i32 @scmp_i32_sci8(i32 %a) {
 ; CHECK-NEXT:    e_cmpi 0, 3, 4352
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 4352)
   ret i32 %r
@@ -56,8 +56,8 @@ define i32 @scmp_i32_neg_sci8(i32 %a) {
 ; CHECK-NEXT:    e_cmpi 0, 3, -5
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 -5)
   ret i32 %r
@@ -70,8 +70,8 @@ define i32 @scmp_i32_imm16(i32 %a) {
 ; CHECK-NEXT:    e_cmp16i 3, 1000
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 1000)
   ret i32 %r
@@ -82,11 +82,11 @@ define i32 @scmp_i32_imm32(i32 %a) {
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    e_lis 4, 4660
 ; CHECK-NEXT:    e_or2i 4, 22136
-; CHECK-NEXT:    cmpw 3, 4
+; CHECK-NEXT:    se_cmp 3, 4
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i32(i32 %a, i32 305419896)
   ret i32 %r
@@ -95,13 +95,13 @@ define i32 @scmp_i32_imm32(i32 %a) {
 define i8 @scmp_i8(i8 %a, i8 %b) {
 ; CHECK-LABEL: scmp_i8:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    extsb 4, 4
-; CHECK-NEXT:    extsb 3, 3
-; CHECK-NEXT:    cmpw 3, 4
+; CHECK-NEXT:    se_extsb 4
+; CHECK-NEXT:    se_extsb 3
+; CHECK-NEXT:    se_cmp 3, 4
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i8 @llvm.scmp.i8.i8(i8 %a, i8 %b)
   ret i8 %r
@@ -110,13 +110,13 @@ define i8 @scmp_i8(i8 %a, i8 %b) {
 define i16 @scmp_i16(i16 %a, i16 %b) {
 ; CHECK-LABEL: scmp_i16:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    extsh 4, 4
-; CHECK-NEXT:    extsh 3, 3
-; CHECK-NEXT:    cmpw 3, 4
+; CHECK-NEXT:    se_extsh 4
+; CHECK-NEXT:    se_extsh 3
+; CHECK-NEXT:    se_cmp 3, 4
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_rlwinm 4, 3, 2, 31, 31
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 31, 31
-; CHECK-NEXT:    sub 3, 4, 3
+; CHECK-NEXT:    se_srwi 3, 31
+; CHECK-NEXT:    se_subf 3, 4
 ; CHECK-NEXT:    se_blr
   %r = call i16 @llvm.scmp.i16.i16(i16 %a, i16 %b)
   ret i16 %r
@@ -130,22 +130,22 @@ define i32 @scmp_i64(i64 %a, i64 %b) {
 ; CHECK-NEXT:    .cfi_offset cr2, -4
 ; CHECK-NEXT:    mfcr 12
 ; CHECK-NEXT:    e_stw 12, 28(1)
-; CHECK-NEXT:    cmplw 3, 5
+; CHECK-NEXT:    se_cmpl 3, 5
 ; CHECK-NEXT:    cmpw 1, 3, 5
 ; CHECK-NEXT:    cmplw 2, 4, 6
 ; CHECK-NEXT:    e_lwz 12, 28(1)
 ; CHECK-NEXT:    e_crandc 0, 5, 2
 ; CHECK-NEXT:    e_crand 1, 2, 9
-; CHECK-NEXT:    e_li 3, 1
+; CHECK-NEXT:    se_li 3, 1
 ; CHECK-NEXT:    e_crandc 3, 4, 2
 ; CHECK-NEXT:    e_crand 2, 2, 8
 ; CHECK-NEXT:    e_crnor 0, 1, 0
 ; CHECK-NEXT:    e_cror 1, 2, 3
 ; CHECK-NEXT:    isellt 3, 0, 3
-; CHECK-NEXT:    e_li 4, -1
+; CHECK-NEXT:    se_bmaski 4, 0
 ; CHECK-NEXT:    iselgt 3, 4, 3
 ; CHECK-NEXT:    mtcrf 32, 12 # cr2
-; CHECK-NEXT:    e_add16i 1, 1, 32
+; CHECK-NEXT:    se_addi 1, 32
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.scmp.i32.i64(i64 %a, i64 %b)
   ret i32 %r
@@ -167,7 +167,7 @@ define i32 @ucmp_i32_zero(i32 %a) {
 ; CHECK-LABEL: ucmp_i32_zero:
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    e_subfic 4, 3, 0
-; CHECK-NEXT:    e_li 4, 0
+; CHECK-NEXT:    se_li 4, 0
 ; CHECK-NEXT:    subfe 4, 4, 3
 ; CHECK-NEXT:    subfe 3, 4, 3
 ; CHECK-NEXT:    se_blr
@@ -192,8 +192,8 @@ define i32 @ucmp_i32_imm16(i32 %a) {
 define i8 @ucmp_i8(i8 %a, i8 %b) {
 ; CHECK-LABEL: ucmp_i8:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    e_rlwinm 3, 3, 0, 24, 31
-; CHECK-NEXT:    e_rlwinm 4, 4, 0, 24, 31
+; CHECK-NEXT:    se_extzb 3
+; CHECK-NEXT:    se_extzb 4
 ; CHECK-NEXT:    subc 6, 4, 3
 ; CHECK-NEXT:    sub 5, 3, 4
 ; CHECK-NEXT:    subfe 3, 4, 3
@@ -206,8 +206,8 @@ define i8 @ucmp_i8(i8 %a, i8 %b) {
 define i16 @ucmp_i16(i16 %a, i16 %b) {
 ; CHECK-LABEL: ucmp_i16:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    e_rlwinm 3, 3, 0, 16, 31
-; CHECK-NEXT:    e_rlwinm 4, 4, 0, 16, 31
+; CHECK-NEXT:    se_extzh 3
+; CHECK-NEXT:    se_extzh 4
 ; CHECK-NEXT:    subc 6, 4, 3
 ; CHECK-NEXT:    sub 5, 3, 4
 ; CHECK-NEXT:    subfe 3, 4, 3
@@ -220,17 +220,17 @@ define i16 @ucmp_i16(i16 %a, i16 %b) {
 define i32 @ucmp_i64(i64 %a, i64 %b) {
 ; CHECK-LABEL: ucmp_i64:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    cmplw 3, 5
+; CHECK-NEXT:    se_cmpl 3, 5
 ; CHECK-NEXT:    cmplw 1, 4, 6
 ; CHECK-NEXT:    e_crandc 1, 1, 2
 ; CHECK-NEXT:    e_crand 3, 2, 5
-; CHECK-NEXT:    e_li 3, 1
+; CHECK-NEXT:    se_li 3, 1
 ; CHECK-NEXT:    e_crand 4, 2, 4
 ; CHECK-NEXT:    e_crandc 0, 0, 2
 ; CHECK-NEXT:    e_crnor 1, 3, 1
 ; CHECK-NEXT:    e_cror 0, 4, 0
 ; CHECK-NEXT:    iselgt 3, 0, 3
-; CHECK-NEXT:    e_li 4, -1
+; CHECK-NEXT:    se_bmaski 4, 0
 ; CHECK-NEXT:    isellt 3, 4, 3
 ; CHECK-NEXT:    se_blr
   %r = call i32 @llvm.ucmp.i32.i64(i64 %a, i64 %b)

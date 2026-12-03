@@ -30,7 +30,7 @@ define i32 @evcmpeq_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evcmpeq_upper:
 ; CHECK: evcmpeq 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evcmpeq(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -66,7 +66,7 @@ define i32 @evcmpgts_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evcmpgts_upper:
 ; CHECK: evcmpgts 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evcmpgts(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -102,7 +102,7 @@ define i32 @evcmpgtu_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evcmpgtu_upper:
 ; CHECK: evcmpgtu 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evcmpgtu(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -138,7 +138,7 @@ define i32 @evcmplts_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evcmplts_upper:
 ; CHECK: evcmplts 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evcmplts(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -174,7 +174,7 @@ define i32 @evcmpltu_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evcmpltu_upper:
 ; CHECK: evcmpltu 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evcmpltu(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -210,7 +210,7 @@ define i32 @evfscmpeq_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfscmpeq_upper:
 ; CHECK: evfscmpeq 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfscmpeq(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -246,7 +246,7 @@ define i32 @evfscmpgt_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfscmpgt_upper:
 ; CHECK: evfscmpgt 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfscmpgt(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -282,7 +282,7 @@ define i32 @evfscmplt_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfscmplt_upper:
 ; CHECK: evfscmplt 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfscmplt(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -318,7 +318,7 @@ define i32 @evfststeq_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfststeq_upper:
 ; CHECK: evfststeq 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfststeq(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -354,7 +354,7 @@ define i32 @evfststgt_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfststgt_upper:
 ; CHECK: evfststgt 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfststgt(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }
@@ -390,7 +390,7 @@ define i32 @evfststlt_upper(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: evfststlt_upper:
 ; CHECK: evfststlt 0, 3, 4
 ; CHECK-NEXT: mfcr 3
-; CHECK-NEXT: {{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}
+; CHECK-NEXT: {{srwi 3, 3, 31|se_srwi 3, 31}}
   %r = call i32 @llvm.ppc.spe.evfststlt(i32 2, <2 x i32> %a, <2 x i32> %b)
   ret i32 %r
 }

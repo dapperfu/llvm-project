@@ -15,32 +15,32 @@ define i32 @probe_realigned() "probe-stack"="inline-asm" {
 ; CHECK-NEXT:    e_li 12, -8128
 ; CHECK-NEXT:    add 0, 12, 0
 ; CHECK-NEXT:    sub 12, 0, 1
-; CHECK-NEXT:    mr 0, 1
+; CHECK-NEXT:    se_mr 0, 1
 ; CHECK-NEXT:    e_cmpi 0, 12, -128
-; CHECK-NEXT:    e_bge .LBB0_2
+; CHECK-NEXT:    se_bge .LBB0_2
 ; CHECK-NEXT:  .LBB0_1:
 ; CHECK-NEXT:    e_stwu 0, -128(1)
 ; CHECK-NEXT:    e_add16i 12, 12, 128
 ; CHECK-NEXT:    e_cmpi 0, 12, -128
-; CHECK-NEXT:    e_blt .LBB0_1
+; CHECK-NEXT:    se_blt .LBB0_1
 ; CHECK-NEXT:  .LBB0_2:
 ; CHECK-NEXT:    stwux 0, 1, 12
 ; CHECK-NEXT:    .cfi_def_cfa_register r0
-; CHECK-NEXT:    sub 0, 1, 0
-; CHECK-NEXT:    sub 0, 1, 0
+; CHECK-NEXT:    se_subf 0, 1
+; CHECK-NEXT:    se_subf 0, 1
 ; CHECK-NEXT:    e_addic 0, 0, -8
 ; CHECK-NEXT:    stwx 30, 0, 0
 ; CHECK-NEXT:    e_addic 30, 0, 8
 ; CHECK-NEXT:    .cfi_def_cfa_register r30
 ; CHECK-NEXT:    .cfi_offset r30, -8
-; CHECK-NEXT:    e_li 3, 1
+; CHECK-NEXT:    se_li 3, 1
 ; CHECK-NEXT:    e_stw 3, 464(1)
 ; CHECK-NEXT:    e_lwz 3, 64(1)
-; CHECK-NEXT:    mr 0, 31
-; CHECK-NEXT:    e_lwz 31, 0(1)
+; CHECK-NEXT:    se_mr 0, 31
+; CHECK-NEXT:    se_lwz 31, 0(1)
 ; CHECK-NEXT:    e_lwz 30, -8(31)
-; CHECK-NEXT:    mr 1, 31
-; CHECK-NEXT:    mr 31, 0
+; CHECK-NEXT:    se_mr 1, 31
+; CHECK-NEXT:    se_mr 31, 0
 ; CHECK-NEXT:    se_blr
   %a = alloca i32, i32 2000, align 64
   %p = getelementptr inbounds i32, ptr %a, i32 100

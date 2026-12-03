@@ -24,17 +24,17 @@ define void @call_absolute() {
 ;
 ; VLE-LABEL: call_absolute:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    mflr 0
+; VLE-NEXT:    se_mflr 0
 ; VLE-NEXT:    e_stwu 1, -16(1)
-; VLE-NEXT:    e_stw 0, 20(1)
+; VLE-NEXT:    se_stw 0, 20(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 16
 ; VLE-NEXT:    .cfi_offset lr, 4
-; VLE-NEXT:    e_li 3, 1024
-; VLE-NEXT:    mtctr 3
+; VLE-NEXT:    se_bgeni 3, 21
+; VLE-NEXT:    se_mtctr 3
 ; VLE-NEXT:    se_bctrl
-; VLE-NEXT:    e_lwz 0, 20(1)
-; VLE-NEXT:    e_add16i 1, 1, 16
-; VLE-NEXT:    mtlr 0
+; VLE-NEXT:    se_lwz 0, 20(1)
+; VLE-NEXT:    se_addi 1, 16
+; VLE-NEXT:    se_mtlr 0
 ; VLE-NEXT:    se_blr
   call void inttoptr (i32 1024 to ptr)()
   ret void

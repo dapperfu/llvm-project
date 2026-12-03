@@ -49,11 +49,11 @@ class PPCRegisterClassWithPriority<list<ValueType> regTypes, int alignment,
 
 // GPR-style register class with alternative orders for different ABIs
 // Merged PPCRegisterClassWithAltOrders into this class since it was only used
-// here.
+// here. altOrder3 is the order for VLE code.
 class PPCGPRRegisterClass<list<ValueType> regTypes, int alignment, dag regList,
-                          dag altOrder1, dag altOrder2>
+                          dag altOrder1, dag altOrder2, dag altOrder3>
   : PPCRegisterClass<regTypes, alignment, regList> {
-  let AltOrders = [altOrder1, altOrder2];
+  let AltOrders = [altOrder1, altOrder2, altOrder3];
   let AltOrderSelect = [{
     return MF.getSubtarget<PPCSubtarget>().getGPRAllocationOrderIdx();
   }];

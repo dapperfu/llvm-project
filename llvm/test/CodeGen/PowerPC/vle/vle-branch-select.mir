@@ -1,0 +1,591 @@
+# RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle \
+# RUN:   -run-pass=ppc-branch-select -verify-machineinstrs %s -o - \
+# RUN:   | FileCheck %s
+
+# Branch selection uses the 16-bit BD8 branches se_b and se_bc where they
+# reach: BD8 is a signed halfword displacement from the branch, -256 to +254
+# bytes (VLE Programming Environments Manual, Rev. 0, 2.3.2 and ch. 3). The
+# fillers are 4-byte e_li and 2-byte se_li.
+
+--- |
+  @g = global i32 0
+  define void @forward_254() { ret void }
+  define void @forward_256() { ret void }
+  define void @backward_256() { ret void }
+  define void @backward_258() { ret void }
+  define void @aligned_block() { ret void }
+  define void @aligned_block_fits() { ret void }
+  define void @conditions() { ret void }
+  define void @chain() { ret void }
+...
+---
+# e_b reaches 254 bytes forward as se_b.
+# CHECK-LABEL: name: forward_254
+# CHECK: {{^ +}}SE_B %bb.2
+name: forward_254
+tracksRegLiveness: true
+body: |
+  bb.0:
+    E_B %bb.2
+  bb.1:
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = SE_LI 0
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# 256 bytes forward is out of BD8 range.
+# CHECK-LABEL: name: forward_256
+# CHECK: {{^ +}}E_B %bb.2
+name: forward_256
+tracksRegLiveness: true
+body: |
+  bb.0:
+    E_B %bb.2
+  bb.1:
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# A loop branch reaches 256 bytes back as se_bc; e_bc on a CR0
+# predicate becomes se_bc on the CR0 bit (eq: BO16 1, CR0EQ).
+# CHECK-LABEL: name: backward_256
+# CHECK: SE_BC 1, $cr0eq, %bb.1
+name: backward_256
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $cr0
+  bb.1:
+    liveins: $cr0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    E_BCC 76, $cr0, %bb.1
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# 258 bytes back is out of range.
+# CHECK-LABEL: name: backward_258
+# CHECK: E_BCC 76, $cr0, %bb.1
+name: backward_258
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $cr0
+  bb.1:
+    liveins: $cr0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = SE_LI 0
+    E_BCC 76, $cr0, %bb.1
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# An aligned block in between counts with its largest padding (16 - 2
+# bytes), so 242 bytes of code is not enough to be sure of 254.
+# CHECK-LABEL: name: aligned_block
+# CHECK: {{^ +}}E_B %bb.2
+name: aligned_block
+tracksRegLiveness: true
+body: |
+  bb.0:
+    E_B %bb.2
+  bb.1 (align 16):
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = SE_LI 0
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# CHECK-LABEL: name: aligned_block_fits
+# CHECK: {{^ +}}SE_B %bb.2
+name: aligned_block_fits
+tracksRegLiveness: true
+body: |
+  bb.0:
+    E_B %bb.2
+  bb.1 (align 16):
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# se_bc tests a CR0 bit and has no CTR forms (VLEPEM Table 2-6). Each
+# predicate maps to its bit and BO16: ge is lt false, ne is eq false, un is
+# the SO bit.
+# CHECK-LABEL: name: conditions
+# CHECK: SE_BC 0, $cr0lt, %bb.2
+# CHECK-NEXT: SE_BC 1, $cr0gt, %bb.2
+# CHECK-NEXT: SE_BC 0, $cr0eq, %bb.2
+# CHECK-NEXT: SE_BC 1, $cr0un, %bb.2
+# CHECK-NEXT: SE_BC 1, $cr0eq, %bb.2
+# CHECK-NEXT: SE_BC 0, $cr0lt, %bb.2
+# CHECK-NEXT: E_BCC 76, $cr1, %bb.2
+# CHECK-NEXT: E_BC 1, $cr1eq, %bb.2, implicit-def $ctr, implicit $ctr
+# CHECK-NEXT: E_BC 2, undef $cr0lt, %bb.2
+# CHECK-NEXT: E_B @g
+name: conditions
+tracksRegLiveness: false
+body: |
+  bb.0:
+    liveins: $cr0, $cr1
+  bb.1:
+    liveins: $cr0, $cr1
+    E_BCC 4, $cr0, %bb.2
+    E_BCC 44, $cr0, %bb.2
+    E_BCC 68, $cr0, %bb.2
+    E_BCC 108, $cr0, %bb.2
+    E_BC 1, $cr0eq, %bb.2, implicit-def $ctr, implicit $ctr
+    E_BC 0, $cr0lt, %bb.2, implicit-def $ctr, implicit $ctr
+    E_BCC 76, $cr1, %bb.2
+    E_BC 1, $cr1eq, %bb.2, implicit-def $ctr, implicit $ctr
+    E_BC 2, undef $cr0lt, %bb.2, implicit-def $ctr, implicit $ctr
+    E_B @g
+  bb.2:
+    SE_BLR implicit $lr, implicit $rm
+...
+---
+# Shrinking one branch brings another within range: bb.0 reaches bb.3
+# only once the e_b in bb.1 is 2 bytes.
+# CHECK-LABEL: name: chain
+# CHECK: {{^ +}}SE_B %bb.3
+# CHECK: {{^ +}}SE_B %bb.2
+name: chain
+tracksRegLiveness: true
+body: |
+  bb.0:
+    E_B %bb.3
+  bb.1:
+    E_B %bb.2
+  bb.2:
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+    $r3 = E_LI 0
+  bb.3:
+    SE_BLR implicit $lr, implicit $rm
+...

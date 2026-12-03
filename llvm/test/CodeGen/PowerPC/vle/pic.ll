@@ -98,7 +98,7 @@ d:
 
 ; ASM-LABEL: add:
 ; ASM-NOT:     mflr 30
-; ASM:         add 3, 3, 4
+; ASM:         se_add 3, 4
 ; ASM-NEXT:    se_blr
 define i32 @add(i32 %a, i32 %b) {
   %r = add i32 %a, %b

@@ -11,8 +11,8 @@
 define i32 @load_acquire(ptr %p) {
 ; CHECK-LABEL: load_acquire:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    e_lwz 3, 0(3)
-; CHECK-NEXT:    cmpw 3, 3
+; CHECK-NEXT:    se_lwz 3, 0(3)
+; CHECK-NEXT:    se_cmp 3, 3
 ; CHECK-NEXT:    e_bne .+4
 ; CHECK-NEXT:    se_isync
 ; CHECK-NEXT:    se_blr
@@ -26,9 +26,9 @@ define i8 @swap_i8(ptr %p, i8 %v) {
 ; CHECK-NEXT:  .LBB1_1:
 ; CHECK-NEXT:    lbarx 5, 0, 3
 ; CHECK-NEXT:    stbcx. 4, 0, 3
-; CHECK-NEXT:    e_bne .LBB1_1
+; CHECK-NEXT:    se_bne .LBB1_1
 ; CHECK-NEXT:  # %bb.2:
-; CHECK-NEXT:    mr 3, 5
+; CHECK-NEXT:    se_mr 3, 5
 ; CHECK-NEXT:    se_blr
   %old = atomicrmw xchg ptr %p, i8 %v monotonic
   ret i8 %old

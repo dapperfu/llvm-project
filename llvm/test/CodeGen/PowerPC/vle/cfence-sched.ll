@@ -13,10 +13,10 @@ define i32 @f(ptr %p, i32 %a) {
 ; CHECK-LABEL: f:
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    msync
-; CHECK-NEXT:    e_lwz 5, 0(3)
-; CHECK-NEXT:    e_cmpli 0, 5, 0
+; CHECK-NEXT:    se_lwz 5, 0(3)
+; CHECK-NEXT:    se_cmpi 5, 0
 ; CHECK-NEXT:    iseleq 3, 0, 4
-; CHECK-NEXT:    cmpw 5, 5
+; CHECK-NEXT:    se_cmp 5, 5
 ; CHECK-NEXT:    e_bne .+4
 ; CHECK-NEXT:    se_isync
 ; CHECK-NEXT:    se_blr

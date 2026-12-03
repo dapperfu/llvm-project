@@ -20,10 +20,10 @@ define void @early_return(i32 %a, ptr %p) {
 ;
 ; VLE-LABEL: early_return:
 ; VLE:       # %bb.0: # %entry
-; VLE-NEXT:    e_cmpli 0, 3, 0
-; VLE-NEXT:    e_beq .LBB0_2
+; VLE-NEXT:    se_cmpi 3, 0
+; VLE-NEXT:    se_beq .LBB0_2
 ; VLE-NEXT:  # %bb.1: # %work
-; VLE-NEXT:    e_stw 3, 0(4)
+; VLE-NEXT:    se_stw 3, 0(4)
 ; VLE-NEXT:  .LBB0_2: # %ret
 ; VLE-NEXT:    se_blr
 entry:

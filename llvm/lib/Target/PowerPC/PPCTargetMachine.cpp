@@ -80,6 +80,7 @@ LLVMInitializePowerPCTarget() {
   initializePPCExpandAtomicPseudoPass(PR);
   initializePPCVLEConversionPass(PR);
   initializePPCVLEPreparePass(PR);
+  initializePPCVLESizeReductionPass(PR);
   initializeGlobalISel(PR);
   initializePPCCTRLoopsPass(PR);
   initializePPCDAGToDAGISelLegacyPass(PR);
@@ -487,6 +488,9 @@ void PPCPassConfig::addPreEmitPass2() {
   // Rewrite Book E instructions as VLE ones once nothing else creates Book E
   // instructions; branch selection needs the final instructions and sizes.
   addPass(createPPCVLEConversionPass());
+  // Then use the 16-bit VLE forms where the operands fit; branch selection
+  // picks the 16-bit branches.
+  addPass(createPPCVLESizeReductionPass());
   // Must run branch selection immediately preceding the asm printer.
   addPass(createPPCBranchSelectionPass());
 }

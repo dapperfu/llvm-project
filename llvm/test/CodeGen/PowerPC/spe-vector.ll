@@ -54,7 +54,7 @@ define <2 x i32> @ld_index(ptr %p, i32 %i) {
 ;
 ; VLE-LABEL: ld_index:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    e_rlwinm 4, 4, 3, 0, 28
+; VLE-NEXT:    se_slwi 4, 3
 ; VLE-NEXT:    evlddx 3, 3, 4
 ; VLE-NEXT:    se_blr
 ;
@@ -106,12 +106,12 @@ define <2 x i32> @ld_align4(ptr %p) {
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    e_stwu 1, -16(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 16
-; VLE-NEXT:    e_lwz 4, 4(3)
-; VLE-NEXT:    e_stw 4, 12(1)
-; VLE-NEXT:    e_lwz 3, 0(3)
-; VLE-NEXT:    e_stw 3, 8(1)
+; VLE-NEXT:    se_lwz 4, 4(3)
+; VLE-NEXT:    se_stw 4, 12(1)
+; VLE-NEXT:    se_lwz 3, 0(3)
+; VLE-NEXT:    se_stw 3, 8(1)
 ; VLE-NEXT:    evldd 3, 8(1)
-; VLE-NEXT:    e_add16i 1, 1, 16
+; VLE-NEXT:    se_addi 1, 16
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: ld_align4:
@@ -281,7 +281,7 @@ define i32 @get_variable(<2 x i32> %v, i32 %i) {
 ; VLE-NEXT:    evstdd 3, 8(1)
 ; VLE-NEXT:    e_add16i 3, 1, 8
 ; VLE-NEXT:    lwzx 3, 3, 4
-; VLE-NEXT:    e_add16i 1, 1, 16
+; VLE-NEXT:    se_addi 1, 16
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: get_variable:
@@ -371,7 +371,7 @@ define <2 x i32> @add(<2 x i32> %a, <2 x i32> %b) {
 ; VLE-NEXT:    add 5, 3, 4
 ; VLE-NEXT:    evmergehi 4, 4, 4
 ; VLE-NEXT:    evmergehi 3, 3, 3
-; VLE-NEXT:    add 3, 3, 4
+; VLE-NEXT:    se_add 3, 4
 ; VLE-NEXT:    evmergelo 3, 3, 5
 ; VLE-NEXT:    se_blr
 ;
@@ -412,9 +412,9 @@ define <2 x i32> @live_across_call(<2 x i32> %v) {
 ;
 ; VLE-LABEL: live_across_call:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    mflr 0
+; VLE-NEXT:    se_mflr 0
 ; VLE-NEXT:    e_stwu 1, -32(1)
-; VLE-NEXT:    e_stw 0, 36(1)
+; VLE-NEXT:    se_stw 0, 36(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 32
 ; VLE-NEXT:    .cfi_offset lr, 4
 ; VLE-NEXT:    .cfi_offset r30, -16
@@ -424,9 +424,9 @@ define <2 x i32> @live_across_call(<2 x i32> %v) {
 ; VLE-NEXT:    e_bl ext
 ; VLE-NEXT:    evor 3, 30, 30
 ; VLE-NEXT:    evldd 30, 16(1) # 8-byte Folded Reload
-; VLE-NEXT:    e_lwz 0, 36(1)
-; VLE-NEXT:    e_add16i 1, 1, 32
-; VLE-NEXT:    mtlr 0
+; VLE-NEXT:    se_lwz 0, 36(1)
+; VLE-NEXT:    se_addi 1, 32
+; VLE-NEXT:    se_mtlr 0
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: live_across_call:
@@ -479,23 +479,23 @@ define void @call_abi(<2 x i32> %va, <2 x i32> %vb, ptr %s) {
 ;
 ; VLE-LABEL: call_abi:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    mflr 0
+; VLE-NEXT:    se_mflr 0
 ; VLE-NEXT:    e_stwu 1, -16(1)
-; VLE-NEXT:    e_stw 0, 20(1)
+; VLE-NEXT:    se_stw 0, 20(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 16
 ; VLE-NEXT:    .cfi_offset lr, 4
-; VLE-NEXT:    mr 10, 5
+; VLE-NEXT:    se_mtar 10, 5
 ; VLE-NEXT:    evor 5, 3, 3
 ; VLE-NEXT:    e_lis 3, .LCPI18_0@ha
 ; VLE-NEXT:    evor 9, 4, 4
 ; VLE-NEXT:    e_lwz 4, .LCPI18_0@l(3)
-; VLE-NEXT:    e_li 3, 1
-; VLE-NEXT:    e_li 7, 0
+; VLE-NEXT:    se_li 3, 1
+; VLE-NEXT:    se_li 7, 0
 ; VLE-NEXT:    e_li 8, 3
 ; VLE-NEXT:    e_bl abi
-; VLE-NEXT:    e_lwz 0, 20(1)
-; VLE-NEXT:    e_add16i 1, 1, 16
-; VLE-NEXT:    mtlr 0
+; VLE-NEXT:    se_lwz 0, 20(1)
+; VLE-NEXT:    se_addi 1, 16
+; VLE-NEXT:    se_mtlr 0
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: call_abi:
@@ -552,13 +552,13 @@ define void @call_many(<2 x i32> %v) {
 ;
 ; VLE-LABEL: call_many:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    mflr 0
+; VLE-NEXT:    se_mflr 0
 ; VLE-NEXT:    e_stwu 1, -32(1)
-; VLE-NEXT:    e_stw 0, 36(1)
+; VLE-NEXT:    se_stw 0, 36(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 32
 ; VLE-NEXT:    .cfi_offset lr, 4
-; VLE-NEXT:    e_li 4, 7
-; VLE-NEXT:    e_stw 4, 16(1)
+; VLE-NEXT:    se_li 4, 7
+; VLE-NEXT:    se_stw 4, 16(1)
 ; VLE-NEXT:    evor 4, 3, 3
 ; VLE-NEXT:    evor 5, 3, 3
 ; VLE-NEXT:    evor 6, 3, 3
@@ -569,9 +569,9 @@ define void @call_many(<2 x i32> %v) {
 ; VLE-NEXT:    evstdd 3, 24(1)
 ; VLE-NEXT:    evstdd 3, 8(1)
 ; VLE-NEXT:    e_bl many
-; VLE-NEXT:    e_lwz 0, 36(1)
-; VLE-NEXT:    e_add16i 1, 1, 32
-; VLE-NEXT:    mtlr 0
+; VLE-NEXT:    se_lwz 0, 36(1)
+; VLE-NEXT:    se_addi 1, 32
+; VLE-NEXT:    se_mtlr 0
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: call_many:

@@ -346,6 +346,8 @@ public:
       return 1;
     if (isAIXABI())
       return 2;
+    if (hasVLE())
+      return 3;
     return 0;
   }
 

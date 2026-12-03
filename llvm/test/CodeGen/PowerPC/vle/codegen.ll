@@ -18,7 +18,7 @@ define i32 @immediates(i32 %a) {
 ; CHECK-NEXT:    e_ori 4, 4, 203
 ; CHECK-NEXT:    orc 3, 4, 3
 ; CHECK-NEXT:    e_li 4, -4661
-; CHECK-NEXT:    and 3, 3, 4
+; CHECK-NEXT:    se_and 3, 4
 ; CHECK-NEXT:    e_mulli 3, 3, 3
 ; CHECK-NEXT:    se_blr
   %b = add i32 %a, 100000
@@ -34,13 +34,13 @@ define i32 @globals(i32 %i) {
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    e_lis 4, counter@ha
 ; CHECK-NEXT:    e_lis 5, table@ha
-; CHECK-NEXT:    e_rlwinm 3, 3, 1, 0, 30
+; CHECK-NEXT:    se_slwi 3, 1
 ; CHECK-NEXT:    e_lwz 6, counter@l(4)
 ; CHECK-NEXT:    e_add16i 5, 5, table@l
 ; CHECK-NEXT:    lhax 3, 5, 3
 ; CHECK-NEXT:    e_add16i 5, 6, 1
 ; CHECK-NEXT:    e_stw 5, counter@l(4)
-; CHECK-NEXT:    add 3, 3, 5
+; CHECK-NEXT:    se_add 3, 5
 ; CHECK-NEXT:    se_blr
   %v = load i32, ptr @counter
   %n = add i32 %v, 1
@@ -55,21 +55,21 @@ define i32 @globals(i32 %i) {
 define i32 @sum(ptr %p, i32 %n) {
 ; CHECK-LABEL: sum:
 ; CHECK:       # %bb.0: # %entry
-; CHECK-NEXT:    e_cmpli 0, 4, 0
-; CHECK-NEXT:    e_beq .LBB2_4
+; CHECK-NEXT:    se_cmpi 4, 0
+; CHECK-NEXT:    se_beq .LBB2_4
 ; CHECK-NEXT:  # %bb.1: # %loop.preheader
-; CHECK-NEXT:    mtctr 4
+; CHECK-NEXT:    se_mtctr 4
 ; CHECK-NEXT:    e_add16i 4, 3, -4
-; CHECK-NEXT:    e_li 3, 0
+; CHECK-NEXT:    se_li 3, 0
 ; CHECK-NEXT:  .LBB2_2: # %loop
 ; CHECK-NEXT:    #
 ; CHECK-NEXT:    e_lwzu 5, 4(4)
-; CHECK-NEXT:    add 3, 3, 5
+; CHECK-NEXT:    se_add 3, 5
 ; CHECK-NEXT:    e_bdnz .LBB2_2
 ; CHECK-NEXT:  # %bb.3: # %done
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB2_4:
-; CHECK-NEXT:    e_li 3, 0
+; CHECK-NEXT:    se_li 3, 0
 ; CHECK-NEXT:    se_blr
 entry:
   %z = icmp eq i32 %n, 0
@@ -104,20 +104,20 @@ declare i32 @callee(i32)
 define i32 @caller(i32 %a) {
 ; CHECK-LABEL: caller:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    mflr 0
+; CHECK-NEXT:    se_mflr 0
 ; CHECK-NEXT:    e_stwu 1, -16(1)
-; CHECK-NEXT:    e_stw 0, 20(1)
+; CHECK-NEXT:    se_stw 0, 20(1)
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    .cfi_offset lr, 4
-; CHECK-NEXT:    .cfi_offset r30, -8
-; CHECK-NEXT:    e_stw 30, 8(1) # 4-byte Folded Spill
-; CHECK-NEXT:    mr 30, 3
+; CHECK-NEXT:    .cfi_offset r31, -4
+; CHECK-NEXT:    se_stw 31, 12(1) # 4-byte Folded Spill
+; CHECK-NEXT:    se_mr 31, 3
 ; CHECK-NEXT:    e_bl callee
-; CHECK-NEXT:    add 3, 3, 30
-; CHECK-NEXT:    e_lwz 30, 8(1) # 4-byte Folded Reload
-; CHECK-NEXT:    e_lwz 0, 20(1)
-; CHECK-NEXT:    e_add16i 1, 1, 16
-; CHECK-NEXT:    mtlr 0
+; CHECK-NEXT:    se_add 3, 31
+; CHECK-NEXT:    se_lwz 31, 12(1) # 4-byte Folded Reload
+; CHECK-NEXT:    se_lwz 0, 20(1)
+; CHECK-NEXT:    se_addi 1, 16
+; CHECK-NEXT:    se_mtlr 0
 ; CHECK-NEXT:    se_blr
   %r = call i32 @callee(i32 %a)
   %s = add i32 %r, %a
@@ -127,39 +127,39 @@ define i32 @caller(i32 %a) {
 define i32 @switch(i32 %a) {
 ; CHECK-LABEL: switch:
 ; CHECK:       # %bb.0: # %entry
-; CHECK-NEXT:    e_cmpi 0, 3, 2
-; CHECK-NEXT:    e_blt .LBB5_5
+; CHECK-NEXT:    se_cmpi 3, 2
+; CHECK-NEXT:    se_blt .LBB5_5
 ; CHECK-NEXT:  # %bb.1: # %entry
-; CHECK-NEXT:    e_beq .LBB5_8
+; CHECK-NEXT:    se_beq .LBB5_8
 ; CHECK-NEXT:  # %bb.2: # %entry
-; CHECK-NEXT:    e_cmpli 0, 3, 3
-; CHECK-NEXT:    e_beq .LBB5_9
+; CHECK-NEXT:    se_cmpli 3, 3
+; CHECK-NEXT:    se_beq .LBB5_9
 ; CHECK-NEXT:  # %bb.3: # %entry
-; CHECK-NEXT:    e_cmpli 0, 3, 4
-; CHECK-NEXT:    e_bne .LBB5_11
+; CHECK-NEXT:    se_cmpli 3, 4
+; CHECK-NEXT:    se_bne .LBB5_11
 ; CHECK-NEXT:  # %bb.4: # %c4
-; CHECK-NEXT:    e_li 3, 54
+; CHECK-NEXT:    se_li 3, 54
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB5_5: # %entry
-; CHECK-NEXT:    e_cmpli 0, 3, 0
-; CHECK-NEXT:    e_beq .LBB5_10
+; CHECK-NEXT:    se_cmpi 3, 0
+; CHECK-NEXT:    se_beq .LBB5_10
 ; CHECK-NEXT:  # %bb.6: # %entry
-; CHECK-NEXT:    e_cmpli 0, 3, 1
-; CHECK-NEXT:    e_bne .LBB5_11
+; CHECK-NEXT:    se_cmpli 3, 1
+; CHECK-NEXT:    se_bne .LBB5_11
 ; CHECK-NEXT:  # %bb.7: # %c1
-; CHECK-NEXT:    e_li 3, 21
+; CHECK-NEXT:    se_li 3, 21
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB5_8: # %c2
-; CHECK-NEXT:    e_li 3, 32
+; CHECK-NEXT:    se_li 3, 32
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB5_9: # %c3
-; CHECK-NEXT:    e_li 3, 43
+; CHECK-NEXT:    se_li 3, 43
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB5_10: # %c0
-; CHECK-NEXT:    e_li 3, 10
+; CHECK-NEXT:    se_li 3, 10
 ; CHECK-NEXT:    se_blr
 ; CHECK-NEXT:  .LBB5_11: # %def
-; CHECK-NEXT:    e_li 3, 0
+; CHECK-NEXT:    se_li 3, 0
 ; CHECK-NEXT:    se_blr
 entry:
   switch i32 %a, label %def [

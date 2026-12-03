@@ -546,9 +546,10 @@ def gen_pred_test(ops, instrs):
                     f'; CHECK-LABEL: {name}:',
                     f'; CHECK: {mn} 0, 3, 4',
                     '; CHECK-NEXT: mfcr 3',
-                    # Book E prints rlwinm 3, 3, 1, 31, 31 as srwi.
+                    # Book E prints rlwinm 3, 3, 1, 31, 31 as srwi; VLE
+                    # uses se_srwi.
                     '; CHECK-NEXT: ' + (
-                        '{{srwi 3, 3, 31|e_rlwinm 3, 3, 1, 31, 31}}'
+                        '{{srwi 3, 3, 31|se_srwi 3, 31}}'
                         if CR_BIT[sub] == 0 else
                         f'rlwinm 3, 3, {CR_BIT[sub] + 1}, 31, 31'),
                     f'  %r = call i32 {f}(i32 {i}, {v} %a, {v} %b)',

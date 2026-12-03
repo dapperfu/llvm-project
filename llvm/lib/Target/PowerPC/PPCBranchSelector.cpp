@@ -30,6 +30,7 @@ using namespace llvm;
 #define DEBUG_TYPE "ppc-branch-select"
 
 STATISTIC(NumExpanded, "Number of branches expanded to long format");
+STATISTIC(NumVLEShort, "Number of VLE branches using the 16-bit BD8 form");
 STATISTIC(NumPrefixed, "Number of prefixed instructions");
 STATISTIC(NumPrefixedAligned,
           "Number of prefixed instructions that have been aligned");
@@ -54,6 +55,10 @@ namespace {
                           const MachineBasicBlock *Src,
                           const MachineBasicBlock *Dest,
                           unsigned BrOffset);
+    bool reachesBD8(MachineFunction &Fn, const MachineBasicBlock *Src,
+                    const MachineBasicBlock *Dest, unsigned BrOffset);
+    bool shrinkVLEBranches(MachineFunction &Fn, const PPCInstrInfo *TII);
+    bool widenVLEBranches(MachineFunction &Fn, const PPCInstrInfo *TII);
 
     bool runOnMachineFunction(MachineFunction &Fn) override;
 
@@ -281,6 +286,150 @@ int PPCBSel::computeBranchSize(MachineFunction &Fn,
   return BranchSize;
 }
 
+// VLE has 16-bit branches with an 8-bit displacement in halfwords, BD8: se_b
+// and se_bc, which tests one bit of CR0 (VLEPEM 2.3.2, Table A-1 and ch. 3).
+// The target is CIA + EXTS(BD8 || 0b0), so a BD8 branch reaches 256 bytes
+// back and 254 bytes forward.
+//
+// Branches are made short only when they reach under a bound that never
+// grows while other branches shrink: the code bytes between branch and target
+// plus, for each aligned block in between, the largest padding its alignment
+// can need (VLE instructions are halfword aligned, so A - 2 bytes). Shrinking
+// can move an aligned block's padding, but never past that bound. Branches
+// that grow afterwards (long-branch expansion in large functions) are checked
+// again with the same bound by widenVLEBranches.
+static unsigned maxPaddingBefore(const MachineBasicBlock &MBB) {
+  uint64_t A = MBB.getAlignment().value();
+  return A > 2 ? A - 2 : 0;
+}
+
+bool PPCBSel::reachesBD8(MachineFunction &Fn, const MachineBasicBlock *Src,
+                         const MachineBasicBlock *Dest, unsigned BrOffset) {
+  auto CodeSize = [&](unsigned N) {
+    return BlockSizes[N].first - BlockSizes[N].second;
+  };
+  unsigned S = Src->getNumber(), D = Dest->getNumber();
+  uint64_t Dist;
+  if (D <= S) {
+    Dist = BrOffset;
+    for (unsigned N = D; N < S; ++N)
+      Dist += CodeSize(N) + maxPaddingBefore(*Fn.getBlockNumbered(N + 1));
+    return Dist <= 256;
+  }
+  Dist = CodeSize(S) - BrOffset;
+  for (unsigned N = S + 1; N <= D; ++N)
+    Dist +=
+        maxPaddingBefore(*Fn.getBlockNumbered(N)) + (N < D ? CodeSize(N) : 0);
+  return Dist <= 254;
+}
+
+/// Return the target block of a VLE branch that has a BD8 form, or nullptr:
+/// e_b, e_bc on a CR0 field predicate, and e_bc 0 or 1 on a CR0 bit (BO16
+/// has no CTR forms; VLEPEM Table 2-6).
+static MachineBasicBlock *getBD8Candidate(const MachineInstr &MI) {
+  switch (MI.getOpcode()) {
+  case PPC::E_B:
+    return MI.getOperand(0).isMBB() ? MI.getOperand(0).getMBB() : nullptr;
+  case PPC::E_BCC:
+    if (MI.getOperand(1).getReg() != PPC::CR0)
+      return nullptr;
+    return MI.getOperand(2).isMBB() ? MI.getOperand(2).getMBB() : nullptr;
+  case PPC::E_BC:
+    if (MI.getOperand(0).getImm() > 1 ||
+        !PPC::VLECR0BITRCRegClass.contains(MI.getOperand(1).getReg()))
+      return nullptr;
+    return MI.getOperand(2).isMBB() ? MI.getOperand(2).getMBB() : nullptr;
+  default:
+    return nullptr;
+  }
+}
+
+static MachineInstr *replaceBranch(MachineInstr &MI, const MCInstrDesc &Desc,
+                                   ArrayRef<MachineOperand> Ops) {
+  MachineFunction &MF = *MI.getMF();
+  MachineInstr *NewMI =
+      MF.CreateMachineInstr(Desc, MI.getDebugLoc(), /*NoImplicit=*/true);
+  MI.getParent()->insert(MI, NewMI);
+  MachineInstrBuilder MIB(MF, NewMI);
+  for (const MachineOperand &MO : Ops)
+    MIB.add(MO);
+  MI.eraseFromParent();
+  return NewMI;
+}
+
+bool PPCBSel::shrinkVLEBranches(MachineFunction &Fn, const PPCInstrInfo *TII) {
+  bool EverChanged = false;
+  bool Changed = true;
+  while (Changed) {
+    Changed = false;
+    for (MachineBasicBlock &MBB : Fn) {
+      unsigned Offset = 0;
+      for (MachineInstr &MI : make_early_inc_range(MBB)) {
+        unsigned Size = TII->getInstSizeInBytes(MI);
+        MachineBasicBlock *Dest = getBD8Candidate(MI);
+        if (Dest && reachesBD8(Fn, &MBB, Dest, Offset)) {
+          if (MI.getOpcode() == PPC::E_B) {
+            replaceBranch(MI, TII->get(PPC::SE_B), {MI.getOperand(0)});
+          } else {
+            // A PPC::Predicate holds the bit within the CR field in bits 5-6
+            // and, in bit 3, whether the branch is taken on a set bit.
+            static const MCPhysReg CR0Bits[] = {PPC::CR0LT, PPC::CR0GT,
+                                                PPC::CR0EQ, PPC::CR0UN};
+            unsigned BO;
+            Register Bit;
+            if (MI.getOpcode() == PPC::E_BCC) {
+              unsigned Pred = MI.getOperand(0).getImm();
+              BO = (Pred >> 3) & 1;
+              Bit = CR0Bits[(Pred >> 5) & 3];
+            } else {
+              BO = MI.getOperand(0).getImm();
+              Bit = MI.getOperand(1).getReg();
+            }
+            replaceBranch(MI, TII->get(PPC::SE_BC),
+                          {MachineOperand::CreateImm(BO),
+                           MachineOperand::CreateReg(Bit, /*isDef=*/false),
+                           MI.getOperand(2)});
+          }
+          BlockSizes[MBB.getNumber()].first -= Size - 2;
+          Size = 2;
+          Changed = true;
+          ++NumVLEShort;
+        }
+        Offset += Size;
+      }
+    }
+    EverChanged |= Changed;
+  }
+  return EverChanged;
+}
+
+bool PPCBSel::widenVLEBranches(MachineFunction &Fn, const PPCInstrInfo *TII) {
+  bool Changed = false;
+  for (MachineBasicBlock &MBB : Fn) {
+    unsigned Offset = 0;
+    for (MachineInstr &MI : make_early_inc_range(MBB)) {
+      unsigned Size = TII->getInstSizeInBytes(MI);
+      unsigned Opc = MI.getOpcode();
+      unsigned TargetIdx = Opc == PPC::SE_B ? 0 : 2;
+      if ((Opc == PPC::SE_B || Opc == PPC::SE_BC) &&
+          MI.getOperand(TargetIdx).isMBB() &&
+          !reachesBD8(Fn, &MBB, MI.getOperand(TargetIdx).getMBB(), Offset)) {
+        if (Opc == PPC::SE_B)
+          replaceBranch(MI, TII->get(PPC::E_B), {MI.getOperand(0)});
+        else
+          replaceBranch(MI, TII->get(PPC::E_BC),
+                        {MI.getOperand(0), MI.getOperand(1), MI.getOperand(2)});
+        BlockSizes[MBB.getNumber()].first += 2;
+        Size = 4;
+        Changed = true;
+        --NumVLEShort;
+      }
+      Offset += Size;
+    }
+  }
+  return Changed;
+}
+
 bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
   const PPCInstrInfo *TII =
       static_cast<const PPCInstrInfo *>(Fn.getSubtarget().getInstrInfo());
@@ -292,12 +441,20 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
   // Measure each MBB and compute a size for the entire function.
   unsigned FuncSize = ComputeBlockSizes(Fn);
 
+  // Use the 16-bit VLE branches where they reach.
+  bool IsVLE = Fn.getSubtarget<PPCSubtarget>().hasVLE();
+  bool EverMadeChange = false;
+  if (IsVLE && shrinkVLEBranches(Fn, TII)) {
+    modifyAdjustment(Fn);
+    EverMadeChange = true;
+  }
+
   // If the entire function is smaller than the displacement of a branch field,
   // we know we don't need to shrink any branches in this function.  This is a
   // common case.
   if (FuncSize < (1 << 15)) {
     BlockSizes.clear();
-    return false;
+    return EverMadeChange;
   }
 
   // For each conditional branch, if the offset to its destination is larger
@@ -310,7 +467,6 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
   //     b MBB
   //
   bool MadeChange = true;
-  bool EverMadeChange = false;
   while (MadeChange) {
     // Iteratively expand branches until we reach a fixed point.
     MadeChange = false;
@@ -417,6 +573,11 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
         MadeChange = true;
       }
     }
+
+    // Long branches move code apart: lengthen the BD8 branches that no
+    // longer reach.
+    if (IsVLE && widenVLEBranches(Fn, TII))
+      MadeChange = true;
 
     if (MadeChange) {
       // If we're going to iterate again, make sure we've updated our

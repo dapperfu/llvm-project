@@ -22,14 +22,14 @@ define i32 @two_free(i32 %a, i32 %b, i32 %x, i32 %y) {
 ; CHECK-NEXT:    #NO_APP
 ; CHECK-NEXT:    e_bge 2, .LBB0_2
 ; CHECK-NEXT:  # %bb.1: # %t
-; CHECK-NEXT:    mr 3, 5
-; CHECK-NEXT:    e_b .LBB0_3
+; CHECK-NEXT:    se_mr 3, 5
+; CHECK-NEXT:    se_b .LBB0_3
 ; CHECK-NEXT:  .LBB0_2: # %e
-; CHECK-NEXT:    mr 3, 6
+; CHECK-NEXT:    se_mr 3, 6
 ; CHECK-NEXT:  .LBB0_3: # %t
 ; CHECK-NEXT:    e_lwz 12, 28(1)
 ; CHECK-NEXT:    mtcrf 32, 12 # cr2
-; CHECK-NEXT:    e_add16i 1, 1, 32
+; CHECK-NEXT:    se_addi 1, 32
 ; CHECK-NEXT:    se_blr
   %c = icmp slt i32 %a, %b
   call void asm sideeffect "", "~{cr0},~{cr1}"()
@@ -48,25 +48,25 @@ define i32 @none_free(i32 %a, i32 %b, i32 %x, i32 %y) {
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
 ; CHECK-NEXT:    .cfi_offset cr2, -4
 ; CHECK-NEXT:    .cfi_offset cr3, -4
-; CHECK-NEXT:    cmpw 3, 4
+; CHECK-NEXT:    se_cmp 3, 4
 ; CHECK-NEXT:    mfcr 12
 ; CHECK-NEXT:    mfcr 3 # cr0
 ; CHECK-NEXT:    e_stw 12, 28(1)
-; CHECK-NEXT:    e_stw 3, 24(1)
+; CHECK-NEXT:    se_stw 3, 24(1)
 ; CHECK-NEXT:    #APP
 ; CHECK-NEXT:    #NO_APP
-; CHECK-NEXT:    e_lwz 3, 24(1)
+; CHECK-NEXT:    se_lwz 3, 24(1)
 ; CHECK-NEXT:    mtcrf 128, 3 # cr0
-; CHECK-NEXT:    e_bge .LBB1_2
+; CHECK-NEXT:    se_bge .LBB1_2
 ; CHECK-NEXT:  # %bb.1: # %t
-; CHECK-NEXT:    mr 3, 5
-; CHECK-NEXT:    e_b .LBB1_3
+; CHECK-NEXT:    se_mr 3, 5
+; CHECK-NEXT:    se_b .LBB1_3
 ; CHECK-NEXT:  .LBB1_2: # %e
-; CHECK-NEXT:    mr 3, 6
+; CHECK-NEXT:    se_mr 3, 6
 ; CHECK-NEXT:  .LBB1_3: # %t
 ; CHECK-NEXT:    e_lwz 12, 28(1)
 ; CHECK-NEXT:    mtcrf 48, 12
-; CHECK-NEXT:    e_add16i 1, 1, 32
+; CHECK-NEXT:    se_addi 1, 32
 ; CHECK-NEXT:    se_blr
   %c = icmp slt i32 %a, %b
   call void asm sideeffect "", "~{cr0},~{cr1},~{cr2},~{cr3}"()

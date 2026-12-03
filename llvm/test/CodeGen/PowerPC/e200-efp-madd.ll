@@ -22,7 +22,7 @@ define float @madd(float %a, float %b, float %c) {
 ; VLE-LABEL: madd:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: madd:
@@ -44,7 +44,7 @@ define float @madd_commuted(float %a, float %b, float %c) {
 ; VLE-LABEL: madd_commuted:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: madd_commuted:
@@ -66,7 +66,7 @@ define float @msub(float %a, float %b, float %c) {
 ; VLE-LABEL: msub:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmsub 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: msub:
@@ -88,7 +88,7 @@ define float @nmadd(float %a, float %b, float %c) {
 ; VLE-LABEL: nmadd:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsnmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: nmadd:
@@ -112,7 +112,7 @@ define float @nmsub(float %a, float %b, float %c) {
 ; VLE-LABEL: nmsub:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsnmsub 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: nmsub:
@@ -160,7 +160,7 @@ define float @madd_twouses(float %a, float %b, float %c, ptr %p) {
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmul 4, 3, 4
 ; VLE-NEXT:    efsadd 3, 4, 5
-; VLE-NEXT:    e_stw 4, 0(6)
+; VLE-NEXT:    se_stw 4, 0(6)
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: madd_twouses:
@@ -190,15 +190,15 @@ define float @fma(float %a, float %b, float %c) {
 ;
 ; VLE-LABEL: fma:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    mflr 0
+; VLE-NEXT:    se_mflr 0
 ; VLE-NEXT:    e_stwu 1, -16(1)
-; VLE-NEXT:    e_stw 0, 20(1)
+; VLE-NEXT:    se_stw 0, 20(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 16
 ; VLE-NEXT:    .cfi_offset lr, 4
 ; VLE-NEXT:    e_bl fmaf
-; VLE-NEXT:    e_lwz 0, 20(1)
-; VLE-NEXT:    e_add16i 1, 1, 16
-; VLE-NEXT:    mtlr 0
+; VLE-NEXT:    se_lwz 0, 20(1)
+; VLE-NEXT:    se_addi 1, 16
+; VLE-NEXT:    se_mtlr 0
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fma:
@@ -226,7 +226,7 @@ define float @fmuladd(float %a, float %b, float %c) {
 ; VLE-LABEL: fmuladd:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fmuladd:
@@ -247,7 +247,7 @@ define float @fmulsub(float %a, float %b, float %c) {
 ; VLE-LABEL: fmulsub:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsmsub 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fmulsub:
@@ -269,7 +269,7 @@ define float @fnmuladd(float %a, float %b, float %c) {
 ; VLE-LABEL: fnmuladd:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsnmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fnmuladd:
@@ -292,7 +292,7 @@ define float @fnmulsub(float %a, float %b, float %c) {
 ; VLE-LABEL: fnmulsub:
 ; VLE:       # %bb.0:
 ; VLE-NEXT:    efsnmsub 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fnmulsub:
@@ -320,7 +320,7 @@ define float @fmuladd_const(float %a, float %b) {
 ; VLE-NEXT:    e_lis 5, .LCPI12_0@ha
 ; VLE-NEXT:    e_lwz 5, .LCPI12_0@l(5)
 ; VLE-NEXT:    efsmadd 5, 3, 4
-; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fmuladd_const:

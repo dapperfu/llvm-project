@@ -9,7 +9,7 @@
 
 define i32 @add(i32 %a, i32 %b) {
 ; CHECK-LABEL: add:
-; CHECK:       add 3, 3, 4
+; CHECK:       se_add 3, 4
 ; CHECK-NEXT:  se_blr
   %r = add i32 %a, %b
   ret i32 %r
@@ -44,8 +44,8 @@ define double @dadd(double %a, double %b) {
 define <2 x i32> @vadd(<2 x i32> %a, <2 x i32> %b) {
 ; CHECK-LABEL: vadd:
 ; CHECK-NOT:   ev
-; CHECK:       add 3, 3, 5
-; CHECK-NEXT:  add 4, 4, 6
+; CHECK:       se_add 3, 5
+; CHECK-NEXT:  se_add 4, 6
 ; CHECK-NEXT:  se_blr
   %r = add <2 x i32> %a, %b
   ret <2 x i32> %r

@@ -11,7 +11,7 @@ declare void @use(ptr)
 define void @small_frame() {
 ; CHECK-LABEL: small_frame:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    mflr 0
+; CHECK-NEXT:    se_mflr 0
 ; CHECK-NEXT:    e_stwu 1, -112(1)
 ; CHECK-NEXT:    e_stw 0, 116(1)
 ; CHECK-NEXT:    .cfi_def_cfa_offset 112
@@ -20,7 +20,7 @@ define void @small_frame() {
 ; CHECK-NEXT:    e_bl use
 ; CHECK-NEXT:    e_lwz 0, 116(1)
 ; CHECK-NEXT:    e_add16i 1, 1, 112
-; CHECK-NEXT:    mtlr 0
+; CHECK-NEXT:    se_mtlr 0
 ; CHECK-NEXT:    se_blr
   %a = alloca [24 x i32]
   call void @use(ptr %a)
@@ -30,18 +30,18 @@ define void @small_frame() {
 define void @medium_frame() {
 ; CHECK-LABEL: medium_frame:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    mflr 0
-; CHECK-NEXT:    e_stw 0, 4(1)
+; CHECK-NEXT:    se_mflr 0
+; CHECK-NEXT:    se_stw 0, 4(1)
 ; CHECK-NEXT:    e_li 0, -272
 ; CHECK-NEXT:    stwux 1, 1, 0
-; CHECK-NEXT:    sub 0, 1, 0
+; CHECK-NEXT:    se_subf 0, 1
 ; CHECK-NEXT:    .cfi_def_cfa_offset 272
 ; CHECK-NEXT:    .cfi_offset lr, 4
 ; CHECK-NEXT:    e_add16i 3, 1, 16
 ; CHECK-NEXT:    e_bl use
 ; CHECK-NEXT:    e_lwz 0, 276(1)
 ; CHECK-NEXT:    e_add16i 1, 1, 272
-; CHECK-NEXT:    mtlr 0
+; CHECK-NEXT:    se_mtlr 0
 ; CHECK-NEXT:    se_blr
   %a = alloca [64 x i32]
   call void @use(ptr %a)
@@ -51,22 +51,22 @@ define void @medium_frame() {
 define void @large_frame() {
 ; CHECK-LABEL: large_frame:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    mflr 0
-; CHECK-NEXT:    e_stw 0, 4(1)
+; CHECK-NEXT:    se_mflr 0
+; CHECK-NEXT:    se_stw 0, 4(1)
 ; CHECK-NEXT:    e_lis 0, 65535
 ; CHECK-NEXT:    e_or2i 0, 25520
 ; CHECK-NEXT:    stwux 1, 1, 0
-; CHECK-NEXT:    sub 0, 1, 0
+; CHECK-NEXT:    se_subf 0, 1
 ; CHECK-NEXT:    .cfi_def_cfa_offset 40016
 ; CHECK-NEXT:    .cfi_offset lr, 4
 ; CHECK-NEXT:    e_add16i 3, 1, 16
 ; CHECK-NEXT:    e_bl use
-; CHECK-NEXT:    mr 0, 31
-; CHECK-NEXT:    e_lwz 31, 0(1)
-; CHECK-NEXT:    mr 1, 31
-; CHECK-NEXT:    mr 31, 0
-; CHECK-NEXT:    e_lwz 0, 4(1)
-; CHECK-NEXT:    mtlr 0
+; CHECK-NEXT:    se_mr 0, 31
+; CHECK-NEXT:    se_lwz 31, 0(1)
+; CHECK-NEXT:    se_mr 1, 31
+; CHECK-NEXT:    se_mr 31, 0
+; CHECK-NEXT:    se_lwz 0, 4(1)
+; CHECK-NEXT:    se_mtlr 0
 ; CHECK-NEXT:    se_blr
   %a = alloca [10000 x i32]
   call void @use(ptr %a)
