@@ -650,10 +650,28 @@ references").
     `tlbsync` opcodes with bit 6 set). NXP GNU objdump decodes `mpuwe`.
   - LSP: no LSP APU reference manual is in `reference/` (see "Not available
     or out of scope").
-- SPR mnemonics: VLEPIM A.8 defines `mt<spr>`/`mf<spr>` for every SPR
-  (examples `mtcsrr0`, `mfivor0`, `mtmas1`, Table A-22 `mtsprg n`); LLVM has
-  only its fixed set (`mtsrr0`, `mfsprg n`, ...). `mtspr`/`mfspr` with the
-  number work.
+- Done: SPR mnemonics (VLEPIM A.8, `mt<spr> rS` = `mtspr <n>,rS`). The asm
+  parser accepts `mt<spr>`/`mf<spr>` for every SPR in Table 2-15 of Z1RM,
+  Z4RM and Z7RM (only `mf` for the read-only ones; `mtmmucsr0` and
+  `mtmmucsr` for SPR 1012; `mtsprg8`/`mtsprg9` = 604/605), test
+  `llvm/test/MC/PowerPC/booke-e200-spr.s`. They are not used for printing:
+  the output stays `mtspr`/`mfspr`, except that SPRs 528-531 (IVOR32-35)
+  print as the PPC 6xx `mtibatu`/`mtibatl` aliases, which upstream prints
+  for every CPU. Left as upstream has them, since upstream tests pin them:
+  - `mtesr`/`mfesr`, `mtdear`/`mfdear`, `mttcr`/`mftcr` are the PPC4xx SPRs
+    980, 981 and 986 for every CPU, not ESR 62, DEAR 61 and TCR 340, so on
+    an e200 they name SPRs the core does not have (an invalid SPR
+    reference, Z4RM Table 2-13). Use `mtspr 62, rS` and so on.
+  - `mtsprg 4`-`7` and `mtsprg4`-`7` write SPRs 260-263, which Table 2-15
+    marks read-only; VLEPIM Table A-22 gives 272 + n (276-279). Reads
+    through 260-263 work.
+  - `mtsprg n` for n = 8, 9 is not defined: Table A-22's 272 + n gives 280
+    and 281, but SPRG8 and SPRG9 are 604 and 605.
+  NXP GNU `as -me200z4` follows the manuals on these (62, 61, 340, 276;
+  "invalid sprg number" for `mtsprg 8`). It gives the same words for the
+  143 test mnemonics it knows, with and without `-mvle`, and rejects
+  `mfdsrr0`/`mfdsrr1`, `mfmas*`, `mtdevent`/`mfdevent` and
+  `mtmmucsr`/`mfmmucsr`, which Table 2-15 defines.
 - The disassembler does not gate by core: for an e200 `--mcpu` it decodes
   AltiVec, 64-bit and external-PID words that the core does not implement
   (an unknown primary-opcode-4 word becomes an AltiVec instruction). The
