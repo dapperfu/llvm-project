@@ -186,6 +186,12 @@ def prototypes(proto_lines):
             m = re.match(r'//\s*(maps to|equivalent to)\s*(\S+)', s)
             alias = '3.8: %s %s' % (m.group(1), m.group(2)) if m else None
             continue
+        # 3.8 leaves out the ';' after __ev_fsnabs, so a complete prototype
+        # can run into the next one.
+        if stmt.endswith(')') and re.match(TYPES + r'\b', s) and \
+                PROTO.match(stmt):
+            add(stmt, '3.8 has no semicolon after this prototype')
+            stmt, alias = '', None
         if not stmt:
             if not re.match(TYPES + r'\b', s):
                 continue
