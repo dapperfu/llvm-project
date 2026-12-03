@@ -23,6 +23,11 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
   such use is called out as "GNU compatibility" with the reason.
 - The NXP binaries in `S32DS/build_tools/powerpc-eabivle-4_9/bin` may be run
   locally as a differential oracle. Committed tests never depend on them.
+- The LLVM toolchain assembles and links e200 programs without any GCC
+  component (requirement from 2026-12-02): clang's integrated assembler,
+  `ld.lld` as the default linker for the PowerPC EABI bare-metal targets, and
+  compiler-rt builtins in place of libgcc. The C library is the user's choice
+  (newlib or another); it is not a GCC dependency.
 - Code follows the LLVM Coding Standards and the existing PowerPC backend
   layout and naming: `PPC` prefixes, TableGen records in CamelCase, and VLE
   instruction records named after the mnemonic in upper case (`E_ADD16I`,
@@ -235,11 +240,24 @@ static (see Testing).
   Execution Timing" chapter. Until then the cores use a generic in-order
   model.
 
-### M6: lld (stretch)
-- Apply the VLE relocations.
-- Keep `SHF_PPC_VLE` output sections separate and set `PF_PPC_VLE` on their
-  segments [VLEPIM 2.2.2].
-- Merge `.PPC.EMB.apuinfo` [VLEPIM 2.2.1].
+### M6: Toolchain without GCC (required)
+1. Assembler: clang's integrated assembler already handles VLE (M3). Section
+   directives may add or omit the `v` flag, as with GNU as.
+2. lld:
+   - Apply the VLE relocations `R_PPC_VLE_REL8` through `R_PPC_VLE_HA16D`
+     [VLEPIM Table 2-2, Table 2-4] and `R_PPC_VLE_ADDR20` [Power.org 32-bit
+     ABI 4.13.5].
+   - Set `PF_PPC_VLE` on segments of `SHF_PPC_VLE` sections and never mix VLE
+     and Book E code in one output section or segment [VLEPIM 2.2.2].
+   - Merge `.PPC.EMB.apuinfo` [VLEPIM 2.2.1].
+   - Small data: `_SDA_BASE_`/`_SDA2_BASE_`, the EMB SDA relocations
+     [PPCEABI Table 4-2] and `R_PPC_VLE_SDA21[_LO]`/`R_PPC_VLE_SDAREL_*`
+     [VLEPIM Table 2-4, Table 2-5].
+3. clang driver: `ld.lld` as the default linker for `powerpc*-*-eabi`
+   bare-metal targets, which already use compiler-rt.
+4. compiler-rt builtins built for e200 (Book E and VLE) with the new clang.
+5. End-to-end: compile, assemble and link a C program with LLVM tools only,
+   and check the result against the manuals (GNU tools only as an oracle).
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
@@ -274,7 +292,7 @@ static (see Testing).
 | M3 MC layer | done |
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
-| M6 lld | not started |
+| M6 Toolchain without GCC | in progress |
 
 ## Open items
 
