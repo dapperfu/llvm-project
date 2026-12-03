@@ -6264,6 +6264,9 @@ def mno_prefixed: Flag<["-"], "mno-prefixed">, Group<m_ppc_Features_Group>;
 def mspe : Flag<["-"], "mspe">, Group<m_ppc_Features_Group>;
 def mno_spe : Flag<["-"], "mno-spe">, Group<m_ppc_Features_Group>;
 def mefpu2 : Flag<["-"], "mefpu2">, Group<m_ppc_Features_Group>;
+def mspe2 : Flag<["-"], "mspe2">, Group<m_ppc_Features_Group>,
+  HelpText<"Enable the PowerPC SPE2 instructions (SPE2PIM 3.7.1)">;
+def mno_spe2 : Flag<["-"], "mno-spe2">, Group<m_ppc_Features_Group>;
 def mvle : Flag<["-"], "mvle">, Group<m_ppc_Features_Group>,
   HelpText<"Generate PowerPC Variable-Length Encoding (VLE) code">;
 def mno_vle : Flag<["-"], "mno-vle">, Group<m_ppc_Features_Group>;

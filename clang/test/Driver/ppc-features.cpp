@@ -158,6 +158,12 @@
 // RUN: %clang -target powerpc %s -mefpu2 -c -### 2>&1 | FileCheck -check-prefix=CHECK-EFPU2 %s
 // CHECK-EFPU2: "-target-feature" "+efpu2"
 
+// SPE2 (SPE2PIM 3.7.1); -mno-spe2 is SPE 1.1 only, as on the e200z759n3.
+// RUN: %clang -target powerpc %s -mspe2 -c -### 2>&1 | FileCheck -check-prefix=CHECK-SPE2 %s
+// RUN: %clang -target powerpc %s -mspe2 -mno-spe2 -c -### 2>&1 | FileCheck -check-prefix=CHECK-NOSPE2 %s
+// CHECK-SPE2: "-target-feature" "+spe2"
+// CHECK-NOSPE2: "-target-feature" "-spe2"
+
 // Assembler features
 // RUN: %clang -target powerpc-unknown-linux-gnu %s -### -o %t.o -no-integrated-as 2>&1 | FileCheck -check-prefix=CHECK_32_BE_AS_ARGS %s
 // CHECK_32_BE_AS_ARGS: "-mppc"
