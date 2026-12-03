@@ -424,9 +424,16 @@ def CRBITRC : PPCRegisterClassWithSize<[i1], 32,
        CR7LT, CR7GT, CR7EQ, CR7UN,
        CR1LT, CR1GT, CR1EQ, CR1UN,
        CR0LT, CR0GT, CR0EQ, CR0UN), 32> {
+  // The second order is for VLE, whose branch conditionals test only bits of
+  // CR0-CR3 (BI32; VLE Programming Environments Manual, Rev. 0, 2.3.2).
   let AltOrders = [(sub CRBITRC, CR2LT, CR2GT, CR2EQ, CR2UN, CR3LT, CR3GT,
-                        CR3EQ, CR3UN, CR4LT, CR4GT, CR4EQ, CR4UN)];
+                        CR3EQ, CR3UN, CR4LT, CR4GT, CR4EQ, CR4UN),
+                   (add CR0LT, CR0GT, CR0EQ, CR0UN, CR1LT, CR1GT, CR1EQ, CR1UN,
+                        CR2LT, CR2GT, CR2EQ, CR2UN, CR3LT, CR3GT, CR3EQ,
+                        CR3UN)];
   let AltOrderSelect = [{
+    if (MF.getSubtarget<PPCSubtarget>().hasVLE())
+      return 2;
     return MF.getSubtarget<PPCSubtarget>().isELFv2ABI() &&
            MF.getInfo<PPCFunctionInfo>()->isNonVolatileCRDisabled();
   }];
@@ -461,8 +468,13 @@ def VLECR0BITRC : PPCRegisterClassWithSize<[i1], 32,
 def CRRC : PPCRegisterClass<[i32], 32,
   (add CR0, CR1, CR5, CR6,
        CR7, CR2, CR3, CR4)> {
-  let AltOrders = [(sub CRRC, CR2, CR3, CR4)];
+  // The second order is for VLE, whose compares with an immediate and branch
+  // conditionals name only CR0-CR3 (BF32 and BI32; VLE Programming
+  // Environments Manual, Rev. 0, 2.3.2 and Table A-1).
+  let AltOrders = [(sub CRRC, CR2, CR3, CR4), (add CR0, CR1, CR2, CR3)];
   let AltOrderSelect = [{
+    if (MF.getSubtarget<PPCSubtarget>().hasVLE())
+      return 2;
     return MF.getSubtarget<PPCSubtarget>().isELFv2ABI() &&
            MF.getInfo<PPCFunctionInfo>()->isNonVolatileCRDisabled();
   }];
