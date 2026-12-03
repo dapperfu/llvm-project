@@ -1,0 +1,144 @@
+## 32-bit PowerPC code builds an absolute address with a high half (lis,
+## e_lis, addis, e_add2is, ...) and a low half that is added or ORed in or used
+## as a displacement. llvm-objdump prints the address and its symbol after the
+## low half.
+
+# RUN: yaml2obj --docnum=1 %s -o %t32
+# RUN: llvm-objdump -d --no-show-raw-insn %t32 | FileCheck %s
+
+## The VLE section holds:
+##   e_lis 3, 0x4000; e_add16i 3, 3, 0x10; e_lwz 4, 4(3)
+##   e_lis 5, 0x4000; e_or2i 5, 4; se_mr 6, 5; se_lwz 7, 8(6); se_addi 6, 4
+##   e_add2is 5, 1; e_stw 7, 0(5)
+##   e_li 9, 0x10; e_add16i 9, 9, 0          (e_li builds a constant)
+##   e_lwzu 10, 4(3); e_lwz 10, 0(3)         (e_lwzu changes r3)
+##   e_lis 3, 0x4000; e_bl; e_add16i 3, 3, 0x10; se_blr (a call ends tracking)
+# CHECK-LABEL: <vle_code>:
+# CHECK-NEXT:    1000: e_lis 3, 16384{{$}}
+# CHECK-NEXT:    1004: e_add16i 3, 3, 16 # 0x40000010 <counter>
+# CHECK-NEXT:    1008: e_lwz 4, 4(3) # 0x40000014 <counter+0x4>
+# CHECK-NEXT:    100c: e_lis 5, 16384{{$}}
+# CHECK-NEXT:    1010: e_or2i 5, 4 # 0x40000004 <table+0x4>
+# CHECK-NEXT:    1014: se_mr 6, 5{{$}}
+# CHECK-NEXT:    1016: se_lwz 7, 8(6) # 0x4000000c <table+0xc>
+# CHECK-NEXT:    1018: se_addi 6, 4 # 0x40000008 <table+0x8>
+# CHECK-NEXT:    101a: e_add2is 5, 1{{$}}
+# CHECK-NEXT:    101e: e_stw 7, 0(5) # 0x40010004 <stack+0x4>
+# CHECK-NEXT:    1022: e_li 9, 16{{$}}
+# CHECK-NEXT:    1026: e_add16i 9, 9, 0{{$}}
+# CHECK-NEXT:    102a: e_lwzu 10, 4(3) # 0x40000014 <counter+0x4>
+# CHECK-NEXT:    102e: e_lwz 10, 0(3){{$}}
+# CHECK-NEXT:    1032: e_lis 3, 16384{{$}}
+# CHECK-NEXT:    1036: e_bl
+# CHECK-NEXT:    103a: e_add16i 3, 3, 16{{$}}
+# CHECK-NEXT:    103e: se_blr
+
+## The Book E section holds:
+##   lis 3, 0x4000; addi 3, 3, 0x10
+##   lis 4, 0x4000; ori 4, 4, 4; lwz 5, 8(4); mr 6, 4; stw 5, 12(6)
+##   li 7, 0x10; addi 7, 7, 0
+##   lis 8, 0x4000; b; addi 8, 8, 0x10; blr  (a branch ends tracking)
+# CHECK-LABEL: <booke_code>:
+# CHECK-NEXT:    2000: lis 3, 16384{{$}}
+# CHECK-NEXT:    2004: addi 3, 3, 16 # 0x40000010 <counter>
+# CHECK-NEXT:    2008: lis 4, 16384{{$}}
+# CHECK-NEXT:    200c: ori 4, 4, 4 # 0x40000004 <table+0x4>
+# CHECK-NEXT:    2010: lwz 5, 8(4) # 0x4000000c <table+0xc>
+# CHECK-NEXT:    2014: mr 6, 4{{$}}
+# CHECK-NEXT:    2018: stw 5, 12(6) # 0x40000010 <counter>
+# CHECK-NEXT:    201c: li 7, 16{{$}}
+# CHECK-NEXT:    2020: addi 7, 7, 0{{$}}
+# CHECK-NEXT:    2024: lis 8, 16384{{$}}
+# CHECK-NEXT:    2028: b
+# CHECK-NEXT:    202c: addi 8, 8, 16{{$}}
+# CHECK-NEXT:    2030: blr
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2MSB
+  Type:    ET_EXEC
+  Machine: EM_PPC
+Sections:
+  - Name:    .text
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR, SHF_PPC_VLE ]
+    Address: 0x1000
+    Content: 7068E0001C6300105083000470A8E00070A0C0040156C27620367005900154E50000712000101D29000019430204514300007068E000780000311C6300100004
+  - Name:    .booke
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR ]
+    Address: 0x2000
+    Content: 3C604000386300103C8040006084000480A400087C86237890A6000C38E0001038E700003D00400048000008390800104E800020
+  - Name:    .data
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_WRITE ]
+    Address: 0x40000000
+    Size:    0x20
+  - Name:    .stack
+    Type:    SHT_NOBITS
+    Flags:   [ SHF_ALLOC, SHF_WRITE ]
+    Address: 0x40010000
+    Size:    0x100
+Symbols:
+  - Name:    vle_code
+    Type:    STT_FUNC
+    Section: .text
+    Value:   0x1000
+  - Name:    booke_code
+    Type:    STT_FUNC
+    Section: .booke
+    Value:   0x2000
+  - Name:    table
+    Type:    STT_OBJECT
+    Section: .data
+    Value:   0x40000000
+    Size:    0x10
+  - Name:    counter
+    Type:    STT_OBJECT
+    Section: .data
+    Value:   0x40000010
+    Size:    0x4
+  - Name:    stack
+    Type:    STT_OBJECT
+    Section: .stack
+    Value:   0x40010000
+    Size:    0x100
+
+## 64-bit code addresses data through the TOC, and lis sign-extends there, so
+## nothing is tracked.
+# RUN: yaml2obj --docnum=2 %s -o %t64
+# RUN: llvm-objdump -d --no-show-raw-insn %t64 | FileCheck %s --check-prefix=PPC64 --implicit-check-not='#'
+
+# PPC64:      <booke_code>:
+# PPC64-NEXT:   2000: lis 3, 16384
+# PPC64-NEXT:   2004: addi 3, 3, 16
+# PPC64:        2030: blr
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS64
+  Data:    ELFDATA2MSB
+  Type:    ET_EXEC
+  Machine: EM_PPC64
+Sections:
+  - Name:    .booke
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR ]
+    Address: 0x2000
+    Content: 3C604000386300103C8040006084000480A400087C86237890A6000C38E0001038E700003D00400048000008390800104E800020
+  - Name:    .data
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_WRITE ]
+    Address: 0x40000000
+    Size:    0x20
+Symbols:
+  - Name:    booke_code
+    Type:    STT_FUNC
+    Section: .booke
+    Value:   0x2000
+  - Name:    counter
+    Type:    STT_OBJECT
+    Section: .data
+    Value:   0x40000010
+    Size:    0x4
