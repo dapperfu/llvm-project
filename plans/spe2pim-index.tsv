@@ -1010,8 +1010,8 @@ __ev_fsmul	3.7.2	3-991	evfsmul d,a,b	__ev64_opaque__ __ev_fsmul(__ev64_opaque__ 
 __ev_fsmule	3.7.2	3-992	evfsmule d,a,b	__ev64_opaque__ __ev_fsmule(__ev64_opaque__ a, __ev64_opaque__ b)	-
 __ev_fsmulo	3.7.2	3-993	evfsmulo d,a,b	__ev64_opaque__ __ev_fsmulo(__ev64_opaque__ a, __ev64_opaque__ b)	-
 __ev_fsmulx	3.7.2	3-994	evfsmulx d,a,b	__ev64_opaque__ __ev_fsmulx(__ev64_opaque__ a, __ev64_opaque__ b)	-
-__ev_fsnabs	3.7.2	3-995	evfsnabs d,a	__ev64_opaque__ __ev_fsnabs(__ev64_opaque__ a) __ev64_opaque__ __ev_fsneg( __ev64_opaque__ a)	-
-__ev_fsneg	3.7.2	3-996	evfsneg d,a	-	no prototype in 3.8
+__ev_fsnabs	3.7.2	3-995	evfsnabs d,a	__ev64_opaque__ __ev_fsnabs(__ev64_opaque__ a)	3.8 has no semicolon after this prototype
+__ev_fsneg	3.7.2	3-996	evfsneg d,a	__ev64_opaque__ __ev_fsneg(__ev64_opaque__ a)	-
 __ev_fssqrt	3.7.2	3-997	evfssqrt d,a	__ev64_opaque__ __ev_fssqrt(__ev64_opaque__ a)	-
 __ev_fssub	3.7.2	3-998	evfssub d,a,b	__ev64_opaque__ __ev_fssub(__ev64_opaque__ a, __ev64_opaque__ b)	-
 __ev_fssubadd	3.7.2	3-999	evfssubadd d,a,b	__ev64_opaque__ __ev_fssubadd(__ev64_opaque__ a, __ev64_opaque__ b)	-
