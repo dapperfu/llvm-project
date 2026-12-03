@@ -139,6 +139,12 @@ gives the operands as `rT,rB,rA` in one place and `rS,rA,rB` in another; take
 the order from EREF/Power ISA. Gate on a new feature implied by
 `-mcpu=e200z4251n3`.
 
+Done (2026-12-03): features `decorated-storage` and `decorated-cache-bypass`
+(implied by `-mcpu=e200z4251n3`) with thirteen instructions, in VLE and Book E
+code. `dsncb` is left out: no reference encodes it and NXP GNU as rejects it. `dsn` uses Power ISA
+2.07B's extended opcode 483; EREF 2.0 gives 473, an error. The ISA audit now
+checks MPC5744P Table 34-1.
+
 ### 5. Missing: LSP APU (the MPC5744P's e200z4251n3 has it)
 
 GCC has `-mlsp`, `__LSP_APU__`, `lsp.md` and about 640 `__builtin_lsp_*`
