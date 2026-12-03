@@ -49,6 +49,7 @@
 #include "llvm/IR/Module.h"
 #include "llvm/IR/PatternMatch.h"
 #include "llvm/MC/MCAsmInfo.h"
+#include "llvm/MC/MCCodeEmitter.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCDirectives.h"
 #include "llvm/MC/MCExpr.h"
@@ -152,6 +153,9 @@ protected:
   // non-TOC-based local-exec variables.
   MapVector<const GlobalValue *, uint64_t> TLSVarsToAddressMapping;
 
+  /// Encodes Book E instructions for the VLE check in EmitToStreamer.
+  std::unique_ptr<MCCodeEmitter> VLECodeEmitter;
+
 public:
   explicit PPCAsmPrinter(TargetMachine &TM,
                          std::unique_ptr<MCStreamer> Streamer, char &ID)
@@ -181,6 +185,11 @@ public:
   const MCExpr *symbolWithSpecifier(const MCSymbol *S,
                                     PPCMCExpr::Specifier Kind);
   void emitInstruction(const MachineInstr *MI) override;
+
+  /// Emit \p Inst. In VLE code, first check that it is a VLE instruction or
+  /// a Book E instruction that VLE keeps, so that code generation never puts
+  /// a Book E-only instruction into a VLE section (VLEPEM 2.2.1).
+  void EmitToStreamer(MCStreamer &S, const MCInst &Inst);
 
   /// This function is for PrintAsmOperand and PrintAsmMemoryOperand,
   /// invoked by EmitMSInlineAsmStr and EmitGCCInlineAsmStr only.
@@ -813,6 +822,20 @@ getTOCEntryTypeForMO(const MachineOperand &MO) {
 const MCExpr *PPCAsmPrinter::symbolWithSpecifier(const MCSymbol *S,
                                                  PPCMCExpr::Specifier Spec) {
   return MCSymbolRefExpr::create(S, Spec, OutContext);
+}
+
+void PPCAsmPrinter::EmitToStreamer(MCStreamer &S, const MCInst &Inst) {
+  if (Subtarget && Subtarget->hasVLE()) {
+    const MCInstrInfo &MII = *TM.getMCInstrInfo();
+    if (!VLECodeEmitter)
+      VLECodeEmitter.reset(createPPCMCCodeEmitter(MII, OutContext));
+    if (!PPC::isAvailableInVLE(Inst, MII, *VLECodeEmitter, *Subtarget))
+      OutContext.reportError(
+          SMLoc(), "instruction " + MII.getName(Inst.getOpcode()) +
+                       (MF ? " in function " + MF->getName() : Twine()) +
+                       " is not available in VLE code");
+  }
+  AsmPrinter::EmitToStreamer(S, Inst);
 }
 
 /// EmitInstruction -- Print out a single PowerPC MI in Darwin syntax to

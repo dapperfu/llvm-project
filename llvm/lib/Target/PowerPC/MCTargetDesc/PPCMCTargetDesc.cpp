@@ -165,6 +165,10 @@ bool PPC::isAvailableInVLE(const MCInst &Inst, const MCInstrInfo &MCII,
   const MCInstrDesc &Desc = MCII.get(Inst.getOpcode());
   if (Desc.TSFlags & PPCII::VLE)
     return true;
+  // Pseudo-instructions emit no code of their own: the asm parser expands
+  // them and checks the result, and the ones codegen emits print as comments.
+  if (Desc.isPseudo())
+    return true;
   if (Desc.getSize() != 4)
     return false;
 
