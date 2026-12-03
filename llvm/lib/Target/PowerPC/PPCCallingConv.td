@@ -85,6 +85,10 @@ def RetCC_PPC : CallingConv<[
        CCIfType<[f32], CCAssignToReg<[R3, R4, R5, R6, R7, R8, R9, R10]>>>,
   CCIfSubtarget<"hasSPE()",
        CCIfType<[f64], CCCustom<"CC_PPC32_SPE_RetF64">>>,
+  // A 64-bit SPE vector is returned in r3 (Power.org 32-bit ABI ATR-SPE
+  // 3.2.5).
+  CCIfSubtarget<"hasSPE()",
+       CCIfType<[v2i32, v4i16, v8i8, v1i64, v2f32], CCAssignToReg<[S3]>>>,
 
   // For P9, f128 are passed in vector registers.
   CCIfType<[f128],
@@ -232,6 +236,16 @@ def CC_PPC32_SVR4_Common : CallingConv<[
   CCIfType<[f32],
            CCIfSubtarget<"hasSPE()",
                          CCAssignToReg<[R3, R4, R5, R6, R7, R8, R9, R10]>>>,
+
+  // A 64-bit SPE vector argument takes one 64-bit GPR, or an 8-byte aligned
+  // doubleword on the stack (Power.org 32-bit ABI ATR-SPE 3.2.3, Table 3-30).
+  // To a variable-argument function it is passed like a long long instead;
+  // the front end coerces it.
+  CCIfType<[v2i32, v4i16, v8i8, v1i64, v2f32],
+           CCIfSubtarget<"hasSPE()",
+                         CCAssignToReg<[S3, S4, S5, S6, S7, S8, S9, S10]>>>,
+  CCIfType<[v2i32, v4i16, v8i8, v1i64, v2f32],
+           CCIfSubtarget<"hasSPE()", CCAssignToStack<8, 8>>>,
 
   // Split arguments have an alignment of 8 bytes on the stack.
   CCIfType<[i32], CCIfSplit<CCAssignToStack<4, 8>>>,

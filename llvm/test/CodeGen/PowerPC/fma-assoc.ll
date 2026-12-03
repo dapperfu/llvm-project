@@ -29,12 +29,12 @@ define double @test_FMADD_ASSOC1(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_FMADD_ASSOC1:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdadd 4, 3, 5
@@ -65,12 +65,12 @@ define double @test_FMADD_ASSOC2(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_FMADD_ASSOC2:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdadd 4, 5, 3
@@ -101,12 +101,12 @@ define double @test_FMSUB_ASSOC1(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_FMSUB_ASSOC1:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 3, 5
@@ -137,12 +137,12 @@ define double @test_FMSUB_ASSOC2(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_FMSUB_ASSOC2:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 5, 3
@@ -172,13 +172,13 @@ define double @test_FMADD_ASSOC_EXT1(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_FMADD_ASSOC_EXT1:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdadd 4, 3, 4
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdadd 4, 3, 5
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -239,13 +239,13 @@ define double @test_FMADD_ASSOC_EXT3(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_FMADD_ASSOC_EXT3:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdadd 4, 4, 3
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdadd 4, 5, 3
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -308,13 +308,13 @@ define double @test_FMSUB_ASSOC_EXT1(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_FMSUB_ASSOC_EXT1:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdsub 4, 3, 4
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdsub 4, 3, 5
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -378,13 +378,13 @@ define double @test_FMSUB_ASSOC_EXT3(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_FMSUB_ASSOC_EXT3:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdsub 4, 4, 3
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdsub 4, 5, 3
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -446,12 +446,12 @@ define double @test_reassoc_FMADD_ASSOC1(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_reassoc_FMADD_ASSOC1:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdadd 4, 3, 5
@@ -481,12 +481,12 @@ define double @test_reassoc_FMADD_ASSOC2(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_reassoc_FMADD_ASSOC2:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdadd 4, 5, 3
@@ -516,12 +516,12 @@ define double @test_reassoc_FMSUB_ASSOC1(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_reassoc_FMSUB_ASSOC1:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 3, 5
@@ -551,12 +551,12 @@ define double @test_reassoc_FMSUB_ASSOC11(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_reassoc_FMSUB_ASSOC11:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 3, 5
@@ -588,12 +588,12 @@ define double @test_reassoc_FMSUB_ASSOC2(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_reassoc_FMSUB_ASSOC2:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 5, 3
@@ -623,12 +623,12 @@ define double @test_fast_FMSUB_ASSOC2(double %A, double %B, double %C,
 ;
 ; CHECK-SPE-LABEL: test_fast_FMSUB_ASSOC2:
 ; CHECK-SPE:       # %bb.0:
-; CHECK-SPE-NEXT:    evmergelo 9, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
 ; CHECK-SPE-NEXT:    evmergelo 3, 3, 4
-; CHECK-SPE-NEXT:    efdmul 4, 7, 9
+; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
 ; CHECK-SPE-NEXT:    efdmul 3, 3, 5
+; CHECK-SPE-NEXT:    evmergelo 5, 7, 8
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
 ; CHECK-SPE-NEXT:    evldd 5, 8(1)
 ; CHECK-SPE-NEXT:    efdadd 3, 3, 4
 ; CHECK-SPE-NEXT:    efdsub 4, 5, 3
@@ -658,13 +658,13 @@ define double @test_reassoc_FMADD_ASSOC_EXT1(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_reassoc_FMADD_ASSOC_EXT1:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdadd 4, 3, 4
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdadd 4, 3, 5
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -725,13 +725,13 @@ define double @test_reassoc_FMADD_ASSOC_EXT3(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_reassoc_FMADD_ASSOC_EXT3:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdadd 4, 4, 3
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdadd 4, 5, 3
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -792,13 +792,13 @@ define double @test_reassoc_FMSUB_ASSOC_EXT1(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_reassoc_FMSUB_ASSOC_EXT1:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdsub 4, 3, 4
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdsub 4, 3, 5
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -863,13 +863,13 @@ define double @test_reassoc_FMSUB_ASSOC_EXT3(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_reassoc_FMSUB_ASSOC_EXT3:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdsub 4, 4, 3
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdsub 4, 5, 3
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                  double %D, double %E) {
@@ -899,13 +899,13 @@ define double @test_fast_FMSUB_ASSOC_EXT3(float %A, float %B, double %C,
 ; CHECK-SPE-LABEL: test_fast_FMSUB_ASSOC_EXT3:
 ; CHECK-SPE:       # %bb.0:
 ; CHECK-SPE-NEXT:    efsmul 3, 3, 4
-; CHECK-SPE-NEXT:    evmergelo 4, 9, 10
-; CHECK-SPE-NEXT:    evmergelo 7, 7, 8
-; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    evmergelo 4, 7, 8
 ; CHECK-SPE-NEXT:    evmergelo 5, 5, 6
-; CHECK-SPE-NEXT:    efdmul 5, 5, 7
-; CHECK-SPE-NEXT:    efdadd 3, 5, 3
-; CHECK-SPE-NEXT:    efdsub 4, 4, 3
+; CHECK-SPE-NEXT:    efdcfs 3, 3
+; CHECK-SPE-NEXT:    efdmul 4, 5, 4
+; CHECK-SPE-NEXT:    evmergelo 5, 9, 10
+; CHECK-SPE-NEXT:    efdadd 3, 4, 3
+; CHECK-SPE-NEXT:    efdsub 4, 5, 3
 ; CHECK-SPE-NEXT:    evmergehi 3, 4, 4
 ; CHECK-SPE-NEXT:    blr
                                              double %D, double %E) {

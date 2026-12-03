@@ -1021,3 +1021,41 @@ def : Pat<(i32 (PPCextract_spe f64:$rA, 0)),
           (i32 (EXTRACT_SUBREG $rA, sub_32))>;
 
 }
+
+// SPE 64-bit vector types (SPE2PIM 2.2.1): loads, stores and copies use the
+// doubleword instructions; bitcasts between them are free.
+foreach VT = [v2i32, v4i16, v8i8, v1i64, v2f32] in {
+  let Predicates = [HasSPE] in {
+  def : Pat<(VT (load iaddr:$src)), (EVLDD iaddr:$src)>;
+  def : Pat<(VT (load xaddr:$src)), (EVLDDX xaddr:$src)>;
+  def : Pat<(store VT:$v, iaddr:$dst), (EVSTDD $v, iaddr:$dst)>;
+  def : Pat<(store VT:$v, xaddr:$dst), (EVSTDDX $v, xaddr:$dst)>;
+  }
+  foreach SrcVT = [f64, v2i32, v4i16, v8i8, v1i64, v2f32] in
+    if !ne(VT, SrcVT) then
+      def : Pat<(VT (bitconvert SrcVT:$v)), (VT SPERC:$v)>,
+            Requires<[HasSPE]>;
+}
+foreach SrcVT = [v2i32, v4i16, v8i8, v1i64, v2f32] in
+  def : Pat<(f64 (bitconvert SrcVT:$v)), (f64 SPERC:$v)>, Requires<[HasSPE]>;
+
+// Words of a v2i32 or v2f32: word 0 is the upper word and word 1 the lower
+// word, which is also the 32-bit GPR (SPE2PIM Figure 4-1). evmergelo
+// rD,rA,rB sets the upper word from rA and the lower word from rB; evmergehi
+// copies the upper words and evmergehilo takes the upper word of rA and the
+// lower word of rB.
+foreach P = [[v2i32, i32], [v2f32, f32]] in {
+  defvar VT = P[0];
+  defvar ET = P[1];
+  let Predicates = [HasSPE] in {
+  def : Pat<(VT (build_vector ET:$a, ET:$b)), (VT (EVMERGELO $a, $b))>;
+  def : Pat<(ET (extractelt VT:$v, 1)), (ET (EXTRACT_SUBREG $v, sub_32))>;
+  def : Pat<(ET (extractelt VT:$v, 0)),
+            (ET (EXTRACT_SUBREG (EVMERGEHI $v, $v), sub_32))>;
+  def : Pat<(VT (insertelt VT:$v, ET:$x, 0)),
+            (VT (EVMERGELO $x, (ET (EXTRACT_SUBREG $v, sub_32))))>;
+  def : Pat<(VT (insertelt VT:$v, ET:$x, 1)),
+            (VT (EVMERGEHILO $v, (INSERT_SUBREG (VT (IMPLICIT_DEF)), $x,
+                                                sub_32)))>;
+  }
+}

@@ -354,7 +354,9 @@ def G8RC_NOX0 : PPCGPRRegisterClass<[i64], 64,
                   (add (sequence "X%u", 2, 12),
                        (sequence "X%u", 31, 13), X1, FP8, BP8, ZERO8)>;
 
-def SPERC : PPCRegisterClass<[f64], 64,
+// The 64-bit GPRs of the SPE hold f64 (efd*) and the 64-bit SPE vector types
+// (SPE2PIM 2.2.1).
+def SPERC : PPCRegisterClass<[f64, v2i32, v4i16, v8i8, v1i64, v2f32], 64,
               (add (sequence "S%u", 2, 12),
                    (sequence "S%u", 30, 13),
                    S31, S0, S1)>;

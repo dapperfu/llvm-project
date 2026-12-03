@@ -912,13 +912,13 @@ define i1 @test_dcmpuno(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -48(1)
+; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    stw 0, 52(1)
 ; SPE-NEXT:    stw 29, 36(1) # 4-byte Folded Spill
 ; SPE-NEXT:    evstdd 30, 16(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 3, 4
-; SPE-NEXT:    evmergelo 4, 5, 6
-; SPE-NEXT:    evmergehi 3, 4, 4
-; SPE-NEXT:    mr 6, 4
+; SPE-NEXT:    evmergehi 3, 6, 6
+; SPE-NEXT:    mr 4, 6
 ; SPE-NEXT:    mr 5, 3
 ; SPE-NEXT:    bl __nedf2
 ; SPE-NEXT:    mr 29, 3
@@ -961,13 +961,13 @@ define i1 @test_dcmpord(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -48(1)
+; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    stw 0, 52(1)
 ; SPE-NEXT:    stw 29, 36(1) # 4-byte Folded Spill
 ; SPE-NEXT:    evstdd 30, 16(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 3, 4
-; SPE-NEXT:    evmergelo 4, 5, 6
-; SPE-NEXT:    evmergehi 3, 4, 4
-; SPE-NEXT:    mr 6, 4
+; SPE-NEXT:    evmergehi 3, 6, 6
+; SPE-NEXT:    mr 4, 6
 ; SPE-NEXT:    mr 5, 3
 ; SPE-NEXT:    bl __eqdf2
 ; SPE-NEXT:    mr 29, 3
@@ -1008,9 +1008,9 @@ define i32 @test_dcmpgt(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __gtdf2
@@ -1072,18 +1072,18 @@ define i32 @test_dcmpugt(double %a, double %b) #0 {
 ; SPE-NEXT:    mfcr 12
 ; SPE-NEXT:    stw 0, 84(1)
 ; SPE-NEXT:    stw 12, 76(1)
-; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 40(1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo 29, 3, 4
 ; SPE-NEXT:    evstdd 30, 48(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 5, 6
-; SPE-NEXT:    evmergelo 29, 3, 4
+; SPE-NEXT:    mr 4, 29
+; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
+; SPE-NEXT:    mr 6, 30
+; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergehi 28, 29, 29
 ; SPE-NEXT:    evmergehi 27, 30, 30
-; SPE-NEXT:    mr 4, 29
 ; SPE-NEXT:    mr 3, 28
 ; SPE-NEXT:    mr 5, 27
-; SPE-NEXT:    mr 6, 30
 ; SPE-NEXT:    bl __ledf2
 ; SPE-NEXT:    cmpwi 2, 3, 1
 ; SPE-NEXT:    mr 3, 27
@@ -1159,9 +1159,9 @@ define i32 @test_dcmple(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __gtdf2
@@ -1220,9 +1220,9 @@ define i32 @test_dcmpule(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __gtdf2
@@ -1282,9 +1282,9 @@ define i32 @test_dcmpeq(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __nedf2
@@ -1346,18 +1346,18 @@ define i32 @test_dcmpueq(double %a, double %b) #0 {
 ; SPE-NEXT:    mfcr 12
 ; SPE-NEXT:    stw 0, 84(1)
 ; SPE-NEXT:    stw 12, 76(1)
-; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 40(1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo 29, 3, 4
 ; SPE-NEXT:    evstdd 30, 48(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 5, 6
-; SPE-NEXT:    evmergelo 29, 3, 4
+; SPE-NEXT:    mr 4, 29
+; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
+; SPE-NEXT:    mr 6, 30
+; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergehi 28, 29, 29
 ; SPE-NEXT:    evmergehi 27, 30, 30
-; SPE-NEXT:    mr 4, 29
 ; SPE-NEXT:    mr 3, 28
 ; SPE-NEXT:    mr 5, 27
-; SPE-NEXT:    mr 6, 30
 ; SPE-NEXT:    bl __ltdf2
 ; SPE-NEXT:    cmpwi 2, 3, 0
 ; SPE-NEXT:    mr 3, 28
@@ -1455,18 +1455,18 @@ define i1 @test_dcmpne(double %a, double %b) #0 {
 ; SPE-NEXT:    mfcr 12
 ; SPE-NEXT:    stw 0, 84(1)
 ; SPE-NEXT:    stw 12, 76(1)
-; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 40(1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo 29, 3, 4
 ; SPE-NEXT:    evstdd 30, 48(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 5, 6
-; SPE-NEXT:    evmergelo 29, 3, 4
+; SPE-NEXT:    mr 4, 29
+; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
+; SPE-NEXT:    mr 6, 30
+; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergehi 28, 29, 29
 ; SPE-NEXT:    evmergehi 27, 30, 30
-; SPE-NEXT:    mr 4, 29
 ; SPE-NEXT:    mr 3, 28
 ; SPE-NEXT:    mr 5, 27
-; SPE-NEXT:    mr 6, 30
 ; SPE-NEXT:    bl __ltdf2
 ; SPE-NEXT:    cmpwi 2, 3, 0
 ; SPE-NEXT:    mr 3, 28
@@ -1545,9 +1545,9 @@ define i32 @test_dcmpune(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __eqdf2
@@ -1606,9 +1606,9 @@ define i32 @test_dcmplt(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __ltdf2
@@ -1670,18 +1670,18 @@ define i32 @test_dcmpult(double %a, double %b) #0 {
 ; SPE-NEXT:    mfcr 12
 ; SPE-NEXT:    stw 0, 84(1)
 ; SPE-NEXT:    stw 12, 76(1)
-; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 40(1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo 29, 3, 4
 ; SPE-NEXT:    evstdd 30, 48(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 5, 6
-; SPE-NEXT:    evmergelo 29, 3, 4
+; SPE-NEXT:    mr 4, 29
+; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
+; SPE-NEXT:    mr 6, 30
+; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergehi 28, 29, 29
 ; SPE-NEXT:    evmergehi 27, 30, 30
-; SPE-NEXT:    mr 4, 29
 ; SPE-NEXT:    mr 3, 28
 ; SPE-NEXT:    mr 5, 27
-; SPE-NEXT:    mr 6, 30
 ; SPE-NEXT:    bl __gedf2
 ; SPE-NEXT:    cmpwi 2, 3, -1
 ; SPE-NEXT:    mr 3, 27
@@ -1760,18 +1760,18 @@ define i1 @test_dcmpge(double %a, double %b) #0 {
 ; SPE-NEXT:    mfcr 12
 ; SPE-NEXT:    stw 0, 84(1)
 ; SPE-NEXT:    stw 12, 76(1)
-; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 40(1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo 29, 3, 4
 ; SPE-NEXT:    evstdd 30, 48(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergelo 30, 5, 6
-; SPE-NEXT:    evmergelo 29, 3, 4
+; SPE-NEXT:    mr 4, 29
+; SPE-NEXT:    evstdd 27, 24(1) # 8-byte Folded Spill
+; SPE-NEXT:    mr 6, 30
+; SPE-NEXT:    evstdd 28, 32(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evmergehi 28, 29, 29
 ; SPE-NEXT:    evmergehi 27, 30, 30
-; SPE-NEXT:    mr 4, 29
 ; SPE-NEXT:    mr 3, 28
 ; SPE-NEXT:    mr 5, 27
-; SPE-NEXT:    mr 6, 30
 ; SPE-NEXT:    bl __gedf2
 ; SPE-NEXT:    cmpwi 2, 3, -1
 ; SPE-NEXT:    mr 3, 27
@@ -1825,9 +1825,9 @@ define i32 @test_dcmpuge(double %a, double %b) #0 {
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    mflr 0
 ; SPE-NEXT:    stwu 1, -16(1)
-; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergelo 6, 5, 6
 ; SPE-NEXT:    evmergelo 4, 3, 4
+; SPE-NEXT:    stw 0, 20(1)
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    evmergehi 5, 6, 6
 ; SPE-NEXT:    bl __ltdf2
@@ -1885,12 +1885,13 @@ define double @test_dselect(double %a, double %b, i1 %c) #0 {
 ; SPE-LABEL: test_dselect:
 ; SPE:       # %bb.0: # %entry
 ; SPE-NEXT:    andi. 7, 7, 1
-; SPE-NEXT:    evmergelo 5, 5, 6
-; SPE-NEXT:    evmergelo 4, 3, 4
 ; SPE-NEXT:    bc 12, 1, .LBB49_2
 ; SPE-NEXT:  # %bb.1: # %entry
-; SPE-NEXT:    evor 4, 5, 5
-; SPE-NEXT:  .LBB49_2: # %entry
+; SPE-NEXT:    evmergelo 4, 5, 6
+; SPE-NEXT:    evmergehi 3, 4, 4
+; SPE-NEXT:    blr
+; SPE-NEXT:  .LBB49_2:
+; SPE-NEXT:    evmergelo 4, 3, 4
 ; SPE-NEXT:    evmergehi 3, 4, 4
 ; SPE-NEXT:    blr
 ;
@@ -2020,6 +2021,10 @@ define double @test_spill(double %a, i32 %a1, i64 %a2, ptr %a3, ptr %a4, ptr %a5
 ; SPE-NEXT:    evstddx 30, 1, 5 # 8-byte Folded Spill
 ; SPE-NEXT:    li 5, .LCPI55_0@l
 ; SPE-NEXT:    evlddx 5, 6, 5
+; SPE-NEXT:    evmergelo 3, 3, 4
+; SPE-NEXT:    lwz 4, 296(1)
+; SPE-NEXT:    efdadd 3, 3, 3
+; SPE-NEXT:    efdadd 3, 3, 5
 ; SPE-NEXT:    stw 31, 284(1) # 4-byte Folded Spill
 ; SPE-NEXT:    evstdd 14, 128(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 15, 136(1) # 8-byte Folded Spill
@@ -2037,12 +2042,8 @@ define double @test_spill(double %a, i32 %a1, i64 %a2, ptr %a3, ptr %a4, ptr %a5
 ; SPE-NEXT:    evstdd 27, 232(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 28, 240(1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd 29, 248(1) # 8-byte Folded Spill
-; SPE-NEXT:    evmergelo 3, 3, 4
-; SPE-NEXT:    lwz 4, 296(1)
-; SPE-NEXT:    efdadd 3, 3, 3
-; SPE-NEXT:    efdadd 3, 3, 5
-; SPE-NEXT:    evstdd 3, 24(1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw 4, 20(1) # 4-byte Folded Spill
+; SPE-NEXT:    evstdd 3, 24(1) # 8-byte Folded Spill
 ; SPE-NEXT:    #APP
 ; SPE-NEXT:    #NO_APP
 ; SPE-NEXT:    addi 3, 1, 76
@@ -2088,46 +2089,82 @@ define double @test_spill(double %a, i32 %a1, i64 %a2, ptr %a3, ptr %a4, ptr %a5
 ; EFPU2-LABEL: test_spill:
 ; EFPU2:       # %bb.0: # %entry
 ; EFPU2-NEXT:    mflr 0
-; EFPU2-NEXT:    stwu 1, -128(1)
-; EFPU2-NEXT:    mr 5, 3
+; EFPU2-NEXT:    stwu 1, -288(1)
+; EFPU2-NEXT:    li 5, 256
+; EFPU2-NEXT:    stw 0, 292(1)
 ; EFPU2-NEXT:    mr 6, 4
-; EFPU2-NEXT:    stw 0, 132(1)
-; EFPU2-NEXT:    stw 27, 108(1) # 4-byte Folded Spill
-; EFPU2-NEXT:    stw 28, 112(1) # 4-byte Folded Spill
-; EFPU2-NEXT:    stw 29, 116(1) # 4-byte Folded Spill
-; EFPU2-NEXT:    stw 30, 120(1) # 4-byte Folded Spill
-; EFPU2-NEXT:    lwz 28, 136(1)
+; EFPU2-NEXT:    evstddx 30, 1, 5 # 8-byte Folded Spill
+; EFPU2-NEXT:    lwz 5, 296(1)
+; EFPU2-NEXT:    stw 31, 284(1) # 4-byte Folded Spill
+; EFPU2-NEXT:    stw 5, 28(1) # 4-byte Folded Spill
+; EFPU2-NEXT:    mr 5, 3
+; EFPU2-NEXT:    evstdd 14, 128(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 15, 136(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 16, 144(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 17, 152(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 18, 160(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 19, 168(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 20, 176(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 21, 184(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 22, 192(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 23, 200(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 24, 208(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 25, 216(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 26, 224(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 27, 232(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 28, 240(1) # 8-byte Folded Spill
+; EFPU2-NEXT:    evstdd 29, 248(1) # 8-byte Folded Spill
 ; EFPU2-NEXT:    bl __adddf3
-; EFPU2-NEXT:    lis 5, 16393
-; EFPU2-NEXT:    lis 6, -4069
-; EFPU2-NEXT:    ori 5, 5, 8697
-; EFPU2-NEXT:    ori 6, 6, 34414
+; EFPU2-NEXT:    stw 3, 24(1) # 4-byte Folded Spill
+; EFPU2-NEXT:    stw 4, 20(1) # 4-byte Folded Spill
 ; EFPU2-NEXT:    #APP
 ; EFPU2-NEXT:    #NO_APP
+; EFPU2-NEXT:    lis 3, 16393
+; EFPU2-NEXT:    lis 4, -4069
+; EFPU2-NEXT:    ori 5, 3, 8697
+; EFPU2-NEXT:    ori 6, 4, 34414
+; EFPU2-NEXT:    lwz 3, 24(1) # 4-byte Folded Reload
+; EFPU2-NEXT:    lwz 4, 20(1) # 4-byte Folded Reload
 ; EFPU2-NEXT:    bl __adddf3
 ; EFPU2-NEXT:    mr 30, 3
 ; EFPU2-NEXT:    mr 29, 4
-; EFPU2-NEXT:    addi 3, 1, 56
+; EFPU2-NEXT:    addi 3, 1, 76
 ; EFPU2-NEXT:    li 4, 0
 ; EFPU2-NEXT:    li 5, 24
 ; EFPU2-NEXT:    li 6, 1
-; EFPU2-NEXT:    li 27, 0
+; EFPU2-NEXT:    li 28, 0
 ; EFPU2-NEXT:    bl test_memset
-; EFPU2-NEXT:    stw 27, 0(28)
+; EFPU2-NEXT:    lwz 3, 28(1) # 4-byte Folded Reload
+; EFPU2-NEXT:    stw 28, 0(3)
 ; EFPU2-NEXT:    bl test_func2
-; EFPU2-NEXT:    addi 3, 1, 12
+; EFPU2-NEXT:    addi 3, 1, 32
 ; EFPU2-NEXT:    li 4, 0
 ; EFPU2-NEXT:    li 5, 20
 ; EFPU2-NEXT:    li 6, 1
 ; EFPU2-NEXT:    bl test_memset
+; EFPU2-NEXT:    li 5, 256
 ; EFPU2-NEXT:    mr 3, 30
 ; EFPU2-NEXT:    mr 4, 29
-; EFPU2-NEXT:    lwz 30, 120(1) # 4-byte Folded Reload
-; EFPU2-NEXT:    lwz 29, 116(1) # 4-byte Folded Reload
-; EFPU2-NEXT:    lwz 28, 112(1) # 4-byte Folded Reload
-; EFPU2-NEXT:    lwz 27, 108(1) # 4-byte Folded Reload
-; EFPU2-NEXT:    lwz 0, 132(1)
-; EFPU2-NEXT:    addi 1, 1, 128
+; EFPU2-NEXT:    evlddx 30, 1, 5 # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 29, 248(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 28, 240(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 27, 232(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 26, 224(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 25, 216(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 24, 208(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 23, 200(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 22, 192(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 21, 184(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 20, 176(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 19, 168(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 18, 160(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 17, 152(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 16, 144(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 15, 136(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    evldd 14, 128(1) # 8-byte Folded Reload
+; EFPU2-NEXT:    lwz 31, 284(1) # 4-byte Folded Reload
+; EFPU2-NEXT:    lwz 0, 292(1)
+; EFPU2-NEXT:    addi 1, 1, 288
 ; EFPU2-NEXT:    mtlr 0
 ; EFPU2-NEXT:    blr
 entry:

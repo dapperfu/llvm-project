@@ -122,6 +122,12 @@ static void signExtendOperandIfUnknown(MachineInstr &MI, MachineBasicBlock *BB,
 // slightly under 32KB.
 constexpr uint64_t AIXSmallTlsPolicySizeLimit = 32751;
 
+/// Return true if \p VT is one of the 64-bit SPE vector types held in SPERC.
+static bool isSPEVectorType(EVT VT) {
+  return VT == MVT::v2i32 || VT == MVT::v4i16 || VT == MVT::v8i8 ||
+         VT == MVT::v1i64 || VT == MVT::v2f32;
+}
+
 PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
                                      const PPCSubtarget &STI)
     : TargetLowering(TM, STI), Subtarget(STI) {
@@ -1496,6 +1502,35 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
   else
     setSchedulingPreference(Sched::Hybrid);
 
+  // The SPE operates on 64-bit vectors held in the 64-bit GPRs (SPE2PIM 2.2.1;
+  // Power.org 32-bit ABI ATR-SPE). Its operations are reached through
+  // intrinsics; the generic vector operations are expanded, as for the Mips
+  // DSP vectors in GPRs. Only big-endian element numbering is modelled: word 0
+  // is the upper word (SPE2PIM Figure 4-1).
+  if (Subtarget.hasSPE() && !Subtarget.isLittleEndian()) {
+    for (MVT VT : {MVT::v2i32, MVT::v4i16, MVT::v8i8, MVT::v1i64, MVT::v2f32}) {
+      addRegisterClass(VT, &PPC::SPERCRegClass);
+      for (unsigned Opc = 0; Opc < ISD::BUILTIN_OP_END; ++Opc)
+        setOperationAction(Opc, VT, Expand);
+      setOperationAction({ISD::LOAD, ISD::STORE, ISD::BITCAST, ISD::UNDEF,
+                          ISD::POISON, ISD::FREEZE},
+                         VT, Legal);
+      for (MVT InnerVT : MVT::fixedlen_vector_valuetypes()) {
+        setTruncStoreAction(VT, InnerVT, Expand);
+        setLoadExtAction(ISD::SEXTLOAD, VT, InnerVT, Expand);
+        setLoadExtAction(ISD::ZEXTLOAD, VT, InnerVT, Expand);
+        setLoadExtAction(ISD::EXTLOAD, VT, InnerVT, Expand);
+      }
+    }
+    // Words are built with evmergelo and read through the low word or
+    // evmergehi; a variable element index goes through memory.
+    for (MVT VT : {MVT::v2i32, MVT::v2f32}) {
+      setOperationAction(ISD::BUILD_VECTOR, VT, Legal);
+      setOperationAction(ISD::EXTRACT_VECTOR_ELT, VT, Custom);
+      setOperationAction(ISD::INSERT_VECTOR_ELT, VT, Custom);
+    }
+  }
+
   computeRegisterProperties(STI.getRegisterInfo());
 
   // The Freescale cores do better with aggressive inlining of memcpy and
@@ -1655,6 +1690,48 @@ bool PPCTargetLowering::useSoftFloat() const {
 
 bool PPCTargetLowering::hasSPE() const {
   return Subtarget.hasSPE();
+}
+
+/// Return true if \p VT is a vector that, with SPE, is passed one element per
+/// value: every vector type other than the 64-bit SPE vectors. That is how they
+/// were passed before the SPE vector types became legal, and making those
+/// types legal must not change how wider vectors are passed.
+static bool isSPEScalarizedCCVector(const PPCSubtarget &ST, EVT VT) {
+  return ST.hasSPE() && VT.isFixedLengthVector() && !isSPEVectorType(VT);
+}
+
+MVT PPCTargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
+                                                     CallingConv::ID CC,
+                                                     EVT VT) const {
+  if (isSPEScalarizedCCVector(Subtarget, VT))
+    return getRegisterType(Context, VT.getVectorElementType());
+  return TargetLowering::getRegisterTypeForCallingConv(Context, CC, VT);
+}
+
+unsigned PPCTargetLowering::getNumRegistersForCallingConv(LLVMContext &Context,
+                                                          CallingConv::ID CC,
+                                                          EVT VT) const {
+  if (isSPEScalarizedCCVector(Subtarget, VT))
+    return VT.getVectorNumElements() *
+           getNumRegisters(Context, VT.getVectorElementType());
+  return TargetLowering::getNumRegistersForCallingConv(Context, CC, VT);
+}
+
+bool PPCTargetLowering::aggressivelyPreferBuildVectorSources(EVT VecVT) const {
+  return Subtarget.hasSPE() && isSPEVectorType(VecVT);
+}
+
+unsigned PPCTargetLowering::getVectorTypeBreakdownForCallingConv(
+    LLVMContext &Context, CallingConv::ID CC, EVT VT, EVT &IntermediateVT,
+    unsigned &NumIntermediates, MVT &RegisterVT) const {
+  if (isSPEScalarizedCCVector(Subtarget, VT)) {
+    IntermediateVT = VT.getVectorElementType();
+    NumIntermediates = VT.getVectorNumElements();
+    RegisterVT = getRegisterType(Context, IntermediateVT);
+    return NumIntermediates * getNumRegisters(Context, IntermediateVT);
+  }
+  return TargetLowering::getVectorTypeBreakdownForCallingConv(
+      Context, CC, VT, IntermediateVT, NumIntermediates, RegisterVT);
 }
 
 bool PPCTargetLowering::preferIncOfAddToSubOfNot(EVT VT) const {
@@ -2518,7 +2595,10 @@ bool PPCTargetLowering::SelectAddressEVXRegReg(SDValue N, SDValue &Base,
                                                SelectionDAG &DAG) const {
   for (SDNode *U : N->users()) {
     if (MemSDNode *Memop = dyn_cast<MemSDNode>(U)) {
-      if (Memop->getMemoryVT() == MVT::f64) {
+      // evldd/evstdd and their vector uses take only a small scaled
+      // displacement, so an added offset uses the indexed form.
+      if (Memop->getMemoryVT() == MVT::f64 ||
+          isSPEVectorType(Memop->getMemoryVT())) {
           Base = N.getOperand(0);
           Index = N.getOperand(1);
           return true;
@@ -4256,6 +4336,14 @@ SDValue PPCTargetLowering::LowerFormalArguments_32SVR4(
         case MVT::v2i64:
         case MVT::f128:
           RC = &PPC::VRRCRegClass;
+          break;
+        // SPE 64-bit vectors arrive in one 64-bit GPR (ATR-SPE).
+        case MVT::v2i32:
+        case MVT::v4i16:
+        case MVT::v8i8:
+        case MVT::v1i64:
+        case MVT::v2f32:
+          RC = &PPC::SPERCRegClass;
           break;
       }
 
@@ -12954,6 +13042,15 @@ SDValue PPCTargetLowering::LowerSCMP(SDValue Op, SelectionDAG &DAG) const {
 /// LowerOperation - Provide custom lowering hooks for some operations.
 ///
 SDValue PPCTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
+  // SPE: a word of a v2i32 or v2f32 at a constant index is selected directly;
+  // a variable index is expanded through memory.
+  if ((Op.getOpcode() == ISD::EXTRACT_VECTOR_ELT ||
+       Op.getOpcode() == ISD::INSERT_VECTOR_ELT) &&
+      Subtarget.hasSPE() && isSPEVectorType(Op.getOperand(0).getValueType())) {
+    unsigned IdxOp = Op.getOpcode() == ISD::EXTRACT_VECTOR_ELT ? 1 : 2;
+    return isa<ConstantSDNode>(Op.getOperand(IdxOp)) ? Op : SDValue();
+  }
+
   switch (Op.getOpcode()) {
   default:
     llvm_unreachable("Wasn't expecting to be able to lower this!");

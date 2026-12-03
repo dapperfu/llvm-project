@@ -214,6 +214,21 @@ namespace llvm {
 
     bool hasSPE() const;
 
+    /// With SPE, the 64-bit SPE vector types are legal; other vector types
+    /// keep the calling-convention breakdown into one value per element.
+    MVT getRegisterTypeForCallingConv(LLVMContext &Context, CallingConv::ID CC,
+                                      EVT VT) const override;
+    unsigned getNumRegistersForCallingConv(LLVMContext &Context,
+                                           CallingConv::ID CC,
+                                           EVT VT) const override;
+    unsigned getVectorTypeBreakdownForCallingConv(
+        LLVMContext &Context, CallingConv::ID CC, EVT VT, EVT &IntermediateVT,
+        unsigned &NumIntermediates, MVT &RegisterVT) const override;
+
+    /// Reading a word of an SPE vector built from scalars uses the scalar
+    /// rather than an evmergehi.
+    bool aggressivelyPreferBuildVectorSources(EVT VecVT) const override;
+
     MVT getScalarShiftAmountTy(const DataLayout &, EVT) const override {
       return MVT::i32;
     }

@@ -553,11 +553,11 @@ define i32 @test_f64_oeq_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -586,11 +586,11 @@ define i32 @test_f64_ogt_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -621,22 +621,22 @@ define i32 @test_f64_oge_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __gedf2
 ; SPE-NEXT:    cmpwi cr2, r3, -1
 ; SPE-NEXT:    mr r3, r25
@@ -680,11 +680,11 @@ define i32 @test_f64_olt_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -715,22 +715,22 @@ define i32 @test_f64_ole_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __ledf2
 ; SPE-NEXT:    cmpwi cr2, r3, 1
 ; SPE-NEXT:    mr r3, r25
@@ -776,22 +776,22 @@ define i32 @test_f64_one_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __ltdf2
 ; SPE-NEXT:    cmpwi cr2, r3, 0
 ; SPE-NEXT:    mr r3, r26
@@ -830,16 +830,16 @@ define i32 @test_f64_ord_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -80(r1)
 ; SPE-NEXT:    stw r0, 84(r1)
-; SPE-NEXT:    stw r27, 60(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evstdd r28, 16(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 68(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 72(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r5, r6
 ; SPE-NEXT:    evmergelo r4, r7, r8
+; SPE-NEXT:    stw r27, 60(r1) # 4-byte Folded Spill
+; SPE-NEXT:    evstdd r28, 16(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r5, r6
+; SPE-NEXT:    mr r6, r4
+; SPE-NEXT:    stw r30, 72(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
-; SPE-NEXT:    mr r6, r4
 ; SPE-NEXT:    mr r5, r3
 ; SPE-NEXT:    bl __eqdf2
 ; SPE-NEXT:    mr r27, r3
@@ -875,22 +875,22 @@ define i32 @test_f64_ueq_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __ltdf2
 ; SPE-NEXT:    cmpwi cr2, r3, -1
 ; SPE-NEXT:    mr r3, r26
@@ -931,22 +931,22 @@ define i32 @test_f64_ugt_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __gtdf2
 ; SPE-NEXT:    cmpwi cr2, r3, 0
 ; SPE-NEXT:    mr r3, r25
@@ -990,11 +990,11 @@ define i32 @test_f64_uge_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -1025,22 +1025,22 @@ define i32 @test_f64_ult_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mfcr r12
 ; SPE-NEXT:    stw r0, 100(r1)
 ; SPE-NEXT:    stw r12, 80(r1)
-; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r27, 40(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r27, r5, r6
 ; SPE-NEXT:    evstdd r28, 48(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r7, r8
+; SPE-NEXT:    evstdd r25, 24(r1) # 8-byte Folded Spill
+; SPE-NEXT:    mr r6, r28
+; SPE-NEXT:    evstdd r26, 32(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 84(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
 ; SPE-NEXT:    stw r30, 88(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r7, r8
-; SPE-NEXT:    evmergelo r27, r5, r6
-; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r26, r27, r27
 ; SPE-NEXT:    evmergehi r25, r28, r28
-; SPE-NEXT:    mr r4, r27
+; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    mr r3, r26
+; SPE-NEXT:    mr r4, r27
 ; SPE-NEXT:    mr r5, r25
-; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    bl __ltdf2
 ; SPE-NEXT:    cmpwi cr2, r3, 0
 ; SPE-NEXT:    mr r3, r25
@@ -1084,11 +1084,11 @@ define i32 @test_f64_ule_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -1117,11 +1117,11 @@ define i32 @test_f64_une_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -32(r1)
 ; SPE-NEXT:    stw r0, 36(r1)
+; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    stw r29, 20(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    stw r30, 24(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evmergehi r5, r7, r7
@@ -1150,16 +1150,16 @@ define i32 @test_f64_uno_s(i32 %a, i32 %b, double %f1, double %f2) #0 {
 ; SPE-NEXT:    mflr r0
 ; SPE-NEXT:    stwu r1, -80(r1)
 ; SPE-NEXT:    stw r0, 84(r1)
-; SPE-NEXT:    stw r27, 60(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evstdd r28, 16(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    stw r29, 68(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r29, r4
-; SPE-NEXT:    stw r30, 72(r1) # 4-byte Folded Spill
-; SPE-NEXT:    evmergelo r28, r5, r6
 ; SPE-NEXT:    evmergelo r4, r7, r8
+; SPE-NEXT:    stw r27, 60(r1) # 4-byte Folded Spill
+; SPE-NEXT:    evstdd r28, 16(r1) # 8-byte Folded Spill
+; SPE-NEXT:    evmergelo r28, r5, r6
+; SPE-NEXT:    mr r6, r4
+; SPE-NEXT:    stw r30, 72(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
-; SPE-NEXT:    mr r6, r4
 ; SPE-NEXT:    mr r5, r3
 ; SPE-NEXT:    bl __nedf2
 ; SPE-NEXT:    mr r27, r3
