@@ -121,13 +121,35 @@ Manual", Rev. 1.0-2, 08/2013 (NXP), is now in `reference/` as
 for each `__ev_*` intrinsic of SPE 1.1, SPE2 and EFP2 it gives the RTL and
 the instruction it maps to with its assembler operands, but no opcodes. Z7RM
 ch. 6 has only mnemonic tables (Tables 6-3 to 6-13) and timing, so no
-document in `reference/` gives the SPE2 binary encodings. The NXP binutils
-SPE2 opcode table cites an earlier "SPE2PIM Rev. 2 08/2011"; that revision
-or another NXP source with encodings is still needed.
+document in `reference/` gives the SPE2 binary encodings.
+
+Where the SPE2 encodings are (web search, 2026-12-03):
+
+- SPE2PIM Appendix A names its sources. Rev. 0.904-1 (8/2006) is "Based on
+  SPEPIM Rev 0 and Hardware Specification SPE2 APU Rev 0.904" and 0.904-2
+  adds confidential markings. Later revisions track SPE2 APU Rev. 0.93 and
+  EFP2 Rev. 1.3 (0.93-1, 10/2007), SPE2 APU Rev. 0.94 and EFP2 Rev. 1.4
+  (0.94-1, 10/2008), and SPE2 APU Rev. 1.0 (1.0-1, 10/2011). The history
+  has no "Rev. 2", so the "SPE2PIM Rev. 2 08/2011" that NXP binutils cites
+  is most likely 1.0-1. No PIM revision has had opcodes, and SPEPIM had none
+  either.
+- The encodings are therefore in Freescale's "Hardware Specification SPE2
+  APU" (Rev. 1.0) and "EFP2 rev1.4 spec". Both are internal and were never
+  published. No copy was found online. On the NXP community thread "Full
+  Power APU list/info?" (2020), the NXP reply says the SPE2.1 specification
+  is not public and the PIM documents have no opcodes. The "AMF-DES-T1052"
+  that the thread also cites is a QorIQ Layerscape tools slide deck.
+- The Z7RM Rev. 2 revision history (NXP PCN 15263) changes only the EFPU
+  opcode tables (Tables 5-16, 5-17). Ch. 6 still has no SPE2 encodings.
+- The only public encodings are in GNU binutils (from NXP, upstream since
+  August 2017) and the NXP GNU tools. Both are GPL and excluded as sources
+  here. On the binutils list (2017-08-24), Joseph Myers asked where the
+  canonical SPE2/EFP2 documentation is; the thread has no answer.
 
 Needed, not in `reference/`:
 
-1. **SPE2 encodings** (see above).
+1. **SPE2 encodings**: the SPE2 APU hardware specification, obtainable only
+   from NXP under NDA (see above).
 2. **SPE PIM**, the SPE APU Programming Interface Manual (Freescale SPEPIM
    Rev. 0, 2004, or ST PM0045 Rev. 3, 09/2013, 315 pp, public on st.com).
    Needed only for C-level SPE support: the `__ev64_opaque__` type, the
