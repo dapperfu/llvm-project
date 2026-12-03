@@ -3613,6 +3613,10 @@ template <class ELFT> void LinkerDriver::link(opt::InputArgList &args) {
   if (ctx.arg.emachine == EM_RISCV)
     mergeRISCVAttributesSections(ctx);
 
+  // Merge .PPC.EMB.apuinfo sections.
+  if (ctx.arg.emachine == EM_PPC)
+    mergePPC32APUInfoSections(ctx);
+
   {
     llvm::TimeTraceScope timeScope("Assign sections");
 

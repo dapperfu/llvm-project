@@ -708,6 +708,87 @@ void PPC::relaxTlsIeToLe(uint8_t *loc, const Relocation &rel,
   }
 }
 
+namespace {
+// The merged .PPC.EMB.apuinfo note (VLE Programming Interface Manual, Rev. 1,
+// 2.2.1): one SHT_NOTE named "APUinfo" of type 2 whose descriptor is a list of
+// words, each an APU or extension identifier in the upper halfword and its
+// revision in the lower one.
+class PPC32APUInfoSection final : public SyntheticSection {
+public:
+  PPC32APUInfoSection(Ctx &ctx)
+      : SyntheticSection(ctx, ".PPC.EMB.apuinfo", SHT_NOTE, 0, 4) {}
+
+  size_t getSize() const override { return 20 + 4 * apus.size(); }
+  void writeTo(uint8_t *buf) override;
+
+  // Identifiers in order of first appearance, with the highest revision.
+  SmallVector<std::pair<uint16_t, uint16_t>, 0> apus;
+};
+} // namespace
+
+static constexpr char apuInfoName[] = "APUinfo";
+static constexpr uint32_t apuInfoType = 2;
+
+void PPC32APUInfoSection::writeTo(uint8_t *buf) {
+  write32(ctx, buf, sizeof(apuInfoName));
+  write32(ctx, buf + 4, 4 * apus.size());
+  write32(ctx, buf + 8, apuInfoType);
+  memcpy(buf + 12, apuInfoName, sizeof(apuInfoName));
+  buf += 20;
+  for (auto [id, revision] : apus) {
+    write32(ctx, buf, uint32_t(id) << 16 | revision);
+    buf += 4;
+  }
+}
+
+// Linkers merge the .PPC.EMB.apuinfo sections of the input files into one,
+// keeping each identifier once with its highest revision, because a later
+// revision is assumed to be compatible with an earlier one (VLEPIM Rev. 1,
+// 2.2.1).
+void elf::mergePPC32APUInfoSections(Ctx &ctx) {
+  auto isAPUInfo = [](const InputSectionBase *s) {
+    return s->type == SHT_NOTE && s->name == ".PPC.EMB.apuinfo";
+  };
+  size_t place =
+      llvm::find_if(ctx.inputSections, isAPUInfo) - ctx.inputSections.begin();
+  if (place == ctx.inputSections.size())
+    return;
+
+  ctx.in.ppc32APUInfo = std::make_unique<PPC32APUInfoSection>(ctx);
+  auto &merged = static_cast<PPC32APUInfoSection &>(*ctx.in.ppc32APUInfo);
+  llvm::erase_if(ctx.inputSections, [&](InputSectionBase *sec) {
+    if (!isAPUInfo(sec))
+      return false;
+    ArrayRef<uint8_t> data = sec->content();
+    while (!data.empty()) {
+      if (data.size() < 20 || read32(ctx, data.data()) != sizeof(apuInfoName) ||
+          read32(ctx, data.data() + 8) != apuInfoType ||
+          memcmp(data.data() + 12, apuInfoName, sizeof(apuInfoName)) != 0) {
+        Err(ctx) << sec << ": invalid .PPC.EMB.apuinfo note";
+        break;
+      }
+      uint32_t descSize = read32(ctx, data.data() + 4);
+      if (descSize % 4 != 0 || descSize > data.size() - 20) {
+        Err(ctx) << sec << ": invalid .PPC.EMB.apuinfo note";
+        break;
+      }
+      for (size_t i = 0; i != descSize; i += 4) {
+        uint32_t word = read32(ctx, data.data() + 20 + i);
+        uint16_t id = word >> 16, revision = word & 0xFFFF;
+        auto *it = llvm::find_if(merged.apus,
+                                 [&](auto &apu) { return apu.first == id; });
+        if (it == merged.apus.end())
+          merged.apus.emplace_back(id, revision);
+        else
+          it->second = std::max(it->second, revision);
+      }
+      data = data.drop_front(20 + descSize);
+    }
+    return true;
+  });
+  ctx.inputSections.insert(ctx.inputSections.begin() + place, &merged);
+}
+
 void elf::setPPCTargetInfo(Ctx &ctx) { ctx.target.reset(new PPC(ctx)); }
 
 bool Got2Section::isNeeded() const {
