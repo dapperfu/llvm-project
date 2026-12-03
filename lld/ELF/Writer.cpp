@@ -67,6 +67,7 @@ private:
   void finalizeSections();
   void checkExecuteOnly();
   void checkExecuteOnlyReport();
+  void checkPPCVLE();
   void setReservedSymbolSections();
 
   SmallVector<std::unique_ptr<PhdrEntry>, 0> createPhdrs();
@@ -306,6 +307,7 @@ template <class ELFT> void Writer<ELFT>::run() {
   finalizeSections();
   checkExecuteOnly();
   checkExecuteOnlyReport();
+  checkPPCVLE();
 
   // If --compressed-debug-sections is specified, compress .debug_* sections.
   // Do it right now because it changes the size of output sections.
@@ -2090,6 +2092,13 @@ template <class ELFT> void Writer<ELFT>::finalizeSections() {
     }
     if (ctx.arg.emachine == EM_RISCV)
       addPhdrForSection(SHT_RISCV_ATTRIBUTES, PT_RISCV_ATTRIBUTES, PF_R);
+    // A segment that holds VLE code is marked PF_PPC_VLE (VLE Programming
+    // Interface Manual, Rev. 1, 2.2.2), also where PHDRS gives FLAGS or -N
+    // makes one segment.
+    if (ctx.arg.emachine == EM_PPC)
+      for (OutputSection *osec : ctx.outputSections)
+        if (osec->ptLoad && (osec->flags & SHF_PPC_VLE))
+          osec->ptLoad->p_flags |= PF_PPC_VLE;
     ctx.out.programHeaders->size = sizeof(Elf_Phdr) * ctx.phdrs.size();
 
     // Find the TLS segment. This happens before the section layout loop so that
@@ -2251,6 +2260,39 @@ template <class ELFT> void Writer<ELFT>::checkExecuteOnlyReport() {
           << purecodeFlagName << " flag set";
     }
   }
+}
+
+// VLE code (SHF_PPC_VLE) and Book E code use different instruction encodings.
+// The linker keeps them in separate output sections, and a segment marked
+// PF_PPC_VLE must not hold Book E code (VLE Programming Interface Manual,
+// Rev. 1, 2.2.2). Empty sections, such as the .text of a file without code,
+// hold no instructions of either kind.
+template <class ELFT> void Writer<ELFT>::checkPPCVLE() {
+  if (ctx.arg.emachine != EM_PPC)
+    return;
+  SmallVector<InputSection *, 0> storage;
+  for (OutputSection *osec : ctx.outputSections) {
+    if (!(osec->flags & SHF_EXECINSTR))
+      continue;
+    const InputSection *vle = nullptr, *bookE = nullptr;
+    for (InputSection *sec : getInputSections(*osec, storage)) {
+      if (!(sec->flags & SHF_EXECINSTR) || sec->getSize() == 0)
+        continue;
+      if (sec->flags & SHF_PPC_VLE)
+        vle = sec;
+      else
+        bookE = sec;
+    }
+    if (vle && bookE)
+      Err(ctx) << "cannot place VLE code " << vle << " and Book E code "
+               << bookE << " in the same output section " << osec->name;
+  }
+  for (OutputSection *osec : ctx.outputSections)
+    if (osec->ptLoad && (osec->ptLoad->p_flags & PF_PPC_VLE) &&
+        (osec->flags & SHF_EXECINSTR) && !(osec->flags & SHF_PPC_VLE) &&
+        osec->size != 0)
+      Err(ctx) << "cannot place Book E code in " << osec->name
+               << " into a PF_PPC_VLE segment";
 }
 
 // The linker is expected to define SECNAME_start and SECNAME_end

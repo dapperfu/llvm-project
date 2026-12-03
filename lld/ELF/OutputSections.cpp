@@ -51,6 +51,11 @@ uint32_t OutputSection::getPhdrFlags() const {
     ret |= PF_W;
   if (flags & SHF_EXECINSTR)
     ret |= PF_X;
+  // Segments that hold VLE code are marked PF_PPC_VLE (VLE Programming
+  // Interface Manual, Rev. 1, 2.2.2). As a flag, it also keeps VLE sections
+  // out of segments with Book E code.
+  if (ctx.arg.emachine == EM_PPC && (flags & SHF_PPC_VLE))
+    ret |= PF_PPC_VLE;
   return ret;
 }
 
