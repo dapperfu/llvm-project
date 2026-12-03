@@ -774,3 +774,23 @@
 # CHECK-BE: efststlt 4, 0, 3                # encoding: [0x12,0x00,0x1a,0xdd]
 # CHECK-LE: efststlt 4, 0, 3                # encoding: [0xdd,0x1a,0x00,0x12]
             efststlt %cr4, %r0, %r3
+
+# Vector floating-point conversions (SPEPEM Table B-1).
+# CHECK-BE: evfscfui 14, 28                 # encoding: [0x11,0xc0,0xe2,0x90]
+# CHECK-LE: evfscfui 14, 28                 # encoding: [0x90,0xe2,0xc0,0x11]
+            evfscfui %r14, %r28
+# CHECK-BE: evfscfsi 14, 28                 # encoding: [0x11,0xc0,0xe2,0x91]
+# CHECK-LE: evfscfsi 14, 28                 # encoding: [0x91,0xe2,0xc0,0x11]
+            evfscfsi %r14, %r28
+# CHECK-BE: evfsctuf 14, 28                 # encoding: [0x11,0xc0,0xe2,0x96]
+# CHECK-LE: evfsctuf 14, 28                 # encoding: [0x96,0xe2,0xc0,0x11]
+            evfsctuf %r14, %r28
+# CHECK-BE: evfsctsf 14, 28                 # encoding: [0x11,0xc0,0xe2,0x97]
+# CHECK-LE: evfsctsf 14, 28                 # encoding: [0x97,0xe2,0xc0,0x11]
+            evfsctsf %r14, %r28
+# CHECK-BE: evfsctuiz 14, 28                # encoding: [0x11,0xc0,0xe2,0x98]
+# CHECK-LE: evfsctuiz 14, 28                # encoding: [0x98,0xe2,0xc0,0x11]
+            evfsctuiz %r14, %r28
+# CHECK-BE: evfsctsiz 14, 28                # encoding: [0x11,0xc0,0xe2,0x9a]
+# CHECK-LE: evfsctsiz 14, 28                # encoding: [0x9a,0xe2,0xc0,0x11]
+            evfsctsiz %r14, %r28

@@ -399,7 +399,8 @@ def EVFSCFSI       : EVXForm_2a<657, (outs sperc:$RT), (ins sperc:$RB),
                                 []>;
 def EVFSCFUF       : EVXForm_2a<658, (outs sperc:$RT), (ins sperc:$RB),
                                 "evfscfuf $RT, $RB", IIC_VecComplex, []>;
-def EVFSCFUI       : EVXForm_2a<650, (outs sperc:$RT), (ins sperc:$RB),
+// SPEPEM Table B-1 and Power ISA 2.07B (evfscfui): extended opcode 0x290.
+def EVFSCFUI       : EVXForm_2a<656, (outs sperc:$RT), (ins sperc:$RB),
                                 "evfscfui $RT, $RB", IIC_VecComplex,
                                 []>;
 let isCompare = 1 in {
@@ -420,12 +421,12 @@ def EVFSCTSIZ       : EVXForm_2a<666, (outs sperc:$RT), (ins sperc:$RB),
                                 "evfsctsiz $RT, $RB", IIC_VecComplex,
                                 []>;
 def EVFSCTUF        : EVXForm_2a<662, (outs sperc:$RT), (ins sperc:$RB),
-                                "evfsctsf $RT, $RB", IIC_VecComplex, []>;
+                                "evfsctuf $RT, $RB", IIC_VecComplex, []>;
 def EVFSCTUI        : EVXForm_2a<660, (outs sperc:$RT), (ins sperc:$RB),
                                 "evfsctui $RT, $RB", IIC_VecComplex,
                                 []>;
 def EVFSCTUIZ       : EVXForm_2a<664, (outs sperc:$RT), (ins sperc:$RB),
-                                "evfsctsiz $RT, $RB", IIC_VecComplex,
+                                "evfsctuiz $RT, $RB", IIC_VecComplex,
                                 []>;
 def EVFSDIV         : EVXForm_1<649, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evfsdiv $RT, $RA, $RB", IIC_FPDivD,
