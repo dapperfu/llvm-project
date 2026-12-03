@@ -677,3 +677,31 @@ references").
   and 16-/8-bit with clang. `-ffine-grained-bitfield-accesses` does not
   reproduce GCC: it splits every bit-field run into byte and halfword
   accesses (MSCR, PLLDIG, UARTSR, ...).
+  Checked against the MPC5744P Reference Manual (MPC5744PRM Rev. 6 with
+  Addendum Rev. 2, `reference/MPC5744PRM-cankao.pdf`), clang's accesses are
+  valid in all 20 examples:
+  - LINFlexD `BDRL`: Table 52-3 (52.3.4.7) allows every access in UART
+    buffer mode and LIN mode, which the examples use (`UARTCR = 0x0033`,
+    TFBM = 0); writing byte 0 starts transmission. In UART FIFO mode
+    (TFBM = 1, needed for DMA transmit) a read or any write but byte 0 is
+    an IPS transfer error, so clang's read-modify-write of `DATA0` would
+    fail there and GCC's byte store would not. `BDRM` (Table 52-4): in UART
+    mode any write is an error, and in FIFO mode any read but byte 4; both
+    compilers read it as a word.
+  - SIUL2 `GPDO`: 8-, 16- and 32-bit accesses (16.2.13).
+  - eDMA `TCD.CITER`/`CSR` are 16-bit registers; no rule forbids GCC's
+    32-bit read over two of them, and the peripheral bridge supports
+    32-, 16- and 8-bit accesses (19.3.1).
+  - ADC `CDR` is a 32-bit register whose `VALID` "is automatically cleared
+    when data is read" (36.4.19); clang's read includes it. The examples
+    wait on `ISR[ECH]`, not `VALID`.
+  - FlexCAN: reading an Rx MB's C/S word locks it and reading `TIMER`
+    unlocks it (45.4.6.3); both images read the C/S word as a word before
+    the timestamp, so they lock and unlock alike.
+  - SGEN `CTRL`: chapter 38 has no access-size rule.
+  The registers that take only 32-bit accesses (SIUL2 `MIDR1/2`, `IFMCR`,
+  `IFCPR`, `MSCR`, `IMCR`, `MPGPDO`; XBAR, XBIC, SMPU, EIM, PRAMC, PFLASH,
+  STM and SWT: 16.2.x, 17.2, 18.5, 20.2, 24.2, 30.2, 31.4, 42.3, 43.3) are
+  in `plans/tools/mpc5744p_access_rules.tsv`; `registers --rules` found no
+  violation in either toolchain's images, and reports the byte accesses to
+  `SIUL2.MSCR` that `-ffine-grained-bitfield-accesses` makes.
