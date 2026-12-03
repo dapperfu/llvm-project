@@ -5069,6 +5069,11 @@ static SDNode *isBLACompatibleAddress(SDValue Op, SelectionDAG &DAG) {
   ConstantSDNode *C = dyn_cast<ConstantSDNode>(Op);
   if (!C) return nullptr;
 
+  // VLE branch targets are relative to the branch; there is no absolute form
+  // (VLE Programming Environments Manual, Rev. 0, Table 2-2).
+  if (DAG.getSubtarget<PPCSubtarget>().hasVLE())
+    return nullptr;
+
   int Addr = C->getZExtValue();
   if ((Addr & 3) != 0 ||  // Low 2 bits are implicitly zero.
       SignExtend32<26>(Addr) != Addr)
