@@ -93,11 +93,13 @@ def : ProcessorModel<"e200z3", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
                    FeatureMFTB, FeatureEFPU2]>;
 // e200z4 Power Architecture Core RM: Table 3-1, 3.6, 3.9, 3.10. Embedded
-// Floating-Point Unit version 2 (ch. 6), SPE 1.1 (ch. 7), and the enhanced
-// reservations lbarx/lharx/stbcx./sthcx. (3.14).
+// Floating-Point Unit version 2 (ch. 6), SPE 1.1 (ch. 7), the enhanced
+// reservations lbarx/lharx/stbcx./sthcx. (3.14), Debug Notify Halt (3.11.1)
+// and Volatile Context Save/Restore (3.15).
 def : ProcessorModel<"e200z4", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
-                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic]>;
+                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic,
+                   FeatureDNH, FeatureVolatileContext]>;
 // e200z6 PowerPC Core RM, Rev. 0: Table 3-1, 3.3, 3.6.1, 3.6.3, 3.6.4. SPE
 // APU and single-precision scalar and vector embedded floating point. This
 // manual does not describe VLE.
@@ -105,11 +107,13 @@ def : ProcessorModel<"e200z6", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
                    FeatureMFTB, FeatureEFPU2]>;
 // e200z7 Power Architecture Core RM (e200z760): 3.1, 3.5, 3.8, 3.9, 3.13.
-// Embedded floating-point unit (ch. 5), SPE (ch. 6) and the enhanced
-// reservations.
+// Embedded floating-point unit (ch. 5), SPE (ch. 6), the enhanced
+// reservations, Debug Notify Halt (3.10.1) and Volatile Context Save/Restore
+// (3.14).
 def : ProcessorModel<"e200z7", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
-                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic]>;
+                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic,
+                   FeatureDNH, FeatureVolatileContext]>;
 def : ProcessorModel<"e500", PPCE500Model,
                   [DirectiveE500,
                    FeatureICBT, FeatureBookE,

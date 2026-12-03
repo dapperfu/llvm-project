@@ -1006,7 +1006,56 @@ def E_LI : VLEForm_LI20<(outs gprc:$RT), (ins vles20imm:$LI20),
                         "e_li $RT, $LI20", IIC_IntSimple>;
 }
 
+//===----------------------------------------------------------------------===//
+// e200z4 and e200z7 additions
+//===----------------------------------------------------------------------===//
+
+// Volatile Context Save/Restore (e200z4 RM 3.15, Table 3-4; e200z7 RM 3.14):
+// D8 form with bits 6:10 selecting the register set and XO 0x10 (load) or
+// 0x11 (store). The GPR form transfers r0 and r3-r12, the SPR form CR, LR,
+// CTR and XER, and the others the save/restore register pairs.
+class VLEForm_D8_volatile<bits<5> set, bits<8> xo, dag OOL, dag IOL,
+                          string asmstr>
+    : I<6, OOL, IOL, asmstr, IIC_LdStLMW>, MemriOp {
+  bits<5> RA;
+  bits<8> D8;
+
+  let Inst{6...10} = set;
+  let Inst{11...15} = RA;
+  let Inst{16...23} = xo;
+  let Inst{24...31} = D8;
+}
+
+multiclass VLEVolatileContext<bits<5> set, string regs> {
+  let mayLoad = 1 in
+  def E_LMV # NAME : VLEForm_D8_volatile<set, 0x10, (outs),
+                                          (ins (vlememd8 $D8, $RA):$addr),
+                                          "e_lmv" # regs # "w $addr">;
+  let mayStore = 1 in
+  def E_STMV # NAME : VLEForm_D8_volatile<set, 0x11, (outs),
+                                           (ins (vlememd8 $D8, $RA):$addr),
+                                           "e_stmv" # regs # "w $addr">;
+}
+
+let Predicates = [HasVLE, HasVolatileContext], hasSideEffects = 1 in {
+defm GPRW : VLEVolatileContext<0, "gpr">;
+defm SPRW : VLEVolatileContext<1, "spr">;
+defm SRRW : VLEVolatileContext<4, "srr">;
+defm CSRRW : VLEVolatileContext<5, "csrr">;
+defm DSRRW : VLEVolatileContext<6, "dsrr">;
+defm MCSRRW : VLEVolatileContext<7, "mcsrr">;
+}
+
+// e_dnh (e200z4 RM 3.11.1; e200z7 RM 3.10.1): Debug Notify Halt in VLE pages.
+let Predicates = [HasVLE, HasDNH], hasSideEffects = 1 in
+def E_DNH : XFXForm_DUI<31, 97, (outs), (ins u5imm:$DUI, u10imm:$DUIS),
+                        "e_dnh $DUI, $DUIS", IIC_BrB>;
+
 } // DecoderNamespace = "VLE", Predicates = [HasVLE], VLE = 1
+
+// se_dnh (e200z4 RM 3.11.1; e200z7 RM 3.10.1).
+let Predicates = [HasVLE, HasDNH], hasSideEffects = 1 in
+def SE_DNH : VLEForm_C<0x000F, "se_dnh", IIC_BrB>;
 
 //===----------------------------------------------------------------------===//
 // 16-bit branches (BD8 form)

@@ -720,6 +720,20 @@ class XForm_24<bits<6> opcode, bits<10> xo, dag OOL, dag IOL, string asmstr,
   let Inst{31}    = 0;
 }
 
+// XFX-form dnh: DUI in bits 6:10 and the 10-bit DUIS in bits 11:20 (Power ISA
+// 2.07B, dnh).
+class XFXForm_DUI<bits<6> opcode, bits<10> xo, dag OOL, dag IOL, string asmstr,
+                  InstrItinClass itin>
+  : I<opcode, OOL, IOL, asmstr, itin> {
+  bits<5> DUI;
+  bits<10> DUIS;
+
+  let Inst{6...10}  = DUI;
+  let Inst{11...20} = DUIS;
+  let Inst{21...30} = xo;
+  let Inst{31}      = 0;
+}
+
 // X-form wait of the EREF (Wait category): WC in bits 9:10 and WH in bit 11.
 class XForm_wait_WCWH<bits<6> opcode, bits<10> xo, dag OOL, dag IOL,
                       string asmstr, InstrItinClass itin>
