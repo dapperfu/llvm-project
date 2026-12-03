@@ -61,6 +61,7 @@
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DebugLoc.h"
 #include "llvm/IR/DerivedTypes.h"
+#include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/IR/IRBuilder.h"
@@ -3176,6 +3177,17 @@ SDValue PPCTargetLowering::LowerBlockAddress(SDValue Op,
 
 SDValue PPCTargetLowering::LowerGlobalTLSAddress(SDValue Op,
                                               SelectionDAG &DAG) const {
+  // The VLE relocations have no TLS forms for the split immediate fields
+  // (VLEPIM Rev. 1, Table 2-4), and the embedded ABI, which VLE belongs to,
+  // does not support TLS (Power Architecture 32-bit ABI Supplement 1.0
+  // Embedded, B.2).
+  if (Subtarget.hasVLE()) {
+    DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
+        DAG.getMachineFunction().getFunction(),
+        "thread-local storage is not supported in VLE code",
+        SDLoc(Op).getDebugLoc()));
+    return DAG.getUNDEF(Op.getValueType());
+  }
   if (Subtarget.isAIXABI())
     return LowerGlobalTLSAddressAIX(Op, DAG);
 
