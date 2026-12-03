@@ -25,7 +25,8 @@ TableGen record, so aliases do not matter) with the table's mnemonic:
               instructions they stand for
   mpc5744p    the e200z4251n3 of the MPC5744P (-mcpu=e200z4251n3): every
               mnemonic of MPC5744P RM Tables 15-4, 15-5 and 15-6 is known, the
-              mpure/mpuwe/mpusync words of 15.9.3-15.9.5 decode, and of SPEPEM
+              mpure/mpuwe/mpusync words of 15.9.3-15.9.5 and the decorated
+              load and store words of Table 34-1 decode, and of SPEPEM
               Table B-1 and e200z4 RM ch. 6 only the scalar single-precision
               efs* rows decode (no SPE APU, 32-bit GPRs)
   gnu16       (needs --gnu) every 16-bit VLE word decoded by llvm-objdump and
@@ -629,6 +630,21 @@ def check_mpc5744p(args, rec, rep):
                  if re.match(r'^\s*31\s+1\s+///\s+([01]{10})\s+/\s*$', l))
         rows.append((mn, (31 << 26) | (1 << 25) | (int(f.group(1), 2) << 1)))
     check_table(args, rec, rep, 'mpc5744p MPU 15.9', rows, cpu, '', {})
+
+    # Table 34-1: the decorated loads and stores, with their cache-bypass
+    # forms (primary opcode 31, rT/rS, rA, rB, extended opcode).
+    i = next(k for k, l in enumerate(t) if k > 60000 and
+             'Table 34-1. Power Architecture decorated load and store' in l)
+    rows = []
+    for l in t[i:i + 30]:
+        m = re.match(r'^(l[bhw]d(?:cb)?x|st[bhw]d(?:cb)?x)\s+((?:[01]\s+){6})r[TS]\s+rA\s+rB'
+                     r'\s+((?:[01]\s+){10})/\s*$', l)
+        if m:
+            po = int(''.join(m.group(2).split()), 2)
+            xo = int(''.join(m.group(3).split()), 2)
+            rows.append((m.group(1), (po << 26) | (xo << 1)))
+    assert len(rows) == 12, rows
+    check_table(args, rec, rep, 'mpc5744p Table 34-1', rows, cpu, '', {})
 
     # No SPE APU: of the SPE and EFPU2 opcode tables only the scalar
     # single-precision rows decode.
