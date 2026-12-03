@@ -547,6 +547,27 @@ references").
     for instruction; the differences were `_SDA_BASE_`/`_SDA2_BASE_` and
     the GNU ld segment flags (Open items). LLVM's `main` and `sum` are
     larger, since `se_` size reduction (M4 item 8) is not done.
+  - Board check (`plans/tools/e200_devkit_check.sh DEVKIT_DIR
+    [EXAMPLE...]`): builds the DEVKIT-MPC5744P examples of a
+    DEVKIT-Makefile checkout with `TOOLCHAIN=llvm` and with NXP GCC, in a
+    copy of the checkout, and runs `smoke` (`--mcpu=e200z4`, the
+    `57xx_flash.ld` regions, the `.hex` and `.s19` the build wrote; `make
+    flash` programs the ELF), `startup` and `opcodes` on each pair. On
+    2026-12-03 all 20 examples built with both toolchains and passed with
+    no errors. The startup (`startup.S`, the IVOR vectors and the
+    `e_stmv*`/`e_lmv*` interrupt prologue) matched instruction for
+    instruction. What differs: GCC links crtbegin/crtend and libgcc's
+    `__eabi`, whose `.bss` and `.got2` (0x20 bytes each) the startup copies
+    and clears, so `__DATA_SIZE`, `__BSS_SIZE` and `_SDA_BASE_` differ; GNU
+    ld's segment flags (Open items); GCC 4.9 keeps small variables in plain
+    `.sbss`/`.sdata` or COMMON, where `--gc-sections` cannot drop the
+    unused ones; and the float compares (Open items).
+    The first run also corrected the checker: llvm-objdump decodes
+    `e_lmv*`/`e_stmv*` only for an e200z4/z7 `--mcpu`, adjacent 4-byte
+    RCHW and reset vector regions count as one, the r1/r2/r13 scan follows
+    the startup across its labels (`sram_loop`, `bss_Init_end`, ...), and
+    `e_subi rX, rX, 1` after an address pair compares by the symbol it
+    adjusts.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
 
 ## Status
@@ -624,3 +645,9 @@ references").
     address.
   - Neither toolchain's executables set `EF_PPC_EMB` in `e_flags`, which
     PPCEABI p. 10 asks of EABI objects.
+- Found by the board check, not changed here: f32 and f64 compares on SPE
+  and EFPU2 cores are compiler-rt calls (`__ltsf2`, `__eqsf2`, ...) unless
+  the compare has `nnan` and `ninf` (`-ffinite-math-only`), since upstream
+  #153238: `efscmp*` treats NaNs and infinities as normalized numbers when
+  invalid exceptions are disabled [SPEPEM p. 5-53, `efscmplt`]. NXP GCC
+  uses `efscmp*` in both cases.
