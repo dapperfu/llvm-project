@@ -48,3 +48,14 @@
 // VLE: #define __PPCVLE__ 1
 // SPE: #define __SPE__ 1
 // VLE: #define __VLE__ 1
+
+/// VLE code is big-endian only: fetching VLE instructions from a little-endian
+/// page is an instruction storage interrupt (VLEPEM Rev. 0, 2.5.5).
+// RUN: not %clang_cc1 -E -triple=powerpcle-unknown-eabi -target-cpu e200z4 \
+// RUN:   -target-feature +vle < /dev/null 2>&1 | \
+// RUN:   FileCheck %s --check-prefix=LE-VLE
+// RUN: not %clang_cc1 -E -triple=powerpcle-unknown-eabi \
+// RUN:   -target-cpu e200z4251n3 < /dev/null 2>&1 | \
+// RUN:   FileCheck %s --check-prefix=LE-CPU
+// LE-VLE: error: option '-mvle' cannot be specified on this target
+// LE-CPU: error: option '-mcpu=e200z4251n3' cannot be specified on this target

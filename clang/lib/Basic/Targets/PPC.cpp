@@ -573,6 +573,20 @@ bool PPCTargetInfo::initFeatureMap(
   if (!ppcUserFeaturesCheck(Diags, FeaturesVec))
     return false;
 
+  // VLE code is big-endian only: fetching VLE instructions from a
+  // little-endian page is an instruction storage interrupt (VLE Programming
+  // Environments Manual, Rev. 0, 2.5.5).
+  if (TheTriple.isLittleEndian()) {
+    if (llvm::is_contained(FeaturesVec, "+vle")) {
+      Diags.Report(diag::err_opt_not_valid_on_target) << "-mvle";
+      return false;
+    }
+    if (Features.lookup("vle") && !llvm::is_contained(FeaturesVec, "-vle")) {
+      Diags.Report(diag::err_opt_not_valid_on_target) << ("-mcpu=" + CPU).str();
+      return false;
+    }
+  }
+
   if (!(ArchDefs & ArchDefinePwr7) && (ArchDefs & ArchDefinePpcgr) &&
       llvm::is_contained(FeaturesVec, "+float128")) {
     // We have __float128 on PPC but not pre-VSX targets.
