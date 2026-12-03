@@ -899,6 +899,12 @@ std::array<uint8_t, 4> OutputSection::getFiller(Ctx &ctx) {
   }
   if (ctx.arg.relocatable && ctx.arg.emachine == EM_LOONGARCH)
     return {0, 0, 0x40, 0x03};
+  // VLE code is a sequence of halfwords, so a gap can start in the middle of
+  // the Book E trap word, and half of it is not a VLE instruction. se_illegal
+  // (0x0000) raises a program interrupt at any halfword (VLE Programming
+  // Environments Manual, ch. 3, se_illegal).
+  if (ctx.arg.emachine == EM_PPC && (flags & SHF_PPC_VLE))
+    return {0, 0, 0, 0};
   return ctx.target->trapInstr;
 }
 

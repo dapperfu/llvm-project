@@ -3039,6 +3039,14 @@ static void fillTrap(std::array<uint8_t, 4> trapInstr, uint8_t *i,
 // boundary. Even though it is not required by any standard, it is in general
 // a good thing to do for security reasons.
 template <class ELFT> void Writer<ELFT>::writeTrapInstr() {
+  // PF_PPC_VLE segments get se_illegal (0x0000), as OutputSection::getFiller
+  // gives VLE sections: the gaps can start at a halfword.
+  auto trapInstr = [&](const PhdrEntry &p) -> std::array<uint8_t, 4> {
+    if (ctx.arg.emachine == EM_PPC && (p.p_flags & PF_PPC_VLE))
+      return {0, 0, 0, 0};
+    return ctx.target->trapInstr;
+  };
+
   // Fill gaps between consecutive sections in the same executable segment.
   OutputSection *prev = nullptr;
   for (OutputSection *sec : ctx.outputSections) {
@@ -3046,7 +3054,7 @@ template <class ELFT> void Writer<ELFT>::writeTrapInstr() {
     if (!p || !(p->p_flags & PF_X))
       continue;
     if (prev && prev->ptLoad == p)
-      fillTrap(ctx.target->trapInstr,
+      fillTrap(trapInstr(*p),
                ctx.bufferStart + alignDown(prev->offset + prev->size, 4),
                ctx.bufferStart + sec->offset);
     prev = sec;
@@ -3056,7 +3064,7 @@ template <class ELFT> void Writer<ELFT>::writeTrapInstr() {
   for (std::unique_ptr<PhdrEntry> &p : ctx.phdrs)
     if (p->p_type == PT_LOAD && (p->p_flags & PF_X))
       fillTrap(
-          ctx.target->trapInstr,
+          trapInstr(*p),
           ctx.bufferStart + alignDown(p->firstSec->offset + p->p_filesz, 4),
           ctx.bufferStart + alignToPowerOf2(p->firstSec->offset + p->p_filesz,
                                             ctx.arg.maxPageSize));
