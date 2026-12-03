@@ -8,9 +8,13 @@
 
 #include "PPCTargetObjectFile.h"
 #include "MCTargetDesc/PPCMCAsmInfo.h"
+#include "MCTargetDesc/PPCMCTargetDesc.h"
+#include "llvm/CodeGen/TargetSubtargetInfo.h"
+#include "llvm/IR/Function.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
+#include "llvm/MC/MCSubtargetInfo.h"
 
 using namespace llvm;
 
@@ -42,6 +46,18 @@ MCSection *PPC64LinuxTargetObjectFile::SelectSectionForGlobal(
     if (GVar && GVar->isConstant() &&
         GVar->getInitializer()->needsDynamicRelocation())
       Kind = SectionKind::getReadOnlyWithRel();
+  }
+
+  // A section holds either VLE or non-VLE code, never both (VLE Programming
+  // Interface Manual, Rev. 1, 2.2.2: SHF_PPC_VLE marks the whole section).
+  // A function whose VLE mode differs from the module's default, such as one
+  // with __attribute__((target("vle"))) or target("no-vle"), gets a section
+  // of its own, as with -ffunction-sections.
+  if (const auto *F = dyn_cast<Function>(GO); F && Kind.isText()) {
+    bool DefaultVLE = TM.getMCSubtargetInfo().hasFeature(PPC::FeatureVLE);
+    bool FunctionVLE = TM.getSubtargetImpl(*F)->hasFeature(PPC::FeatureVLE);
+    if (DefaultVLE != FunctionVLE)
+      return getUniqueSectionForFunction(*F, TM);
   }
 
   return TargetLoweringObjectFileELF::SelectSectionForGlobal(GO, Kind, TM);

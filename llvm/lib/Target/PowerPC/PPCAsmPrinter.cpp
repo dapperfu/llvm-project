@@ -26,6 +26,7 @@
 #include "PPCSubtarget.h"
 #include "PPCTargetMachine.h"
 #include "TargetInfo/PowerPCTargetInfo.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/SetVector.h"
 #include "llvm/ADT/Statistic.h"
@@ -44,6 +45,7 @@
 #include "llvm/CodeGen/StackMaps.h"
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/IR/DataLayout.h"
+#include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Module.h"
@@ -81,6 +83,7 @@
 #include <cstdint>
 #include <memory>
 #include <new>
+#include <optional>
 
 using namespace llvm;
 using namespace llvm::XCOFF;
@@ -179,6 +182,8 @@ public:
   bool doInitialization(Module &M) override {
     if (!TOC.empty())
       TOC.clear();
+    ModuleHasVLE.reset();
+    SectionIsVLE.clear();
     return AsmPrinter::doInitialization(M);
   }
 
@@ -186,7 +191,13 @@ public:
                                     PPCMCExpr::Specifier Kind);
   void emitInstruction(const MachineInstr *MI) override;
 
-  /// Mark the section of \p MF as holding VLE code (SHF_PPC_VLE).
+  /// Whether the module has a VLE function; computed on first use.
+  std::optional<bool> ModuleHasVLE;
+  /// Whether each code section so far holds VLE code.
+  DenseMap<const MCSection *, bool> SectionIsVLE;
+
+  /// Mark the section of \p MF as holding VLE code (SHF_PPC_VLE) if it does,
+  /// and diagnose a section that would hold both VLE and non-VLE code.
   void markVLESection(const MachineFunction &MF);
 
   /// Emit \p Inst. In VLE code, first check that it is a VLE instruction or
@@ -213,8 +224,7 @@ public:
                                            int64_t Offset);
   bool runOnMachineFunction(MachineFunction &MF) override {
     Subtarget = &MF.getSubtarget<PPCSubtarget>();
-    if (Subtarget->hasVLE())
-      markVLESection(MF);
+    markVLESection(MF);
     bool Changed = AsmPrinter::runOnMachineFunction(MF);
     emitXRayTable();
     return Changed;
@@ -834,14 +844,37 @@ const MCExpr *PPCAsmPrinter::symbolWithSpecifier(const MCSymbol *S,
 // too late for the section directive of assembly output. Mark the function's
 // section before AsmPrinter switches to it, so the directive carries the flag
 // ("axv", as GCC prints it) and reassembling it does not change the flags.
+//
+// SHF_PPC_VLE applies to the whole section, so VLE and non-VLE code must not
+// share one. PPC64LinuxTargetObjectFile gives a function whose VLE mode
+// differs from the module's its own section; an explicit section attribute
+// can still put both kinds of function in one section, which is an error.
 void PPCAsmPrinter::markVLESection(const MachineFunction &MF) {
   if (MF.front().isBeginSection())
     return;
   if (!TM.getTargetTriple().isOSBinFormatELF())
     return;
+  const Function &F = MF.getFunction();
+  if (!ModuleHasVLE)
+    ModuleHasVLE = any_of(*F.getParent(), [&](const Function &G) {
+      return !G.isDeclaration() &&
+             static_cast<const PPCSubtarget *>(TM.getSubtargetImpl(G))
+                 ->hasVLE();
+    });
+  if (!*ModuleHasVLE)
+    return;
   auto *Sec = static_cast<MCSectionELF *>(
-      getObjFileLowering().SectionForGlobal(&MF.getFunction(), TM));
-  Sec->setFlags(Sec->getFlags() | ELF::SHF_PPC_VLE);
+      getObjFileLowering().SectionForGlobal(&F, TM));
+  bool IsVLE = Subtarget->hasVLE();
+  auto [It, Inserted] = SectionIsVLE.try_emplace(Sec, IsVLE);
+  if (!Inserted && It->second != IsVLE)
+    F.getContext().diagnose(DiagnosticInfoUnsupported(
+        F,
+        Twine("section '") + Sec->getName() + "' would hold both VLE and " +
+            "non-VLE code; a section is either VLE or not (SHF_PPC_VLE)",
+        DiagnosticLocation(F.getSubprogram())));
+  if (IsVLE)
+    Sec->setFlags(Sec->getFlags() | ELF::SHF_PPC_VLE);
 }
 
 void PPCAsmPrinter::EmitToStreamer(MCStreamer &S, const MCInst &Inst) {
