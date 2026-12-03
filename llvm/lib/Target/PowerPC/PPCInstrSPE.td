@@ -917,6 +917,34 @@ def : Pat<(f32 (fmaximumnum f32:$a, f32:$b)), (EFSMAX $a, $b)>;
 def : Pat<(f32 (fminimumnum f32:$a, f32:$b)), (EFSMIN $a, $b)>;
 }
 
+// A multiply and an add or subtract that may be contracted. efsmadd and its
+// variants compute (rA * rB) +/- rD, negated for efsnm*; the e200 manuals do
+// not say whether the product is rounded first, so only contractible
+// operations, for which either result is allowed, are selected. The multiply
+// must have a single use, as for the DAG combiner's FMA formation.
+def PPCfmul_contract : PatFrag<(ops node:$a, node:$b), (fmul node:$a, node:$b), [{
+  return N->hasOneUse() && N->getFlags().hasAllowContract();
+}]>;
+def PPCfadd_contract : PatFrag<(ops node:$a, node:$b), (fadd node:$a, node:$b), [{
+  return N->getFlags().hasAllowContract();
+}]>;
+def PPCfsub_contract : PatFrag<(ops node:$a, node:$b), (fsub node:$a, node:$b), [{
+  return N->getFlags().hasAllowContract();
+}]>;
+
+let Predicates = [HasSPE, HasEFPMulAdd] in {
+def : Pat<(f32 (PPCfadd_contract (PPCfmul_contract f32:$a, f32:$b), f32:$c)),
+          (EFSMADD $c, $a, $b)>;
+def : Pat<(f32 (PPCfsub_contract (PPCfmul_contract f32:$a, f32:$b), f32:$c)),
+          (EFSMSUB $c, $a, $b)>;
+def : Pat<(f32 (fneg (PPCfadd_contract (PPCfmul_contract f32:$a, f32:$b),
+                                       f32:$c))),
+          (EFSNMADD $c, $a, $b)>;
+def : Pat<(f32 (fneg (PPCfsub_contract (PPCfmul_contract f32:$a, f32:$b),
+                                       f32:$c))),
+          (EFSNMSUB $c, $a, $b)>;
+}
+
 let Predicates = [HasSPE] in {
 def SELECT_CC_SPE4 : PPCCustomInserterPseudo<(outs spe4rc:$dst),
                             (ins crrc:$cond, spe4rc:$T, spe4rc:$F,
