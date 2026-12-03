@@ -65,9 +65,14 @@ bool PPCTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
       HasPCRelativeMemops = true;
     } else if (Feature == "+vle") {
       HasVLE = true;
-    } else if (Feature == "+spe" || Feature == "+efpu2") {
+    } else if (Feature == "+spe" || Feature == "+efpu2" ||
+               Feature == "+spe2") {
       HasStrictFP = false;
       HasSPE = true;
+      // SPE2PIM 3.7.1. Like SPE, SPE2 has no predefined macro of its own:
+      // SPE2PIM 2.2.5 names only __SPE__.
+      if (Feature == "+spe2")
+        HasSPE2 = true;
       LongDoubleWidth = LongDoubleAlign = 64;
       LongDoubleFormat = &llvm::APFloat::IEEEdouble();
     } else if (Feature == "+frsqrte") {
@@ -634,6 +639,7 @@ bool PPCTargetInfo::hasFeature(StringRef Feature) const {
       .Case("pcrelative-memops", HasPCRelativeMemops)
       .Case("hard-float", FloatABI == HardFloat)
       .Case("spe", HasSPE)
+      .Case("spe2", HasSPE2)
       .Case("vle", HasVLE)
       .Case("mma", HasMMA)
       .Case("rop-protect", HasROPProtect)
@@ -645,7 +651,8 @@ bool PPCTargetInfo::hasFeature(StringRef Feature) const {
 void PPCTargetInfo::setFeatureEnabled(llvm::StringMap<bool> &Features,
                                       StringRef Name, bool Enabled) const {
   if (Enabled) {
-    if (Name == "efpu2")
+    // SPE2 (SPE2PIM 3.7.1) includes the SPE 1.1 instructions.
+    if (Name == "efpu2" || Name == "spe2")
       Features["spe"] = true;
     // If we're enabling any of the vsx based features then enable vsx and
     // altivec. We'll diagnose any problems later.
@@ -673,7 +680,7 @@ void PPCTargetInfo::setFeatureEnabled(llvm::StringMap<bool> &Features,
       Features[Name] = true;
   } else {
     if (Name == "spe")
-      Features["efpu2"] = false;
+      Features["efpu2"] = Features["spe2"] = false;
     // If we're disabling altivec, hard-float, or vsx go ahead and disable all
     // of the vsx features.
     if ((Name == "altivec") || (Name == "vsx") || (Name == "hard-float")) {

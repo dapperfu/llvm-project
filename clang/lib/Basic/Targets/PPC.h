@@ -67,6 +67,8 @@ class LLVM_LIBRARY_VISIBILITY PPCTargetInfo : public TargetInfo {
   bool HasHTM = false;
   bool HasP9Vector = false;
   bool HasSPE = false;
+  // The SPE2 instructions of SPE2PIM 3.7.1, which include all of SPE 1.1.
+  bool HasSPE2 = false;
   bool HasVLE = false;
   bool HasFrsqrte = false;
   bool HasFrsqrtes = false;
