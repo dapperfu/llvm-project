@@ -470,6 +470,14 @@ unsigned PPCELFObjectWriter::getRelocType(const MCFixup &Fixup,
         break;
       }
       break;
+    // EABI small-data relocation (PowerPC EABI v1.0, Table 4-2).
+    case PPC::fixup_ppc_emb_sda21:
+      if (Spec != PPC::S_SDA21) {
+        reportError(Loc, "unsupported relocation type");
+        break;
+      }
+      Type = ELF::R_PPC_EMB_SDA21;
+      break;
     case PPC::fixup_ppc_vle_sda21:
       switch (Spec) {
       default:

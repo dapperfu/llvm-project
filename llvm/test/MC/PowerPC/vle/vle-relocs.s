@@ -63,6 +63,10 @@ x:
 # CHECK-NEXT:   0x54 R_PPC_VLE_SDAREL_LO16A .sdata 0x0
 # CHECK-NEXT:   0x58 R_PPC_VLE_SDAREL_HA16D .sdata 0x0
 # CHECK-NEXT:   0x5C R_PPC_VLE_SDAREL_LO16D .sdata 0x0
+## Loads and stores take the EABI relocation R_PPC_EMB_SDA21 instead (VLEPIM
+## Rev. 1, note after Table 2-5; PowerPC EABI v1.0, Table 4-2).
+# CHECK-NEXT:   0x60 R_PPC_EMB_SDA21 .sdata 0x0
+# CHECK-NEXT:   0x64 R_PPC_EMB_SDA21 .sdata 0x1
 # CHECK-NEXT: }
   e_add16i 3, 13, x@sda21
   e_add16i 3, 13, x@sda21@l
@@ -71,6 +75,8 @@ x:
   e_or2i 3, x@sdarel@l
   e_add2is 3, x@sdarel@ha
   e_add2i. 3, x@sdarel@l
+  e_lwz 3, x@sda21(0)
+  e_stb 3, x@sda21+1(0)
 
 ## Values resolved at assembly time are split across the instruction.
 # RESOLVED: e_or2i 3, 4660

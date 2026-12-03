@@ -75,6 +75,11 @@ enum Fixups {
   /// Table 2-2 and Table 2-5).
   fixup_ppc_vle_sda21,
 
+  /// The low21 field (bits 11:31: rA and the displacement or immediate) of a
+  /// D-form load, store or addi for R_PPC_EMB_SDA21 (PowerPC EABI v1.0,
+  /// Table 4-2; Power.org 32-bit ABI Supplement 1.0 - Embedded, 4.13.6).
+  fixup_ppc_emb_sda21,
+
   /// The PC-relative halfword displacements of the VLE branches: BD8 (bits
   /// 8:15 of a 16-bit instruction), BD15 (bits 16:30) and BD24 (bits 7:30)
   /// (VLEPIM Rev. 1, Figure 2-2 and Table 2-4).

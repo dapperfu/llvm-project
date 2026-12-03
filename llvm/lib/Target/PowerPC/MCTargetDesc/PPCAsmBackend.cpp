@@ -113,6 +113,7 @@ static uint64_t adjustFixupValue(MCContext &Ctx, const MCFixup &Fixup,
   case PPC::fixup_ppc_vle_split16d:
     return ((Value >> 11) & 0x1f) << 21 | (Value & 0x7ff);
   case PPC::fixup_ppc_vle_sda21:
+  case PPC::fixup_ppc_emb_sda21:
     return Value & 0x1fffff;
   case PPC::fixup_ppc_vle_rel8:
     checkVLEBrFixup(8);
@@ -147,6 +148,7 @@ static unsigned getFixupKindNumBytes(unsigned Kind) {
   case PPC::fixup_ppc_vle_split16a:
   case PPC::fixup_ppc_vle_split16d:
   case PPC::fixup_ppc_vle_sda21:
+  case PPC::fixup_ppc_emb_sda21:
   case PPC::fixup_ppc_vle_rel15:
   case PPC::fixup_ppc_vle_rel24:
     return 4;
@@ -254,6 +256,7 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_vle_split16a", 0, 32, 0},
       {"fixup_ppc_vle_split16d", 0, 32, 0},
       {"fixup_ppc_vle_sda21", 0, 32, 0},
+      {"fixup_ppc_emb_sda21", 0, 32, 0},
       {"fixup_ppc_vle_rel8", 8, 8, 0},
       {"fixup_ppc_vle_rel15", 16, 15, 0},
       {"fixup_ppc_vle_rel24", 7, 24, 0}};
@@ -275,6 +278,7 @@ MCFixupKindInfo PPCAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
       {"fixup_ppc_vle_split16a", 0, 32, 0},
       {"fixup_ppc_vle_split16d", 0, 32, 0},
       {"fixup_ppc_vle_sda21", 0, 32, 0},
+      {"fixup_ppc_emb_sda21", 0, 32, 0},
       {"fixup_ppc_vle_rel8", 8, 8, 0},
       {"fixup_ppc_vle_rel15", 16, 15, 0},
       {"fixup_ppc_vle_rel24", 7, 24, 0}};
