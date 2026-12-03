@@ -114,6 +114,18 @@ def FeatureEFPU2 : SubtargetFeature<"efpu2", "HasEFPU2", "true",
 def FeatureSPE2 : SubtargetFeature<"spe2", "HasSPE2", "true",
                                    "Enable SPE2 instructions",
                                    [FeatureSPE]>;
+// The embedded floating point of the MPC57xx e200z4 cores, which have 32-bit
+// GPRs and no SPE APU: the scalar single-precision efs* instructions of EFPU2
+// only, without brinc, the SPE vector (ev*) instructions or efd* (AN4802,
+// Rev. 0, Table 3: 32x32 GPRs, scalar floating point; MPC5744P RM, Rev. 6,
+// 14.3 and Table 15-6). Code generation keeps single precision in the GPRs as
+// with SPE, but the 64-bit SPE vector types are not legal.
+def FeatureOnlyScalarEFP : SubtargetFeature<"efp-scalar-only",
+                             "HasOnlyScalarEFP", "true",
+                             "Has only the scalar single-precision embedded "
+                             "floating-point instructions (no SPE vector or "
+                             "efd* instructions)",
+                             [FeatureSPFP]>;
 def FeatureMFOCRF    : SubtargetFeature<"mfocrf","HasMFOCRF", "true",
                                         "Enable the MFOCRF instruction">;
 def FeatureFSqrt     : SubtargetFeature<"fsqrt","HasFSQRT", "true",
@@ -188,6 +200,20 @@ def FeatureVolatileContext : SubtargetFeature<"volatile-context",
 // Debug category (e200z4 RM 3.11.1; e200z7 RM 3.10.1; Power ISA 2.07B, dnh).
 def FeatureDNH       : SubtargetFeature<"dnh", "HasDNH", "true",
                          "Enable the Debug Notify Halt instructions">;
+// The 32-bit VLE system call e_sc (Power ISA 2.07B Book VLE 4.3), which
+// VLEPEM Rev. 0 and the e200z1-z7 RMs do not have; the MPC57xx e200z4251n3
+// lists it (MPC5744P RM, Rev. 6, Table 15-5).
+def FeatureVLESC     : SubtargetFeature<"vle-esc", "HasVLESC", "true",
+                         "Enable the 32-bit VLE system call e_sc",
+                         [FeatureVLE]>;
+// The core memory protection unit (MPU) of the MPC57xx e200z4 cores, which
+// replaces the MMU: mpure, mpuwe and mpusync read, write and synchronize its
+// region descriptors through the MAS registers (MPC5744P RM, Rev. 6, 15.9.2 to
+// 15.9.5).
+def FeatureMPU       : SubtargetFeature<"mpu", "HasMPU", "true",
+                         "Enable the e200 core MPU instructions mpure, mpuwe "
+                         "and mpusync",
+                         [FeatureBookE]>;
 def FeatureSecurePlt : SubtargetFeature<"secure-plt","IsSecurePlt", "true",
                                         "Enable secure plt mode">;
 def FeaturePPC4xx    : SubtargetFeature<"ppc4xx", "IsPPC4xx", "true",
@@ -441,6 +467,10 @@ def HasSPE  : Predicate<"Subtarget->hasSPE()">;
 // SPE.Embedded Float Scalar Double (efd*), which single-precision units lack.
 def HasSPEFloatDouble : Predicate<"!Subtarget->hasSPFP()">,
                         AssemblerPredicate<(all_of (none_of FeatureSPFP))>;
+// brinc and the SPE vector instructions, including the vector floating-point
+// ones, which cores with only scalar embedded floating point lack.
+def HasSPEVector : Predicate<"!Subtarget->hasOnlyScalarEFP()">,
+                   AssemblerPredicate<(all_of (none_of FeatureOnlyScalarEFP))>;
 def HasEFPMulAdd : Predicate<"Subtarget->hasEFPMulAdd()">,
                    AssemblerPredicate<(all_of FeatureEFPMulAdd), "efp-madd">;
 def HasEFPU2 : Predicate<"Subtarget->hasEFPU2()">,
@@ -458,6 +488,10 @@ def HasVolatileContext : Predicate<"Subtarget->hasVolatileContext()">,
     AssemblerPredicate<(all_of FeatureVolatileContext), "volatile-context">;
 def HasDNH  : Predicate<"Subtarget->hasDNH()">,
               AssemblerPredicate<(all_of FeatureDNH), "dnh">;
+def HasVLESC : Predicate<"Subtarget->hasVLESC()">,
+               AssemblerPredicate<(all_of FeatureVLESC), "vle-esc">;
+def HasMPU  : Predicate<"Subtarget->hasMPU()">,
+              AssemblerPredicate<(all_of FeatureMPU), "mpu">;
 // Book E and Power ISA 3.0 define different wait instructions: extended opcode
 // 62 with WC and WH in the EREF (Wait category) and the e200 reference manuals,
 // and extended opcode 30 with L in Power ISA 3.0.

@@ -1507,7 +1507,9 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
   // intrinsics; the generic vector operations are expanded, as for the Mips
   // DSP vectors in GPRs. Only big-endian element numbering is modelled: word 0
   // is the upper word (SPE2PIM Figure 4-1).
-  if (Subtarget.hasSPE() && !Subtarget.isLittleEndian()) {
+  // Cores with only scalar embedded floating point have 32-bit GPRs, so none
+  // of these types is legal there.
+  if (Subtarget.hasSPEVector() && !Subtarget.isLittleEndian()) {
     for (MVT VT : {MVT::v2i32, MVT::v4i16, MVT::v8i8, MVT::v1i64, MVT::v2f32}) {
       addRegisterClass(VT, &PPC::SPERCRegClass);
       for (unsigned Opc = 0; Opc < ISD::BUILTIN_OP_END; ++Opc)
@@ -1718,7 +1720,7 @@ unsigned PPCTargetLowering::getNumRegistersForCallingConv(LLVMContext &Context,
 }
 
 bool PPCTargetLowering::aggressivelyPreferBuildVectorSources(EVT VecVT) const {
-  return Subtarget.hasSPE() && isSPEVectorType(VecVT);
+  return Subtarget.hasSPEVector() && isSPEVectorType(VecVT);
 }
 
 unsigned PPCTargetLowering::getVectorTypeBreakdownForCallingConv(

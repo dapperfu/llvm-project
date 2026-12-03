@@ -1,0 +1,26 @@
+# The core MPU instructions of the MPC57xx e200z4 cores (MPC5744P RM, Rev. 6,
+# 15.9.3 to 15.9.5), in VLE code on the e200z4251n3 and in Book E code.
+
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4251n3 \
+# RUN:   %s | FileCheck %s
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4 \
+# RUN:   -mattr=+mpu %s | FileCheck %s
+
+# CHECK: mpure
+0x7e 0x00 0x07 0x64
+
+# CHECK: mpuwe
+0x7e 0x00 0x07 0xa4
+
+# CHECK: mpusync
+0x7e 0x00 0x04 0x6c
+
+# Bit 6 clear: the MMU instructions.
+# CHECK: tlbre
+0x7c 0x00 0x07 0x64
+
+# CHECK: tlbwe
+0x7c 0x00 0x07 0xa4
+
+# CHECK: tlbsync
+0x7c 0x00 0x04 0x6c

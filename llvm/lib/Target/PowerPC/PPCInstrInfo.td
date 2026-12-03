@@ -3791,6 +3791,7 @@ def Msk8Imm : ImmLeaf<i32, [{ return isUInt<8>(Imm); }]>;
 // Prefixed instructions may require access to the above defs at a later
 // time so we include this after the def.
 include "PPCInstrVLE.td"
+include "PPCInstrE200.td"
 include "PPCInstrP10.td"
 include "PPCInstrFutureMMA.td"
 include "PPCInstrFuture.td"

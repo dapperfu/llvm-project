@@ -38,6 +38,7 @@
 // CHECK-SAME: {{^}}, e200z1
 // CHECK-SAME: {{^}}, e200z3
 // CHECK-SAME: {{^}}, e200z4
+// CHECK-SAME: {{^}}, e200z4251n3
 // CHECK-SAME: {{^}}, e200z6
 // CHECK-SAME: {{^}}, e200z7
 // CHECK-SAME: {{^}}, e500

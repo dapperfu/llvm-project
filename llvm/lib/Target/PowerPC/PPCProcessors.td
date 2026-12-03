@@ -105,6 +105,22 @@ def : ProcessorModel<"e200z4", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
                    FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic,
                    FeatureDNH, FeatureVolatileContext]>;
+// The e200z4251n3 of the MPC5744P (MPC5744P RM, Rev. 6, ch. 14 and 15; AN4802,
+// Rev. 0, Tables 2, 3 and 5), the core NXP GCC builds for with -mcpu=e200z4
+// -mvle. It is VLE only: "the base PowerISA 2.06 fixed-length 32-bit
+// instruction set is not directly supported" (14.2), so FeatureVLE is implied.
+// It has 32-bit GPRs, scalar EFPU2 without SPE (Table 15-6), the enhanced
+// reservations, e_dnh, se_dnh and e_sc (Table 15-5), and a core MPU in place
+// of the MMU (15.9). Table 15-5 omits e_lmv* and e_stmv*, but NXP's MPC5744P
+// interrupt handlers use them and the e200z4 RM 3.15 defines them for the
+// e200z4 family. Not modelled: the Lightweight Signal Processing (LSP) APU and
+// e_dni/se_dni, which no reference in this tree encodes, and the time base,
+// which the core lacks (Figure 15-1 has no TBL or TBU).
+def : ProcessorModel<"e200z4251n3", NoSchedModel,
+                  [DirectiveE200, FeatureBookE, FeatureVLE, FeatureISEL,
+                   FeatureMSYNC, FeatureMFTB, FeatureEFPU2,
+                   FeatureOnlyScalarEFP, FeaturePartwordAtomic, FeatureDNH,
+                   FeatureVolatileContext, FeatureVLESC, FeatureMPU]>;
 // e200z6 PowerPC Core RM, Rev. 0: Table 3-1, 3.3, 3.6.1, 3.6.3, 3.6.4. SPE
 // APU and single-precision scalar and vector embedded floating point. This
 // manual does not describe VLE. The multiply-add instructions are only on the

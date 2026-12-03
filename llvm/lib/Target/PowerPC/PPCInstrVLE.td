@@ -1059,6 +1059,19 @@ let Predicates = [HasVLE, HasDNH], hasSideEffects = 1 in
 def E_DNH : XFXForm_DUI<31, 97, (outs), (ins u5imm:$DUI, u10imm:$DUIS),
                         "e_dnh $DUI, $DUIS", IIC_BrB>;
 
+// e_sc ELEV (Power ISA 2.07B Book VLE 4.3, ESC form): primary opcode 31,
+// ELEV in bits 16:20 and extended opcode 36. ELEV values above 1 are
+// reserved and bits 16:19 are treated as reserved, so ELEV is bit 20; without
+// Embedded.Hypervisor the instruction behaves as if ELEV = 0.
+let Predicates = [HasVLE, HasVLESC], hasSideEffects = 1 in
+def E_SC : I<31, (outs), (ins u1imm:$ELEV), "e_sc $ELEV", IIC_SprSC> {
+  bits<1> ELEV;
+  let Inst{6...19} = 0;
+  let Inst{20} = ELEV;
+  let Inst{21...30} = 36;
+  let Inst{31} = 0;
+}
+
 } // DecoderNamespace = "VLE", Predicates = [HasVLE], VLE = 1
 
 // se_dnh (e200z4 RM 3.11.1; e200z7 RM 3.10.1).
@@ -1139,6 +1152,11 @@ def : InstAlias<"se_bf $bi, $dst",
 // se_nop, as with GNU as -mvle.
 def : InstAlias<"se_nop", (SE_OR R0, R0)>;
 def : InstAlias<"e_nop", (E_ORI R0, R0, 0)>;
+
+// e_sc with no operand is e_sc 0 (Power ISA 2.07B Book VLE 4.3, Programming
+// Note), as sc is sc 0.
+let Predicates = [HasVLE, HasVLESC] in
+def : InstAlias<"e_sc", (E_SC 0)>;
 def : InstAlias<"nop", (SE_OR R0, R0), 0>;
 
 // VLE code reads the time base with mfspr: VLEPEM Table B-3 has no mftb, and

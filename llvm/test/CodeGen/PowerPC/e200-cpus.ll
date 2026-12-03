@@ -6,6 +6,8 @@
 ; RUN:   FileCheck %s --check-prefixes=CHECK,EFPU,NOPART
 ; RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z4 < %s 2>&1 | \
 ; RUN:   FileCheck %s --check-prefixes=CHECK,EFPU,PART
+; RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z4251n3 < %s 2>&1 | \
+; RUN:   FileCheck %s --check-prefixes=CHECK,EFPU,PART
 ; RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z6 < %s 2>&1 | \
 ; RUN:   FileCheck %s --check-prefixes=CHECK,EFPU,NOPART
 ; RUN: llc -mtriple=powerpc-unknown-eabi -mcpu=e200z7 < %s 2>&1 | \

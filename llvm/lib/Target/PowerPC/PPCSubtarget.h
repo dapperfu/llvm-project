@@ -208,6 +208,10 @@ public:
   // isLittleEndian - True if generating little-endian code
   bool isLittleEndian() const { return IsLittleEndian; }
 
+  /// Return true if the SPE APU's 64-bit vector instructions and registers are
+  /// available: SPE without FeatureOnlyScalarEFP, whose cores have 32-bit GPRs.
+  bool hasSPEVector() const { return HasSPE && !HasOnlyScalarEFP; }
+
 // Getters for SubtargetFeatures defined in tablegen.
 #define GET_SUBTARGETINFO_MACRO(ATTRIBUTE, DEFAULT, GETTER)                    \
   bool GETTER() const { return ATTRIBUTE; }

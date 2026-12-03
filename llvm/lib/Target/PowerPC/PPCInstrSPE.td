@@ -129,6 +129,9 @@ class EVXForm_D<bits<11> xo, dag OOL, dag IOL, string asmstr,
 
 let DecoderNamespace = "SPE", Predicates = [HasSPE] in {
 
+// brinc belongs to the SPE APU, not to the embedded floating point (SPEPEM
+// Table B-1; absent from MPC5744P RM Table 15-5).
+let Predicates = [HasSPE, HasSPEVector] in
 def BRINC          : EVXForm_1<527, (outs gprc:$RT), (ins gprc:$RA, gprc:$RB),
                                "brinc $RT, $RA, $RB", IIC_IntSimple, []>;
 
@@ -330,6 +333,7 @@ def EFSTSTLT       : EFXForm_3<733, (outs crrc:$crD), (ins sperc:$RA, sperc:$RB)
 }
 
 // SPE Vector operations
+let Predicates = [HasSPE, HasSPEVector] in {
 
 def EVABS          : EVXForm_2<520, (outs sperc:$RT), (ins sperc:$RA),
                                "evabs $RT, $RA", IIC_VecGeneral,
@@ -880,6 +884,7 @@ def EVSUBIFW       : EVXForm_1<518, (outs sperc:$RT), (ins u5imm:$RA, sperc:$RB)
 def EVXOR          : EVXForm_1<534, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evxor $RT, $RA, $RB", IIC_VecGeneral,
                                []>;
+} // Predicates = [HasSPE, HasSPEVector]
 
 let isAsmParserOnly = 1 in {
 // Identical to the integer Load/Stores, but to handle floats
@@ -918,6 +923,7 @@ def EFSNMSUB       : EFXForm_1<715, (outs spe4rc:$RT),
                                (ins spe4rc:$RTi, spe4rc:$RA, spe4rc:$RB),
                                "efsnmsub $RT, $RA, $RB", IIC_FPFused, []>,
                      RegConstraint<"$RTi = $RT">;
+let Predicates = [HasSPE, HasEFPMulAdd, HasSPEVector] in {
 def EVFSMADD       : EVXForm_1<642, (outs sperc:$RT),
                                (ins sperc:$RTi, sperc:$RA, sperc:$RB),
                                "evfsmadd $RT, $RA, $RB", IIC_VecComplex, []>,
@@ -934,6 +940,7 @@ def EVFSNMSUB      : EVXForm_1<651, (outs sperc:$RT),
                                (ins sperc:$RTi, sperc:$RA, sperc:$RB),
                                "evfsnmsub $RT, $RA, $RB", IIC_VecComplex, []>,
                      RegConstraint<"$RTi = $RT">;
+} // Predicates = [HasSPE, HasEFPMulAdd, HasSPEVector]
 } // Predicates = [HasSPE, HasEFPMulAdd]
 
 // The other EFPU2 additions (e200z4 RM 6.6, Tables 6-16 and 6-17; the
@@ -957,11 +964,14 @@ def EFSCFH         : EFXForm_1<721, (outs spe4rc:$RT), (ins gprc:$RB),
                                "efscfh $RT, $RB", IIC_FPSGeneral, []>;
 def EFSCTH         : EFXForm_1<725, (outs gprc:$RT), (ins spe4rc:$RB),
                                "efscth $RT, $RB", IIC_FPSGeneral, []>;
+let Predicates = [HasSPE, HasEFPU2, HasSPEVector] in {
 def EVFSCFH        : EVXForm_1<657, (outs sperc:$RT), (ins sperc:$RB),
                                "evfscfh $RT, $RB", IIC_VecComplex, []>;
 def EVFSCTH        : EVXForm_1<661, (outs sperc:$RT), (ins sperc:$RB),
                                "evfscth $RT, $RB", IIC_VecComplex, []>;
 }
+}
+let Predicates = [HasSPE, HasEFPU2, HasSPEVector] in {
 def EVFSSQRT       : EVXForm_2<647, (outs sperc:$RT), (ins sperc:$RA),
                                "evfssqrt $RT, $RA", IIC_FPSqrtS, []>;
 def EVFSMAX        : EVXForm_1<672, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
@@ -994,6 +1004,7 @@ def EVFSMULE       : EVXForm_1<686, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB)
                                "evfsmule $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVFSMULO       : EVXForm_1<687, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evfsmulo $RT, $RA, $RB", IIC_VecComplex, []>;
+} // Predicates = [HasSPE, HasEFPU2, HasSPEVector]
 } // Predicates = [HasSPE, HasEFPU2]
 
 let Predicates = [HasSPE, HasEFPU2] in {
