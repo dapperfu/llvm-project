@@ -980,9 +980,14 @@ set(mips64el_SOURCES ${GENERIC_TF_SOURCES}
 
 set(nvptx64_SOURCES ${GENERIC_SOURCES})
 
-set(powerpc_SOURCES ${GENERIC_SOURCES})
+# The register save and restore functions of the 32-bit PowerPC ELF ABI.
+set(powerpc_SOURCES
+  ppc/restgpr.S
+  ppc/savegpr.S
+  ${GENERIC_SOURCES}
+)
 
-set(powerpcspe_SOURCES ${GENERIC_SOURCES})
+set(powerpcspe_SOURCES ${powerpc_SOURCES})
 
 set(powerpc64_SOURCES
   ppc/divtc3.c
