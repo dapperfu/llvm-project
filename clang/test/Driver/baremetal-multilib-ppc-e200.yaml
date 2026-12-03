@@ -1,0 +1,37 @@
+# UNSUPPORTED: system-windows
+
+## PowerPC bare-metal multilib selection. The flags are the CPU, -mvle or
+## -mno-vle and the float ABI: VLE and Book E code cannot share a section and
+## the e200 cores differ in their floating-point units.
+
+# RUN: %clang --target=powerpc-unknown-eabi -mcpu=e200z4 -mvle \
+# RUN:   -print-multi-flags-experimental 2>&1 | FileCheck --check-prefix=FLAGS %s
+# FLAGS: --target=powerpc-unknown-unknown-eabi
+# FLAGS: -mcpu=e200z4
+# FLAGS: -mhard-float
+# FLAGS: -mvle
+
+# RUN: %clang --multi-lib-config=%s -no-canonical-prefixes -x c %s -### \
+# RUN:   -o /dev/null --target=powerpc-unknown-eabi -mcpu=e200z4 -mvle \
+# RUN:   --sysroot= 2>&1 | FileCheck --check-prefix=Z4VLE %s
+# Z4VLE: "-L{{[^"]*}}/lib/clang-runtimes/e200z4-vle/lib"
+
+# RUN: %clang --multi-lib-config=%s -no-canonical-prefixes -x c %s -### \
+# RUN:   -o /dev/null --target=powerpc-unknown-eabi -mcpu=e200z4 \
+# RUN:   --sysroot= 2>&1 | FileCheck --check-prefix=Z4BOOKE %s
+# Z4BOOKE: "-L{{[^"]*}}/lib/clang-runtimes/e200z4/lib"
+
+# RUN: %clang --multi-lib-config=%s -no-canonical-prefixes -x c %s -### \
+# RUN:   -o /dev/null --target=powerpc-unknown-eabi -mcpu=e200z1 -mvle \
+# RUN:   --sysroot= 2>&1 | FileCheck --check-prefix=Z1VLE %s
+# Z1VLE: "-L{{[^"]*}}/lib/clang-runtimes/e200z1-vle/lib"
+
+---
+MultilibVersion: 1.0
+Variants:
+- Dir: e200z1-vle
+  Flags: [--target=powerpc-unknown-unknown-eabi, -mcpu=e200z1, -mvle, -msoft-float]
+- Dir: e200z4
+  Flags: [--target=powerpc-unknown-unknown-eabi, -mcpu=e200z4, -mno-vle, -mhard-float]
+- Dir: e200z4-vle
+  Flags: [--target=powerpc-unknown-unknown-eabi, -mcpu=e200z4, -mvle, -mhard-float]
