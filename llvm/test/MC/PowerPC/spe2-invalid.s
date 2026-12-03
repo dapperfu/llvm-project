@@ -47,3 +47,9 @@ evsplatib 1, -17
 evsplath 1, 2, 4
 # CHECK: [[@LINE+1]]:14: error: invalid operand for instruction
 evinsb 1, 2, 8, 0
+
+# Modify forms: rA holds the mode and index and must not be r0 (SPE2PIM 3.2.3).
+# CHECK: [[@LINE+1]]:12: error: invalid operand for instruction
+evlddmx 1, 0, 3
+# CHECK: [[@LINE+1]]:13: error: invalid operand for instruction
+evstddmx 1, 0, 3

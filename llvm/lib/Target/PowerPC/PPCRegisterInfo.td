@@ -360,6 +360,11 @@ def SPERC : PPCRegisterClass<[f64, v2i32, v4i16, v8i8, v1i64, v2f32], 64,
               (add (sequence "S%u", 2, 12),
                    (sequence "S%u", 30, 13),
                    S31, S0, S1)>;
+// rA of the SPE2 modify-form loads and stores: all 64 bits are used (mode,
+// offset and length in a0:31, the index in a32:63) and rA = 0 is illegal
+// (SPE2PIM 3.2.3).
+def SPERC_NOR0 : PPCRegisterClass<[f64, v2i32, v4i16, v8i8, v1i64, v2f32], 64,
+                   (sub SPERC, S0)>;
 
 // Allocate volatiles first, then non-volatiles in reverse order. With the SVR4
 // ABI the size of the Floating-point register save area is determined by the
@@ -528,6 +533,7 @@ defm G8RC : PPCRegOperand<"isRegNumber">;
 defm GPRC_NOR0 : PPCRegOperand<"isRegNumber">;
 defm G8RC_NOX0 : PPCRegOperand<"isRegNumber">;
 defm SPERC : PPCRegOperand<"isRegNumber">;
+defm SPERC_NOR0 : PPCRegOperand<"isRegNumberNZ">;
 defm F8RC : PPCRegOperand<"isRegNumber">;
 defm F4RC : PPCRegOperand<"isRegNumber">;
 defm FpRC : PPCRegOperand<"isEvenRegNumber", "fpairrc">;

@@ -235,6 +235,15 @@ static DecodeStatus DecodeSPERCRegisterClass(MCInst &Inst, uint64_t RegNo,
   return decodeRegisterClass(Inst, RegNo, SPERegs);
 }
 
+// rA = 0 is illegal in the SPE2 modify forms (SPE2PIM 3.2.3).
+static DecodeStatus
+DecodeSPERC_NOR0RegisterClass(MCInst &Inst, uint64_t RegNo, uint64_t Address,
+                              const MCDisassembler *Decoder) {
+  if (RegNo == 0)
+    return MCDisassembler::Fail;
+  return decodeRegisterClass(Inst, RegNo, SPERegs);
+}
+
 static DecodeStatus DecodeACCRCRegisterClass(MCInst &Inst, uint64_t RegNo,
                                              uint64_t Address,
                                              const MCDisassembler *Decoder) {

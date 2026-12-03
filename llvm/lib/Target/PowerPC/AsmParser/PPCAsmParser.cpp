@@ -436,6 +436,7 @@ public:
                                   (getImm() & 3) == 0); }
   bool isImmZero() const { return Kind == Immediate && getImm() == 0; }
   bool isRegNumber() const { return Kind == Immediate && isUInt<5>(getImm()); }
+  bool isRegNumberNZ() const { return isRegNumber() && getImm() != 0; }
   bool isACCRegNumber() const {
     return Kind == Immediate && isUInt<3>(getImm());
   }
@@ -606,6 +607,10 @@ public:
   void addRegSPERCOperands(MCInst &Inst, unsigned N) const {
     assert(N == 1 && "Invalid number of operands!");
     Inst.addOperand(MCOperand::createReg(SPERegs[getRegNum()]));
+  }
+
+  void addRegSPERC_NOR0Operands(MCInst &Inst, unsigned N) const {
+    addRegSPERCOperands(Inst, N);
   }
 
   void addRegACCRCOperands(MCInst &Inst, unsigned N) const {

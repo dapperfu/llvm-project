@@ -1594,7 +1594,7 @@ def EVLBBSPLATB : SPE2Form_RT_RA_D<0x1000031F,
 // SPE2PIM p. 3-414
 let mayLoad = 1 in
 def EVLBBSPLATBMX : SPE2Form_RT_RA_RB<0x1000035E,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlbbsplatbmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-413
 let mayLoad = 1 in
@@ -1614,7 +1614,7 @@ def EVLDB : SPE2Form_RT_RA_D<0x10000307,
 // SPE2PIM p. 3-416
 let mayLoad = 1 in
 def EVLDBMX : SPE2Form_RT_RA_RB<0x10000346,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evldbmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-415
 let mayLoad = 1 in
@@ -1629,7 +1629,7 @@ def EVLDBX : SPE2Form_RT_RA_RB<0x10000306,
 // SPE2PIM p. 3-418
 let mayLoad = 1 in
 def EVLDDMX : SPE2Form_RT_RA_RB<0x10000340,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlddmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-417
 let mayLoad = 1 in
@@ -1639,7 +1639,7 @@ def EVLDDU : SPE2Form_RT_RA_D<0x10000341,
 // SPE2PIM p. 3-420
 let mayLoad = 1 in
 def EVLDHMX : SPE2Form_RT_RA_RB<0x10000344,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evldhmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-419
 let mayLoad = 1 in
@@ -1649,7 +1649,7 @@ def EVLDHU : SPE2Form_RT_RA_D<0x10000345,
 // SPE2PIM p. 3-422
 let mayLoad = 1 in
 def EVLDWMX : SPE2Form_RT_RA_RB<0x10000342,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evldwmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-421
 let mayLoad = 1 in
@@ -1659,7 +1659,7 @@ def EVLDWU : SPE2Form_RT_RA_D<0x10000343,
 // SPE2PIM p. 3-424
 let mayLoad = 1 in
 def EVLHHESPLATMX : SPE2Form_RT_RA_RB<0x10000348,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlhhesplatmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-423
 let mayLoad = 1 in
@@ -1669,7 +1669,7 @@ def EVLHHESPLATU : SPE2Form_RT_RA_D<0x10000349,
 // SPE2PIM p. 3-426
 let mayLoad = 1 in
 def EVLHHOSSPLATMX : SPE2Form_RT_RA_RB<0x1000034E,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlhhossplatmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-425
 let mayLoad = 1 in
@@ -1679,7 +1679,7 @@ def EVLHHOSSPLATU : SPE2Form_RT_RA_D<0x1000034F,
 // SPE2PIM p. 3-428
 let mayLoad = 1 in
 def EVLHHOUSPLATMX : SPE2Form_RT_RA_RB<0x1000034C,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlhhousplatmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-427
 let mayLoad = 1 in
@@ -1694,7 +1694,7 @@ def EVLHHSPLATH : SPE2Form_RT_RA_D<0x1000030B,
 // SPE2PIM p. 3-430
 let mayLoad = 1 in
 def EVLHHSPLATHMX : SPE2Form_RT_RA_RB<0x1000034A,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlhhsplathmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-429
 let mayLoad = 1 in
@@ -1722,7 +1722,7 @@ def EVLWBE : SPE2Form_RT_RA_D<0x1000032B,
 // SPE2PIM p. 3-440
 let mayLoad = 1 in
 def EVLWBEMX : SPE2Form_RT_RA_RB<0x1000036A,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwbemx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-438
 let mayLoad = 1 in
@@ -1742,7 +1742,7 @@ def EVLWBOS : SPE2Form_RT_RA_D<0x1000032F,
 // SPE2PIM p. 3-442
 let mayLoad = 1 in
 def EVLWBOSMX : SPE2Form_RT_RA_RB<0x1000036E,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwbosmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-441
 let mayLoad = 1 in
@@ -1762,7 +1762,7 @@ def EVLWBOU : SPE2Form_RT_RA_D<0x1000032D,
 // SPE2PIM p. 3-444
 let mayLoad = 1 in
 def EVLWBOUMX : SPE2Form_RT_RA_RB<0x1000036C,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwboumx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-443
 let mayLoad = 1 in
@@ -1782,7 +1782,7 @@ def EVLWBSPLATW : SPE2Form_RT_RA_D<0x10000313,
 // SPE2PIM p. 3-446
 let mayLoad = 1 in
 def EVLWBSPLATWMX : SPE2Form_RT_RA_RB<0x10000352,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwbsplatwmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-445
 let mayLoad = 1 in
@@ -1797,7 +1797,7 @@ def EVLWBSPLATWX : SPE2Form_RT_RA_RB<0x10000312,
 // SPE2PIM p. 3-448
 let mayLoad = 1 in
 def EVLWHEMX : SPE2Form_RT_RA_RB<0x10000350,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwhemx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-447
 let mayLoad = 1 in
@@ -1807,7 +1807,7 @@ def EVLWHEU : SPE2Form_RT_RA_D<0x10000351,
 // SPE2PIM p. 3-450
 let mayLoad = 1 in
 def EVLWHOSMX : SPE2Form_RT_RA_RB<0x10000356,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwhosmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-449
 let mayLoad = 1 in
@@ -1817,7 +1817,7 @@ def EVLWHOSU : SPE2Form_RT_RA_D<0x10000357,
 // SPE2PIM p. 3-452
 let mayLoad = 1 in
 def EVLWHOUMX : SPE2Form_RT_RA_RB<0x10000354,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwhoumx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-451
 let mayLoad = 1 in
@@ -1827,7 +1827,7 @@ def EVLWHOUU : SPE2Form_RT_RA_D<0x10000355,
 // SPE2PIM p. 3-456
 let mayLoad = 1 in
 def EVLWHSPLATMX : SPE2Form_RT_RA_RB<0x1000035C,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwhsplatmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-453
 let mayLoad = 1 in
@@ -1842,7 +1842,7 @@ def EVLWHSPLATW : SPE2Form_RT_RA_D<0x1000031B,
 // SPE2PIM p. 3-455
 let mayLoad = 1 in
 def EVLWHSPLATWMX : SPE2Form_RT_RA_RB<0x1000035A,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwhsplatwmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-454
 let mayLoad = 1 in
@@ -1857,7 +1857,7 @@ def EVLWHSPLATWX : SPE2Form_RT_RA_RB<0x1000031A,
 // SPE2PIM p. 3-458
 let mayLoad = 1 in
 def EVLWWSPLATMX : SPE2Form_RT_RA_RB<0x10000358,
-    (outs sperc:$RT, gprc_nor0:$ea_res), (ins gprc_nor0:$RA, gprc:$RB),
+    (outs sperc:$RT, sperc_nor0:$ea_res), (ins sperc_nor0:$RA, gprc:$RB),
     "evlwwsplatmx $RT, $RA, $RB", IIC_LdStLoadUpd>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-457
 let mayLoad = 1 in
@@ -3161,7 +3161,7 @@ def EVSTDB : SPE2Form_RT_RA_D<0x10000327,
 // SPE2PIM p. 3-846
 let mayStore = 1 in
 def EVSTDBMX : SPE2Form_RT_RA_RB<0x10000366,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstdbmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-845
 let mayStore = 1 in
@@ -3176,7 +3176,7 @@ def EVSTDBX : SPE2Form_RT_RA_RB<0x10000326,
 // SPE2PIM p. 3-848
 let mayStore = 1 in
 def EVSTDDMX : SPE2Form_RT_RA_RB<0x10000360,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstddmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-847
 let mayStore = 1 in
@@ -3186,7 +3186,7 @@ def EVSTDDU : SPE2Form_RT_RA_D<0x10000361,
 // SPE2PIM p. 3-850
 let mayStore = 1 in
 def EVSTDHMX : SPE2Form_RT_RA_RB<0x10000364,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstdhmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-849
 let mayStore = 1 in
@@ -3196,7 +3196,7 @@ def EVSTDHU : SPE2Form_RT_RA_D<0x10000365,
 // SPE2PIM p. 3-852
 let mayStore = 1 in
 def EVSTDWMX : SPE2Form_RT_RA_RB<0x10000362,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstdwmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-851
 let mayStore = 1 in
@@ -3211,7 +3211,7 @@ def EVSTHB : SPE2Form_RT_RA_D<0x1000033F,
 // SPE2PIM p. 3-854
 let mayStore = 1 in
 def EVSTHBMX : SPE2Form_RT_RA_RB<0x1000037E,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evsthbmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-853
 let mayStore = 1 in
@@ -3236,7 +3236,7 @@ def EVSTWBE : SPE2Form_RT_RA_D<0x10000333,
 // SPE2PIM p. 3-858
 let mayStore = 1 in
 def EVSTWBEMX : SPE2Form_RT_RA_RB<0x10000372,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwbemx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-857
 let mayStore = 1 in
@@ -3251,7 +3251,7 @@ def EVSTWBEX : SPE2Form_RT_RA_RB<0x10000332,
 // SPE2PIM p. 3-856
 let mayStore = 1 in
 def EVSTWBMX : SPE2Form_RT_RA_RB<0x1000037A,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwbmx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-859
 let mayStore = 1 in
@@ -3261,7 +3261,7 @@ def EVSTWBO : SPE2Form_RT_RA_D<0x10000337,
 // SPE2PIM p. 3-860
 let mayStore = 1 in
 def EVSTWBOMX : SPE2Form_RT_RA_RB<0x10000376,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwbomx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-859
 let mayStore = 1 in
@@ -3286,7 +3286,7 @@ def EVSTWBX : SPE2Form_RT_RA_RB<0x1000033A,
 // SPE2PIM p. 3-862
 let mayStore = 1 in
 def EVSTWHEMX : SPE2Form_RT_RA_RB<0x10000370,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwhemx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-861
 let mayStore = 1 in
@@ -3296,7 +3296,7 @@ def EVSTWHEU : SPE2Form_RT_RA_D<0x10000371,
 // SPE2PIM p. 3-864
 let mayStore = 1 in
 def EVSTWHOMX : SPE2Form_RT_RA_RB<0x10000374,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwhomx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-863
 let mayStore = 1 in
@@ -3306,7 +3306,7 @@ def EVSTWHOU : SPE2Form_RT_RA_D<0x10000375,
 // SPE2PIM p. 3-866
 let mayStore = 1 in
 def EVSTWWEMX : SPE2Form_RT_RA_RB<0x10000378,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwwemx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-865
 let mayStore = 1 in
@@ -3316,7 +3316,7 @@ def EVSTWWEU : SPE2Form_RT_RA_D<0x10000379,
 // SPE2PIM p. 3-868
 let mayStore = 1 in
 def EVSTWWOMX : SPE2Form_RT_RA_RB<0x1000037C,
-    (outs gprc_nor0:$ea_res), (ins sperc:$RT, gprc_nor0:$RA, gprc:$RB),
+    (outs sperc_nor0:$ea_res), (ins sperc:$RT, sperc_nor0:$RA, gprc:$RB),
     "evstwwomx $RT, $RA, $RB", IIC_LdStSTU>, RegConstraint<"$RA = $ea_res">;
 // SPE2PIM p. 3-867
 let mayStore = 1 in
