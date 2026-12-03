@@ -10,7 +10,9 @@
 #   registers
 #            the peripheral registers each function of the two images reads
 #            and writes, named from the example's include/MPC5744P.h, with
-#            the access widths
+#            the access widths, and each access checked against the access
+#            sizes the MPC5744P Reference Manual allows
+#            (mpc5744p_access_rules.tsv)
 # and at the end the registers all the examples exercise (coverage).
 #
 # Usage: plans/tools/e200_devkit_check.sh DEVKIT_DIR [EXAMPLE...]
@@ -97,8 +99,8 @@ for ex in "$@"; do
     fi
   done
   l=$OUT/llvm/Examples/MPC5744P/$ex
-  hdr=()
-  [ -f "$l/include/MPC5744P.h" ] && hdr=(--header "$l/include/MPC5744P.h")
+  hdr=(--rules "$HERE/mpc5744p_access_rules.tsv")
+  [ -f "$l/include/MPC5744P.h" ] && hdr+=(--header "$l/include/MPC5744P.h")
   if [ "${#ok[@]}" -eq 2 ]; then
     g=$OUT/gcc/Examples/MPC5744P/$ex
     check startup "$l/.check.startup" "${CHECK[@]}" startup "$g/$ex.elf" "$g/$ex.map" \
