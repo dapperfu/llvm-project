@@ -51,6 +51,8 @@ class ModulePass;
   FunctionPass *createPPCBoolRetToIntPass();
   FunctionPass *createPPCPreEmitPeepholePass();
   FunctionPass *createPPCExpandAtomicPseudoPass();
+  FunctionPass *createPPCVLEConversionPass();
+  FunctionPass *createPPCVLEPreparePass();
   FunctionPass *createPPCCTRLoopsPass();
   ModulePass *createPPCPrepareIFuncsOnAIXPass();
   void LowerPPCMachineInstrToMCInst(const MachineInstr *MI, MCInst &OutMI,
@@ -76,6 +78,8 @@ class ModulePass;
   void initializePPCTLSDynamicCallPass(PassRegistry &);
   void initializePPCMIPeepholePass(PassRegistry&);
   void initializePPCExpandAtomicPseudoPass(PassRegistry &);
+  void initializePPCVLEConversionPass(PassRegistry &);
+  void initializePPCVLEPreparePass(PassRegistry &);
   void initializePPCCTRLoopsPass(PassRegistry &);
   void initializePPCDAGToDAGISelLegacyPass(PassRegistry &);
   void initializePPCPrepareIFuncsOnAIXPass(PassRegistry &);
