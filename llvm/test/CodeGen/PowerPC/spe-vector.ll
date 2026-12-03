@@ -467,9 +467,9 @@ define void @call_abi(<2 x i32> %va, <2 x i32> %vb, ptr %s) {
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    .cfi_offset lr, 4
 ; CHECK-NEXT:    mr 10, 5
-; CHECK-NEXT:    evor 9, 4, 4
 ; CHECK-NEXT:    evor 5, 3, 3
 ; CHECK-NEXT:    lis 3, .LCPI18_0@ha
+; CHECK-NEXT:    evor 9, 4, 4
 ; CHECK-NEXT:    lwz 4, .LCPI18_0@l(3)
 ; CHECK-NEXT:    li 3, 1
 ; CHECK-NEXT:    li 7, 0
@@ -488,9 +488,9 @@ define void @call_abi(<2 x i32> %va, <2 x i32> %vb, ptr %s) {
 ; VLE-NEXT:    .cfi_def_cfa_offset 16
 ; VLE-NEXT:    .cfi_offset lr, 4
 ; VLE-NEXT:    mr 10, 5
-; VLE-NEXT:    evor 9, 4, 4
 ; VLE-NEXT:    evor 5, 3, 3
 ; VLE-NEXT:    e_lis 3, .LCPI18_0@ha
+; VLE-NEXT:    evor 9, 4, 4
 ; VLE-NEXT:    e_lwz 4, .LCPI18_0@l(3)
 ; VLE-NEXT:    e_li 3, 1
 ; VLE-NEXT:    e_li 7, 0
@@ -509,9 +509,9 @@ define void @call_abi(<2 x i32> %va, <2 x i32> %vb, ptr %s) {
 ; E500-NEXT:    .cfi_def_cfa_offset 16
 ; E500-NEXT:    .cfi_offset lr, 4
 ; E500-NEXT:    mr 10, 5
-; E500-NEXT:    evor 9, 4, 4
 ; E500-NEXT:    evor 5, 3, 3
 ; E500-NEXT:    lis 3, .LCPI18_0@ha
+; E500-NEXT:    evor 9, 4, 4
 ; E500-NEXT:    lwz 4, .LCPI18_0@l(3)
 ; E500-NEXT:    li 3, 1
 ; E500-NEXT:    li 7, 0

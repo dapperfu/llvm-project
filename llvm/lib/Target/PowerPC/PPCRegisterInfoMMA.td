@@ -32,8 +32,10 @@ class UACC<bits<3> num, string n, list<Register> subregs> : PPCReg<n> {
 }
 
 // SPE Accumulator for multiply-accumulate SPE operations.  Never directly
-// accessed, so there's no real encoding for it.
-def SPEACC: DwarfRegNum<[99, 111]>;
+// accessed, so there's no real encoding for it. The multiply-accumulate
+// instructions read and write it and evmra writes it (SPEPEM Table 3-1); it is
+// not allocatable.
+def SPEACC : PPCReg<"**SPE ACCUMULATOR**">, DwarfRegNum<[99, 111]>;
 
 let SubRegIndices = [sub_pair0, sub_pair1] in {
   def ACC0 : ACC<0, "acc0", [VSRp0, VSRp1]>, DwarfRegNum<[-1, -1]>;

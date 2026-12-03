@@ -123,8 +123,8 @@ define double @load_in_range() {
 ; CHECK-NEXT:    addi 3, 1, 8
 ; CHECK-NEXT:    bl use
 ; CHECK-NEXT:    evldd 4, 248(1)
-; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    lwz 0, 260(1)
+; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    addi 1, 1, 256
 ; CHECK-NEXT:    mtlr 0
 ; CHECK-NEXT:    blr
@@ -151,8 +151,8 @@ define double @load_unaligned_in_range() {
 ; CHECK-NEXT:    lwz 3, 21(1)
 ; CHECK-NEXT:    stw 3, 12(1)
 ; CHECK-NEXT:    evldd 4, 8(1)
-; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    lwz 0, 36(1)
+; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    addi 1, 1, 32
 ; CHECK-NEXT:    mtlr 0
 ; CHECK-NEXT:    blr
@@ -178,8 +178,8 @@ define double @load_unaligned_offset_248() {
 ; CHECK-NEXT:    lwz 3, 269(1)
 ; CHECK-NEXT:    stw 3, 12(1)
 ; CHECK-NEXT:    evldd 4, 8(1)
-; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    lwz 0, 276(1)
+; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    addi 1, 1, 272
 ; CHECK-NEXT:    mtlr 0
 ; CHECK-NEXT:    blr
@@ -204,8 +204,8 @@ define double @load_out_of_range() {
 ; CHECK-NEXT:    bl use
 ; CHECK-NEXT:    li 3, 264
 ; CHECK-NEXT:    evlddx 4, 1, 3
-; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    lwz 0, 276(1)
+; CHECK-NEXT:    evmergehi 3, 4, 4
 ; CHECK-NEXT:    addi 1, 1, 272
 ; CHECK-NEXT:    mtlr 0
 ; CHECK-NEXT:    blr

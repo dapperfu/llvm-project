@@ -335,12 +335,16 @@ def EVABS          : EVXForm_2<520, (outs sperc:$RT), (ins sperc:$RA),
 // Table B-1).
 def EVADDIW        : EVXForm_1<514, (outs sperc:$RT), (ins u5imm:$RA, sperc:$RB),
                                "evaddiw $RT, $RB, $RA", IIC_VecGeneral, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVADDSMIAAW    : EVXForm_2<1225, (outs sperc:$RT), (ins sperc:$RA),
                                "evaddsmiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVADDSSIAAW    : EVXForm_2<1217, (outs sperc:$RT), (ins sperc:$RA),
                                "evaddssiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVADDUSIAAW    : EVXForm_2<1216, (outs sperc:$RT), (ins sperc:$RA),
                                "evaddusiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVADDUMIAAW    : EVXForm_2<1224, (outs sperc:$RT), (ins sperc:$RA),
                                "evaddumiaaw $RT, $RA", IIC_VecComplex, []>;
 def EVADDW         : EVXForm_1<512, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
@@ -516,182 +520,252 @@ def EVMERGEHILO    : EVXForm_1<558, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB)
 def EVMERGELOHI    : EVXForm_1<559, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmergelohi $RT, $RA, $RB", IIC_VecGeneral, []>;
 
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGSMFAA    : EVXForm_1<1323, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegsmfaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGSMFAN    : EVXForm_1<1451, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegsmfan $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGSMIAA    : EVXForm_1<1321, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegsmiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGSMIAN    : EVXForm_1<1449, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegsmian $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGUMIAA    : EVXForm_1<1320, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegumiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEGUMIAN    : EVXForm_1<1448, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhegumian $RT, $RA, $RB", IIC_VecComplex, []>;
 
 def EVMHESMF       : EVXForm_1<1035, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHESMFA      : EVXForm_1<1067, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESMFAAW    : EVXForm_1<1291, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmfaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESMFANW    : EVXForm_1<1419, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmfanw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHESMI       : EVXForm_1<1033, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHESMIA      : EVXForm_1<1065, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESMIAAW    : EVXForm_1<1289, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESMIANW    : EVXForm_1<1417, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhesmianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHESSF       : EVXForm_1<1027, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHESSFA      : EVXForm_1<1059, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESSFAAW    : EVXForm_1<1283, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessfaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESSFANW    : EVXForm_1<1411, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessfanw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESSIAAW    : EVXForm_1<1281, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHESSIANW    : EVXForm_1<1409, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhessianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHEUMI       : EVXForm_1<1032, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheumi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHEUMIA      : EVXForm_1<1064, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheumia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEUMIAAW    : EVXForm_1<1288, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheumiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEUMIANW    : EVXForm_1<1416, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheumianw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEUSIAAW    : EVXForm_1<1280, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheusiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHEUSIANW    : EVXForm_1<1408, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmheusianw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGSMFAA    : EVXForm_1<1327, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogsmfaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGSMFAN    : EVXForm_1<1455, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogsmfan $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGSMIAA    : EVXForm_1<1325, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogsmiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGSMIAN    : EVXForm_1<1453, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogsmian $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGUMIAA    : EVXForm_1<1324, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogumiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOGUMIAN    : EVXForm_1<1452, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhogumian $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHOSMF       : EVXForm_1<1039, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHOSMFA      : EVXForm_1<1071, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSMFAAW    : EVXForm_1<1295, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmfaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSMFANW    : EVXForm_1<1423, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmfanw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHOSMI       : EVXForm_1<1037, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHOSMIA      : EVXForm_1<1069, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSMIAAW    : EVXForm_1<1293, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSMIANW    : EVXForm_1<1421, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhosmianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHOSSF       : EVXForm_1<1031, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHOSSFA      : EVXForm_1<1063, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSSFAAW    : EVXForm_1<1287, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossfaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSSFANW    : EVXForm_1<1415, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossfanw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSSIAAW    : EVXForm_1<1285, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOSSIANW    : EVXForm_1<1413, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhossianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMHOUMI       : EVXForm_1<1036, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhoumi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMHOUMIA      : EVXForm_1<1068, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhoumia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOUMIAAW    : EVXForm_1<1292, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhoumiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOUMIANW    : EVXForm_1<1420, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhoumianw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOUSIAAW    : EVXForm_1<1284, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhousiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMHOUSIANW    : EVXForm_1<1412, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmhousianw $RT, $RA, $RB", IIC_VecComplex, []>;
 
+let Defs = [SPEACC] in
 def EVMRA          : EVXForm_2<1220, (outs sperc:$RT), (ins sperc:$RA),
                                "evmra $RT, $RA", IIC_VecComplex, []>;
 
 def EVMWHSMF       : EVXForm_1<1103, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhsmf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWHSMFA      : EVXForm_1<1135, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhsmfa $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWHSMI       : EVXForm_1<1101, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhsmi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWHSMIA      : EVXForm_1<1133, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhsmia $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWHSSF       : EVXForm_1<1095, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhssf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWHSSFA      : EVXForm_1<1127, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhssfa $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWHUMI       : EVXForm_1<1100, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhumi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWHUMIA      : EVXForm_1<1132, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwhumia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLSMIAAW    : EVXForm_1<1353, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlsmiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLSMIANW    : EVXForm_1<1481, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlsmianw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLSSIAAW    : EVXForm_1<1345, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlssiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLSSIANW    : EVXForm_1<1473, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlssianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWLUMI       : EVXForm_1<1096, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlumi $RT, $RA, $RB", IIC_VecComplex,
                                []>;
+let Defs = [SPEACC] in
 def EVMWLUMIA      : EVXForm_1<1128, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlumia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLUMIAAW    : EVXForm_1<1352, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlumiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLUMIANW    : EVXForm_1<1480, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlumianw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLUSIAAW    : EVXForm_1<1344, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlusiaaw $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWLUSIANW    : EVXForm_1<1472, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwlusianw $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWSMF        : EVXForm_1<1115, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWSMFA       : EVXForm_1<1147, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSMFAA      : EVXForm_1<1371, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmfaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSMFAN      : EVXForm_1<1499, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmfan $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWSMI        : EVXForm_1<1113, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWSMIA       : EVXForm_1<1145, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSMIAA      : EVXForm_1<1369, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSMIAN      : EVXForm_1<1497, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwsmian $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWSSF        : EVXForm_1<1107, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwssf $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWSSFA       : EVXForm_1<1139, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwssfa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSSFAA      : EVXForm_1<1363, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwssfaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWSSFAN      : EVXForm_1<1491, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwssfan $RT, $RA, $RB", IIC_VecComplex, []>;
 def EVMWUMI        : EVXForm_1<1112, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwumi $RT, $RA, $RB", IIC_VecComplex, []>;
+let Defs = [SPEACC] in
 def EVMWUMIA       : EVXForm_1<1144, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwumia $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWUMIAA      : EVXForm_1<1368, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwumiaa $RT, $RA, $RB", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVMWUMIAN      : EVXForm_1<1496, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evmwumian $RT, $RA, $RB", IIC_VecComplex, []>;
 
@@ -782,12 +856,16 @@ def EVSTWWO        : EVXForm_D<829, (outs), (ins sperc:$RT, (spe4dis $D, $RA):$d
 def EVSTWWOX       : EVXForm_1<828, (outs), (ins sperc:$RT, (memrr $RA, $RB):$dst),
                                "evstwwox $RT, $dst", IIC_LdStStore, []>;
 
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVSUBFSSIAAW   : EVXForm_2<1219, (outs sperc:$RT), (ins sperc:$RA),
                                "evsubfssiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVSUBFSMIAAW   : EVXForm_2<1227, (outs sperc:$RT), (ins sperc:$RA),
                                "evsubfsmiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVSUBFUMIAAW   : EVXForm_2<1226, (outs sperc:$RT), (ins sperc:$RA),
                                "evsubfumiaaw $RT, $RA", IIC_VecComplex, []>;
+let Uses = [SPEACC], Defs = [SPEACC] in
 def EVSUBFUSIAAW   : EVXForm_2<1218, (outs sperc:$RT), (ins sperc:$RA),
                                "evsubfusiaaw $RT, $RA", IIC_VecComplex, []>;
 def EVSUBFW        : EVXForm_1<516, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
@@ -1059,3 +1137,308 @@ foreach P = [[v2i32, i32], [v2f32, f32]] in {
                                                 sub_32)))>;
   }
 }
+
+// SPE intrinsics (SPE2PIM 3.7.1, 3.7.2). Loads and stores use the indexed
+// forms; predicates read one bit of the CR field the compare sets.
+// BEGIN SPE intrinsics (generated by plans/tools/gen_spe_intrinsics.py)
+def SPEu5timm : TImmLeaf<i32, [{ return isUInt<5>(Imm); }]>;
+def SPEs5timm : TImmLeaf<i32, [{ return isInt<5>(Imm); }]>;
+def SPEpred_all : TImmLeaf<i32, [{ return Imm == 0; }]>;
+def SPEpred_any : TImmLeaf<i32, [{ return Imm == 1; }]>;
+def SPEpred_upper : TImmLeaf<i32, [{ return Imm == 2; }]>;
+def SPEpred_lower : TImmLeaf<i32, [{ return Imm == 3; }]>;
+
+let Predicates = [HasSPE] in {
+def : Pat<(i32 (int_ppc_spe_brinc i32:$a, i32:$b)), (BRINC $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evabs v2i32:$a)), (EVABS $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddiw v2i32:$a, SPEu5timm:$imm)), (EVADDIW SPEu5timm:$imm, $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddsmiaaw v2i32:$a)), (EVADDSMIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddssiaaw v2i32:$a)), (EVADDSSIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddumiaaw v2i32:$a)), (EVADDUMIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddusiaaw v2i32:$a)), (EVADDUSIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evaddw v2i32:$a, v2i32:$b)), (EVADDW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evand v2i32:$a, v2i32:$b)), (EVAND $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evandc v2i32:$a, v2i32:$b)), (EVANDC $a, $b)>;
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_gt))>;
+def : Pat<(v2i32 (int_ppc_spe_evcntlsw v2i32:$a)), (EVCNTLSW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evcntlzw v2i32:$a)), (EVCNTLZW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evdivws v2i32:$a, v2i32:$b)), (EVDIVWS $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evdivwu v2i32:$a, v2i32:$b)), (EVDIVWU $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_eveqv v2i32:$a, v2i32:$b)), (EVEQV $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evextsb v2i32:$a)), (EVEXTSB $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evextsh v2i32:$a)), (EVEXTSH $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsabs v2i32:$a)), (EVFSABS $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsadd v2i32:$a, v2i32:$b)), (EVFSADD $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evfscfsf v2i32:$a)), (EVFSCFSF $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfscfsi v2i32:$a)), (EVFSCFSI $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfscfuf v2i32:$a)), (EVFSCFUF $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfscfui v2i32:$a)), (EVFSCFUI $a)>;
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_gt))>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctsf v2i32:$a)), (EVFSCTSF $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctsi v2i32:$a)), (EVFSCTSI $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctsiz v2i32:$a)), (EVFSCTSIZ $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctuf v2i32:$a)), (EVFSCTUF $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctui v2i32:$a)), (EVFSCTUI $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsctuiz v2i32:$a)), (EVFSCTUIZ $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsdiv v2i32:$a, v2i32:$b)), (EVFSDIV $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsmul v2i32:$a, v2i32:$b)), (EVFSMUL $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsnabs v2i32:$a)), (EVFSNABS $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfsneg v2i32:$a)), (EVFSNEG $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evfssub v2i32:$a, v2i32:$b)), (EVFSSUB $a, $b)>;
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_gt))>;
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_un))>;
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_eq))>;
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_lt))>;
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_gt))>;
+def : Pat<(v2i32 (int_ppc_spe_evldd ForceXForm:$src)), (EVLDDX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evldh ForceXForm:$src)), (EVLDHX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evldw ForceXForm:$src)), (EVLDWX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlhhesplat ForceXForm:$src)), (EVLHHESPLATX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlhhossplat ForceXForm:$src)), (EVLHHOSSPLATX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlhhousplat ForceXForm:$src)), (EVLHHOUSPLATX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlwhe ForceXForm:$src)), (EVLWHEX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlwhos ForceXForm:$src)), (EVLWHOSX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlwhou ForceXForm:$src)), (EVLWHOUX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlwhsplat ForceXForm:$src)), (EVLWHSPLATX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evlwwsplat ForceXForm:$src)), (EVLWWSPLATX ForceXForm:$src)>;
+def : Pat<(v2i32 (int_ppc_spe_evmergehi v2i32:$a, v2i32:$b)), (EVMERGEHI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmergehilo v2i32:$a, v2i32:$b)), (EVMERGEHILO $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmergelo v2i32:$a, v2i32:$b)), (EVMERGELO (i32 (EXTRACT_SUBREG $a, sub_32)), (i32 (EXTRACT_SUBREG $b, sub_32)))>;
+def : Pat<(v2i32 (int_ppc_spe_evmergelohi v2i32:$a, v2i32:$b)), (EVMERGELOHI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegsmfaa v2i32:$a, v2i32:$b)), (EVMHEGSMFAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegsmfan v2i32:$a, v2i32:$b)), (EVMHEGSMFAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegsmiaa v2i32:$a, v2i32:$b)), (EVMHEGSMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegsmian v2i32:$a, v2i32:$b)), (EVMHEGSMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegumiaa v2i32:$a, v2i32:$b)), (EVMHEGUMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhegumian v2i32:$a, v2i32:$b)), (EVMHEGUMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmf v2i32:$a, v2i32:$b)), (EVMHESMF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmfa v2i32:$a, v2i32:$b)), (EVMHESMFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmfaaw v2i32:$a, v2i32:$b)), (EVMHESMFAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmfanw v2i32:$a, v2i32:$b)), (EVMHESMFANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmi v2i32:$a, v2i32:$b)), (EVMHESMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmia v2i32:$a, v2i32:$b)), (EVMHESMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmiaaw v2i32:$a, v2i32:$b)), (EVMHESMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhesmianw v2i32:$a, v2i32:$b)), (EVMHESMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessf v2i32:$a, v2i32:$b)), (EVMHESSF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessfa v2i32:$a, v2i32:$b)), (EVMHESSFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessfaaw v2i32:$a, v2i32:$b)), (EVMHESSFAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessfanw v2i32:$a, v2i32:$b)), (EVMHESSFANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessiaaw v2i32:$a, v2i32:$b)), (EVMHESSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhessianw v2i32:$a, v2i32:$b)), (EVMHESSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheumi v2i32:$a, v2i32:$b)), (EVMHEUMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheumia v2i32:$a, v2i32:$b)), (EVMHEUMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheumiaaw v2i32:$a, v2i32:$b)), (EVMHEUMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheumianw v2i32:$a, v2i32:$b)), (EVMHEUMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheusiaaw v2i32:$a, v2i32:$b)), (EVMHEUSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmheusianw v2i32:$a, v2i32:$b)), (EVMHEUSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogsmfaa v2i32:$a, v2i32:$b)), (EVMHOGSMFAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogsmfan v2i32:$a, v2i32:$b)), (EVMHOGSMFAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogsmiaa v2i32:$a, v2i32:$b)), (EVMHOGSMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogsmian v2i32:$a, v2i32:$b)), (EVMHOGSMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogumiaa v2i32:$a, v2i32:$b)), (EVMHOGUMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhogumian v2i32:$a, v2i32:$b)), (EVMHOGUMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmf v2i32:$a, v2i32:$b)), (EVMHOSMF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmfa v2i32:$a, v2i32:$b)), (EVMHOSMFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmfaaw v2i32:$a, v2i32:$b)), (EVMHOSMFAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmfanw v2i32:$a, v2i32:$b)), (EVMHOSMFANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmi v2i32:$a, v2i32:$b)), (EVMHOSMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmia v2i32:$a, v2i32:$b)), (EVMHOSMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmiaaw v2i32:$a, v2i32:$b)), (EVMHOSMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhosmianw v2i32:$a, v2i32:$b)), (EVMHOSMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossf v2i32:$a, v2i32:$b)), (EVMHOSSF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossfa v2i32:$a, v2i32:$b)), (EVMHOSSFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossfaaw v2i32:$a, v2i32:$b)), (EVMHOSSFAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossfanw v2i32:$a, v2i32:$b)), (EVMHOSSFANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossiaaw v2i32:$a, v2i32:$b)), (EVMHOSSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhossianw v2i32:$a, v2i32:$b)), (EVMHOSSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhoumi v2i32:$a, v2i32:$b)), (EVMHOUMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhoumia v2i32:$a, v2i32:$b)), (EVMHOUMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhoumiaaw v2i32:$a, v2i32:$b)), (EVMHOUMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhoumianw v2i32:$a, v2i32:$b)), (EVMHOUMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhousiaaw v2i32:$a, v2i32:$b)), (EVMHOUSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmhousianw v2i32:$a, v2i32:$b)), (EVMHOUSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmra v2i32:$a)), (EVMRA $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhsmf v2i32:$a, v2i32:$b)), (EVMWHSMF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhsmfa v2i32:$a, v2i32:$b)), (EVMWHSMFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhsmi v2i32:$a, v2i32:$b)), (EVMWHSMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhsmia v2i32:$a, v2i32:$b)), (EVMWHSMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhssf v2i32:$a, v2i32:$b)), (EVMWHSSF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhssfa v2i32:$a, v2i32:$b)), (EVMWHSSFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwhumi v2i32:$a, v2i32:$b)), (EVMWHUMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlsmiaaw v2i32:$a, v2i32:$b)), (EVMWLSMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlsmianw v2i32:$a, v2i32:$b)), (EVMWLSMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlssiaaw v2i32:$a, v2i32:$b)), (EVMWLSSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlssianw v2i32:$a, v2i32:$b)), (EVMWLSSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlumi v2i32:$a, v2i32:$b)), (EVMWLUMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlumia v2i32:$a, v2i32:$b)), (EVMWLUMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlumiaaw v2i32:$a, v2i32:$b)), (EVMWLUMIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlumianw v2i32:$a, v2i32:$b)), (EVMWLUMIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlusiaaw v2i32:$a, v2i32:$b)), (EVMWLUSIAAW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwlusianw v2i32:$a, v2i32:$b)), (EVMWLUSIANW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmf v2i32:$a, v2i32:$b)), (EVMWSMF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmfa v2i32:$a, v2i32:$b)), (EVMWSMFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmfaa v2i32:$a, v2i32:$b)), (EVMWSMFAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmfan v2i32:$a, v2i32:$b)), (EVMWSMFAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmi v2i32:$a, v2i32:$b)), (EVMWSMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmia v2i32:$a, v2i32:$b)), (EVMWSMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmiaa v2i32:$a, v2i32:$b)), (EVMWSMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwsmian v2i32:$a, v2i32:$b)), (EVMWSMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwssf v2i32:$a, v2i32:$b)), (EVMWSSF $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwssfa v2i32:$a, v2i32:$b)), (EVMWSSFA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwssfaa v2i32:$a, v2i32:$b)), (EVMWSSFAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwssfan v2i32:$a, v2i32:$b)), (EVMWSSFAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwumi v2i32:$a, v2i32:$b)), (EVMWUMI $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwumia v2i32:$a, v2i32:$b)), (EVMWUMIA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwumiaa v2i32:$a, v2i32:$b)), (EVMWUMIAA $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evmwumian v2i32:$a, v2i32:$b)), (EVMWUMIAN $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evnand v2i32:$a, v2i32:$b)), (EVNAND $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evneg v2i32:$a)), (EVNEG $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evnor v2i32:$a, v2i32:$b)), (EVNOR $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evor v2i32:$a, v2i32:$b)), (EVOR $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evorc v2i32:$a, v2i32:$b)), (EVORC $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evrlw v2i32:$a, v2i32:$b)), (EVRLW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evrlwi v2i32:$a, SPEu5timm:$imm)), (EVRLWI $a, SPEu5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evrndw v2i32:$a)), (EVRNDW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_eq v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVCMPEQ $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fseq v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSCMPEQ $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fsgt v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSCMPGT $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fslt v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSCMPLT $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fststeq v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSTSTEQ $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fststgt v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSTSTGT $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_fststlt v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVFSTSTLT $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_gts v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVCMPGTS $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_gtu v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVCMPGTU $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_lts v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVCMPLTS $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evsel_ltu v2i32:$a, v2i32:$b, v2i32:$c, v2i32:$d)),
+          (EVSEL $c, $d, (EVCMPLTU $a, $b))>;
+def : Pat<(v2i32 (int_ppc_spe_evslw v2i32:$a, v2i32:$b)), (EVSLW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evslwi v2i32:$a, SPEu5timm:$imm)), (EVSLWI $a, SPEu5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evsplatfi SPEs5timm:$imm)), (EVSPLATFI SPEs5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evsplati SPEs5timm:$imm)), (EVSPLATI SPEs5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evsrwis v2i32:$a, SPEu5timm:$imm)), (EVSRWIS $a, SPEu5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evsrwiu v2i32:$a, SPEu5timm:$imm)), (EVSRWIU $a, SPEu5timm:$imm)>;
+def : Pat<(v2i32 (int_ppc_spe_evsrws v2i32:$a, v2i32:$b)), (EVSRWS $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evsrwu v2i32:$a, v2i32:$b)), (EVSRWU $a, $b)>;
+def : Pat<(int_ppc_spe_evstdd v2i32:$v, ForceXForm:$dst), (EVSTDDX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstdh v2i32:$v, ForceXForm:$dst), (EVSTDHX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstdw v2i32:$v, ForceXForm:$dst), (EVSTDWX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstwhe v2i32:$v, ForceXForm:$dst), (EVSTWHEX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstwho v2i32:$v, ForceXForm:$dst), (EVSTWHOX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstwwe v2i32:$v, ForceXForm:$dst), (EVSTWWEX $v, ForceXForm:$dst)>;
+def : Pat<(int_ppc_spe_evstwwo v2i32:$v, ForceXForm:$dst), (EVSTWWOX $v, ForceXForm:$dst)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubfsmiaaw v2i32:$a)), (EVSUBFSMIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubfssiaaw v2i32:$a)), (EVSUBFSSIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubfumiaaw v2i32:$a)), (EVSUBFUMIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubfusiaaw v2i32:$a)), (EVSUBFUSIAAW $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubfw v2i32:$a, v2i32:$b)), (EVSUBFW $a, $b)>;
+def : Pat<(v2i32 (int_ppc_spe_evsubifw v2i32:$a, SPEu5timm:$imm)), (EVSUBIFW SPEu5timm:$imm, $a)>;
+def : Pat<(v2i32 (int_ppc_spe_evxor v2i32:$a, v2i32:$b)), (EVXOR $a, $b)>;
+}
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddsub v2i32:$a, v2i32:$b)), (EVFSADDSUB $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddsubx v2i32:$a, v2i32:$b)), (EVFSADDSUBX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddx v2i32:$a, v2i32:$b)), (EVFSADDX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsdiff v2i32:$a, v2i32:$b)), (EVFSDIFF $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsdiffsum v2i32:$a, v2i32:$b)), (EVFSDIFFSUM $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmax v2i32:$a, v2i32:$b)), (EVFSMAX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmin v2i32:$a, v2i32:$b)), (EVFSMIN $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmule v2i32:$a, v2i32:$b)), (EVFSMULE $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmulo v2i32:$a, v2i32:$b)), (EVFSMULO $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmulx v2i32:$a, v2i32:$b)), (EVFSMULX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssqrt v2i32:$a)), (EVFSSQRT $a)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssubadd v2i32:$a, v2i32:$b)), (EVFSSUBADD $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssubaddx v2i32:$a, v2i32:$b)), (EVFSSUBADDX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssubx v2i32:$a, v2i32:$b)), (EVFSSUBX $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssum v2i32:$a, v2i32:$b)), (EVFSSUM $a, $b)>;
+let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssumdiff v2i32:$a, v2i32:$b)), (EVFSSUMDIFF $a, $b)>;
+// END SPE intrinsics

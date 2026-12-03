@@ -325,6 +325,11 @@ BitVector PPCRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
   markSuperRegs(Reserved, PPC::LR8);
   markSuperRegs(Reserved, PPC::RM);
 
+  // The SPE accumulator is state that the multiply-accumulate instructions
+  // read and write; like RM it is reserved so that its implicit uses and defs
+  // order those instructions and are not treated as dead.
+  markSuperRegs(Reserved, PPC::SPEACC);
+
   markSuperRegs(Reserved, PPC::VRSAVE);
 
   const PPCFunctionInfo *FuncInfo = MF.getInfo<PPCFunctionInfo>();
