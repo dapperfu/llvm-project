@@ -1470,9 +1470,6 @@ static bool validateMemOp(const OperandVector &Operands, bool isMemriOp) {
 // instruction whose encoding VLE keeps (VLEPEM 2.2.1 and Table B-3). As with
 // GNU as -mvle, the others are rejected.
 bool PPCAsmParser::isAvailableInVLE(const MCInst &Inst) {
-  // Assembler pseudos are checked once processInstruction has expanded them.
-  if (MII.get(Inst.getOpcode()).isPseudo())
-    return true;
   if (!CodeEmitter)
     CodeEmitter.reset(createPPCMCCodeEmitter(MII, getContext()));
   return PPC::isAvailableInVLE(Inst, MII, *CodeEmitter, getSTI());
