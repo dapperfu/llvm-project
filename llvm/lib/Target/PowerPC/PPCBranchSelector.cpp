@@ -331,6 +331,10 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
                   I->getOpcode() == PPC::BDZ8  || I->getOpcode() == PPC::BDZ) &&
                  !I->getOperand(0).isImm())
           Dest = I->getOperand(0).getMBB();
+        else if ((I->getOpcode() == PPC::E_BCC ||
+                  I->getOpcode() == PPC::E_BC) &&
+                 !I->getOperand(2).isImm())
+          Dest = I->getOperand(2).getMBB();
 
         if (!Dest) {
           MBBStartOffset += TII->getInstSizeInBytes(*I);
@@ -376,12 +380,30 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
           BuildMI(MBB, I, dl, TII->get(PPC::BDNZ)).addImm(2);
         } else if (I->getOpcode() == PPC::BDZ8) {
           BuildMI(MBB, I, dl, TII->get(PPC::BDNZ8)).addImm(2);
+        } else if (I->getOpcode() == PPC::E_BCC) {
+          // VLE branch immediates count halfwords: skip the e_b below.
+          PPC::Predicate Pred = (PPC::Predicate)I->getOperand(0).getImm();
+          Register CRReg = I->getOperand(1).getReg();
+          BuildMI(MBB, I, dl, TII->get(PPC::E_BCC))
+              .addImm(PPC::InvertPredicate(Pred))
+              .addReg(CRReg)
+              .addImm(4);
+        } else if (I->getOpcode() == PPC::E_BC) {
+          // BO32 0 and 1 branch if the condition is false or true, 2 and 3
+          // decrement CTR and branch if it is nonzero or zero (VLEPEM Table
+          // 2-5), so flipping the low bit inverts the branch.
+          BuildMI(MBB, I, dl, TII->get(PPC::E_BC))
+              .addImm(I->getOperand(0).getImm() ^ 1)
+              .add(I->getOperand(1))
+              .addImm(4);
         } else {
            llvm_unreachable("Unhandled branch type!");
         }
 
         // Uncond branch to the real destination.
-        I = BuildMI(MBB, I, dl, TII->get(PPC::B)).addMBB(Dest);
+        bool IsVLE = I->getOpcode() == PPC::E_BCC || I->getOpcode() == PPC::E_BC;
+        I = BuildMI(MBB, I, dl, TII->get(IsVLE ? PPC::E_B : PPC::B))
+                .addMBB(Dest);
 
         // Remove the old branch from the function.
         OldBranch.eraseFromParent();
