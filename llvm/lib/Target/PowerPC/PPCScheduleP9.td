@@ -42,7 +42,7 @@ def P9Model : SchedMachineModel {
   // Power 9, or MMA, or paired vector mem ops,  or PC relative mem ops, or
   // instructions introduced after ISA 3.0.
   let UnsupportedFeatures = [HasSPE, HasVLE, PrefixInstrs, MMA,
-                             PairedVectorMemops, IsBookE, HasBookEWait,
+                             PairedVectorMemops, IsBookE, HasBookEWait, HasDNH,
                              PCRelativeMemops, IsISA3_1, IsISAFuture,
                              HasFutureVector];
 }

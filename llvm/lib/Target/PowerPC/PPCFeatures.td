@@ -149,6 +149,16 @@ def FeatureE500      : SubtargetFeature<"e500", "IsE500", "true",
 def FeatureVLE       : SubtargetFeature<"vle", "HasVLE", "true",
                          "Enable Variable-Length Encoding (VLE) instructions",
                          [FeatureBookE]>;
+// The Volatile Context Save/Restore category of the e200z4 and e200z7: the VLE
+// e_lmv* and e_stmv* instructions (e200z4 RM 3.15; e200z7 RM 3.14).
+def FeatureVolatileContext : SubtargetFeature<"volatile-context",
+                               "HasVolatileContext", "true",
+                               "Enable the VLE volatile context save and "
+                               "restore instructions">;
+// The Debug Notify Halt instructions dnh, e_dnh and se_dnh of the Enhanced
+// Debug category (e200z4 RM 3.11.1; e200z7 RM 3.10.1; Power ISA 2.07B, dnh).
+def FeatureDNH       : SubtargetFeature<"dnh", "HasDNH", "true",
+                         "Enable the Debug Notify Halt instructions">;
 def FeatureSecurePlt : SubtargetFeature<"secure-plt","IsSecurePlt", "true",
                                         "Enable secure plt mode">;
 def FeaturePPC4xx    : SubtargetFeature<"ppc4xx", "IsPPC4xx", "true",
@@ -401,6 +411,10 @@ def HasSPE  : Predicate<"Subtarget->hasSPE()">;
 def HasVLE  : Predicate<"Subtarget->hasVLE()">,
               AssemblerPredicate<(all_of FeatureVLE), "vle">;
 def NotVLE  : Predicate<"!Subtarget->hasVLE()">;
+def HasVolatileContext : Predicate<"Subtarget->hasVolatileContext()">,
+    AssemblerPredicate<(all_of FeatureVolatileContext), "volatile-context">;
+def HasDNH  : Predicate<"Subtarget->hasDNH()">,
+              AssemblerPredicate<(all_of FeatureDNH), "dnh">;
 // Book E and Power ISA 3.0 define different wait instructions: extended opcode
 // 62 with WC and WH in the EREF (Wait category) and the e200 reference manuals,
 // and extended opcode 30 with L in Power ISA 3.0.

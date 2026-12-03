@@ -4518,6 +4518,11 @@ def WAIT : XForm_24_sync<31, 30, (outs), (ins u2imm:$L),
                          "wait $L", IIC_LdStLoad, []>,
            Requires<[NotBookEWait]>;
 
+// dnh of the Enhanced Debug category (Power ISA 2.07B, dnh; e200z4 RM 3.11.1).
+let hasSideEffects = 1 in
+def DNH : XFXForm_DUI<19, 198, (outs), (ins u5imm:$DUI, u10imm:$DUIS),
+                      "dnh $DUI, $DUIS", IIC_BrB>, Requires<[HasDNH]>;
+
 // wait of the EREF Wait category: extended opcode 62 (EREF, wait; e200z4 RM
 // 3.13, where WC and WH are reserved).
 def WAITBookE : XForm_wait_WCWH<31, 62, (outs), (ins u2imm:$WC, u1imm:$WH),

@@ -1343,9 +1343,12 @@ static std::string PPCMnemonicSpellCheck(StringRef S, const FeatureBitset &FBS,
 // is expected by the instruction. Returns true if the memory operand syntax is
 // valid; otherwise, returns false.
 static bool validateMemOp(const OperandVector &Operands, bool isMemriOp) {
+  // The base register is the fourth parsed operand ("lwz 3, 0(4)"), or the
+  // third when D(RA) is the only operand (VLE "e_lmvgprw 0(1)").
+  size_t BaseIdx = Operands.size() == 3 ? 2 : 3;
   for (size_t idx = 0; idx < Operands.size(); ++idx) {
     const PPCOperand &Op = static_cast<const PPCOperand &>(*Operands[idx]);
-    if (Op.isMemOpBase() != (idx == 3 && isMemriOp))
+    if (Op.isMemOpBase() != (idx == BaseIdx && isMemriOp))
       return false;
   }
   return true;
