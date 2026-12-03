@@ -69,6 +69,8 @@ class LLVM_LIBRARY_VISIBILITY PPCTargetInfo : public TargetInfo {
   bool HasSPE = false;
   // The SPE2 instructions of SPE2PIM 3.7.1, which include all of SPE 1.1.
   bool HasSPE2 = false;
+  // Only the scalar embedded floating point of SPE (FeatureOnlyScalarEFP).
+  bool HasOnlyScalarEFP = false;
   bool HasVLE = false;
   bool HasFrsqrte = false;
   bool HasFrsqrtes = false;
@@ -174,7 +176,8 @@ public:
                         ArchDefinePwr6 | ArchDefinePwr5x | ArchDefinePwr5 |
                         ArchDefinePwr4 | ArchDefinePpcgr | ArchDefinePpcsq)
               .Cases({"8548", "e500"}, ArchDefineE500)
-              .Cases({"e200z1", "e200z3", "e200z4", "e200z6", "e200z7"},
+              .Cases({"e200z1", "e200z3", "e200z4", "e200z4251n3", "e200z6",
+                      "e200z7"},
                      ArchDefineE200)
               .Default(ArchDefineNone);
     }

@@ -65,6 +65,8 @@ bool PPCTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
       HasPCRelativeMemops = true;
     } else if (Feature == "+vle") {
       HasVLE = true;
+    } else if (Feature == "+efp-scalar-only") {
+      HasOnlyScalarEFP = true;
     } else if (Feature == "+spe" || Feature == "+efpu2" ||
                Feature == "+spe2") {
       HasStrictFP = false;
@@ -405,8 +407,10 @@ void PPCTargetInfo::getTargetDefines(const LangOptions &Opts,
   if (ArchDefs & (ArchDefineE500 | ArchDefineE200))
     Builder.defineMacro("__NO_LWSYNC__");
   // GCC compatibility: NXP GCC 4.9.4 defines __PPCE200Z<n>__ for each core.
+  // It has no -mcpu for the MPC57xx e200z4 variants such as the e200z4251n3
+  // and builds for them with -mcpu=e200z4, so they define __PPCE200Z4__.
   if (ArchDefs & ArchDefineE200)
-    Builder.defineMacro("__PPC" + StringRef(CPU).upper() + "__");
+    Builder.defineMacro("__PPC" + StringRef(CPU).take_front(6).upper() + "__");
   if (ArchDefs & ArchDefineFuture)
     Builder.defineMacro("_ARCH_PWR_FUTURE");
 
@@ -414,7 +418,8 @@ void PPCTargetInfo::getTargetDefines(const LangOptions &Opts,
     Builder.defineMacro("__VEC__", "10206");
     Builder.defineMacro("__ALTIVEC__");
   }
-  if (HasSPE)
+  // A core with only the scalar embedded floating point has no SPE APU.
+  if (HasSPE && !HasOnlyScalarEFP)
     Builder.defineMacro("__SPE__");
   // GCC compatibility: NXP GCC 4.9.4 defines both macros for -mvle.
   if (HasVLE) {
