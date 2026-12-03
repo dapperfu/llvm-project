@@ -419,6 +419,11 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
     setOperationAction(ISD::FMINIMUMNUM, MVT::f32, Legal);
     setOperationAction(ISD::FMAXIMUMNUM, MVT::f32, Legal);
   }
+  // llvm.fmuladd may or may not round the product, like efsmadd (EB689; the
+  // e200 manuals do not say which), so it maps to the multiply-add
+  // instructions. llvm.fma requires a single rounding and stays a call.
+  if (Subtarget.hasEFPMulAdd())
+    setOperationAction(ISD::FMULADD, MVT::f32, Legal);
 
   if (Subtarget.hasFCPSGN()) {
     setOperationAction(ISD::FCOPYSIGN, MVT::f64, Legal);

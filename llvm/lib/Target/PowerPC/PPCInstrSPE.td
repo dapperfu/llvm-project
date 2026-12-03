@@ -933,6 +933,12 @@ def PPCfsub_contract : PatFrag<(ops node:$a, node:$b), (fsub node:$a, node:$b), 
 }]>;
 
 let Predicates = [HasSPE, HasEFPMulAdd] in {
+def : Pat<(f32 (fmuladd f32:$a, f32:$b, f32:$c)), (EFSMADD $c, $a, $b)>;
+def : Pat<(f32 (fmuladd f32:$a, f32:$b, (fneg f32:$c))), (EFSMSUB $c, $a, $b)>;
+def : Pat<(f32 (fneg (fmuladd f32:$a, f32:$b, f32:$c))),
+          (EFSNMADD $c, $a, $b)>;
+def : Pat<(f32 (fneg (fmuladd f32:$a, f32:$b, (fneg f32:$c)))),
+          (EFSNMSUB $c, $a, $b)>;
 def : Pat<(f32 (PPCfadd_contract (PPCfmul_contract f32:$a, f32:$b), f32:$c)),
           (EFSMADD $c, $a, $b)>;
 def : Pat<(f32 (PPCfsub_contract (PPCfmul_contract f32:$a, f32:$b), f32:$c)),

@@ -6,9 +6,11 @@
 
 ; efsmadd, efsmsub, efsnmadd and efsnmsub compute (rA * rB) +/- rD, negated for
 ; efsnm* (EB689 Table 2; e200z4 RM). The manuals do not say whether the
-; product is rounded first, so only a multiply and add or subtract that both
-; allow contraction become one instruction, and the multiply must have no
-; other use. llvm.fma stays a call. The e200z6 has no multiply-add.
+; product is rounded first, so they implement llvm.fmuladd (what C emits for
+; a * b + c under the default -ffp-contract=on) and a multiply and add or
+; subtract that both allow contraction, where the multiply has no other use.
+; llvm.fma requires a single rounding and stays a call. The e200z6 has no
+; multiply-add.
 
 define float @madd(float %a, float %b, float %c) {
 ; MADD-LABEL: madd:
@@ -212,5 +214,122 @@ define float @fma(float %a, float %b, float %c) {
 ; NOMADD-NEXT:    mtlr 0
 ; NOMADD-NEXT:    blr
   %r = call float @llvm.fma.f32(float %a, float %b, float %c)
+  ret float %r
+}
+define float @fmuladd(float %a, float %b, float %c) {
+; MADD-LABEL: fmuladd:
+; MADD:       # %bb.0:
+; MADD-NEXT:    efsmadd 5, 3, 4
+; MADD-NEXT:    mr 3, 5
+; MADD-NEXT:    blr
+;
+; VLE-LABEL: fmuladd:
+; VLE:       # %bb.0:
+; VLE-NEXT:    efsmadd 5, 3, 4
+; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_blr
+;
+; NOMADD-LABEL: fmuladd:
+; NOMADD:       # %bb.0:
+; NOMADD-NEXT:    efsmul 3, 3, 4
+; NOMADD-NEXT:    efsadd 3, 3, 5
+; NOMADD-NEXT:    blr
+  %r = call float @llvm.fmuladd.f32(float %a, float %b, float %c)
+  ret float %r
+}
+define float @fmulsub(float %a, float %b, float %c) {
+; MADD-LABEL: fmulsub:
+; MADD:       # %bb.0:
+; MADD-NEXT:    efsmsub 5, 3, 4
+; MADD-NEXT:    mr 3, 5
+; MADD-NEXT:    blr
+;
+; VLE-LABEL: fmulsub:
+; VLE:       # %bb.0:
+; VLE-NEXT:    efsmsub 5, 3, 4
+; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_blr
+;
+; NOMADD-LABEL: fmulsub:
+; NOMADD:       # %bb.0:
+; NOMADD-NEXT:    efsmul 3, 3, 4
+; NOMADD-NEXT:    efssub 3, 3, 5
+; NOMADD-NEXT:    blr
+  %n = fneg float %c
+  %r = call float @llvm.fmuladd.f32(float %a, float %b, float %n)
+  ret float %r
+}
+define float @fnmuladd(float %a, float %b, float %c) {
+; MADD-LABEL: fnmuladd:
+; MADD:       # %bb.0:
+; MADD-NEXT:    efsnmadd 5, 3, 4
+; MADD-NEXT:    mr 3, 5
+; MADD-NEXT:    blr
+;
+; VLE-LABEL: fnmuladd:
+; VLE:       # %bb.0:
+; VLE-NEXT:    efsnmadd 5, 3, 4
+; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_blr
+;
+; NOMADD-LABEL: fnmuladd:
+; NOMADD:       # %bb.0:
+; NOMADD-NEXT:    efsmul 3, 3, 4
+; NOMADD-NEXT:    efsadd 3, 3, 5
+; NOMADD-NEXT:    efsneg 3, 3
+; NOMADD-NEXT:    blr
+  %s = call float @llvm.fmuladd.f32(float %a, float %b, float %c)
+  %r = fneg float %s
+  ret float %r
+}
+define float @fnmulsub(float %a, float %b, float %c) {
+; MADD-LABEL: fnmulsub:
+; MADD:       # %bb.0:
+; MADD-NEXT:    efsnmsub 5, 3, 4
+; MADD-NEXT:    mr 3, 5
+; MADD-NEXT:    blr
+;
+; VLE-LABEL: fnmulsub:
+; VLE:       # %bb.0:
+; VLE-NEXT:    efsnmsub 5, 3, 4
+; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_blr
+;
+; NOMADD-LABEL: fnmulsub:
+; NOMADD:       # %bb.0:
+; NOMADD-NEXT:    efsmul 3, 3, 4
+; NOMADD-NEXT:    efssub 3, 3, 5
+; NOMADD-NEXT:    efsneg 3, 3
+; NOMADD-NEXT:    blr
+  %n = fneg float %c
+  %s = call float @llvm.fmuladd.f32(float %a, float %b, float %n)
+  %r = fneg float %s
+  ret float %r
+}
+define float @fmuladd_const(float %a, float %b) {
+; MADD-LABEL: fmuladd_const:
+; MADD:       # %bb.0:
+; MADD-NEXT:    lis 5, .LCPI12_0@ha
+; MADD-NEXT:    lwz 5, .LCPI12_0@l(5)
+; MADD-NEXT:    efsmadd 5, 3, 4
+; MADD-NEXT:    mr 3, 5
+; MADD-NEXT:    blr
+;
+; VLE-LABEL: fmuladd_const:
+; VLE:       # %bb.0:
+; VLE-NEXT:    e_lis 5, .LCPI12_0@ha
+; VLE-NEXT:    e_lwz 5, .LCPI12_0@l(5)
+; VLE-NEXT:    efsmadd 5, 3, 4
+; VLE-NEXT:    mr 3, 5
+; VLE-NEXT:    se_blr
+;
+; NOMADD-LABEL: fmuladd_const:
+; NOMADD:       # %bb.0:
+; NOMADD-NEXT:    lis 5, .LCPI12_0@ha
+; NOMADD-NEXT:    lwz 5, .LCPI12_0@l(5)
+; NOMADD-NEXT:    efsmul 3, 3, 4
+; NOMADD-NEXT:    efsadd 3, 3, 5
+; NOMADD-NEXT:    blr
+  %r = call float @llvm.fmuladd.f32(float %a, float %b, float 1.0)
   ret float %r
 }
