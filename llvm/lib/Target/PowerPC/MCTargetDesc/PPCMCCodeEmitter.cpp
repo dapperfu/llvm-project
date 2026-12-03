@@ -238,6 +238,19 @@ PPCMCCodeEmitter::getVLEAltGPREncoding(const MCInst &MI, unsigned OpNo,
   return Reg - 8;
 }
 
+// Return the @sda21 or @sda21@l specifier of a small-data operand, or
+// PPC::S_None.
+static uint16_t getSDA21Specifier(const MCExpr *Expr) {
+  if (const auto *Bin = dyn_cast<MCBinaryExpr>(Expr))
+    Expr = Bin->getLHS();
+  if (const auto *SRE = dyn_cast<MCSymbolRefExpr>(Expr)) {
+    uint16_t Spec = getSpecifier(SRE);
+    if (Spec == PPC::S_SDA21 || Spec == PPC::S_SDA21_LO)
+      return Spec;
+  }
+  return PPC::S_None;
+}
+
 // A VLE branch target: the displacement field holds halfwords (VLEPEM
 // Table 3-2).
 template <MCFixupKind Fixup>
@@ -261,17 +274,9 @@ PPCMCCodeEmitter::getVLEAdd16IImmEncoding(const MCInst &MI, unsigned OpNo,
                                           SmallVectorImpl<MCFixup> &Fixups,
                                           const MCSubtargetInfo &STI) const {
   const MCOperand &MO = MI.getOperand(OpNo);
-  if (MO.isExpr()) {
-    const MCExpr *Expr = MO.getExpr();
-    if (const auto *Bin = dyn_cast<MCBinaryExpr>(Expr))
-      Expr = Bin->getLHS();
-    if (const auto *SRE = dyn_cast<MCSymbolRefExpr>(Expr)) {
-      uint16_t Spec = getSpecifier(SRE);
-      if (Spec == PPC::S_SDA21 || Spec == PPC::S_SDA21_LO) {
-        addFixup(Fixups, 0, MO.getExpr(), PPC::fixup_ppc_vle_sda21);
-        return 0;
-      }
-    }
+  if (MO.isExpr() && getSDA21Specifier(MO.getExpr()) != PPC::S_None) {
+    addFixup(Fixups, 0, MO.getExpr(), PPC::fixup_ppc_vle_sda21);
+    return 0;
   }
   return getImmEncoding<PPC::fixup_ppc_half16>(MI, OpNo, Fixups, STI);
 }
@@ -321,6 +326,17 @@ uint64_t PPCMCCodeEmitter::getImmEncoding(const MCInst &MI, unsigned OpNo,
   if (MO.isImm())
     return getMachineOpValue(MI, MO, Fixups, STI);
 
+  // addi rD, rA, sym@sda21 (also written li and la) takes R_PPC_EMB_SDA21
+  // (PowerPC EABI v1.0, Table 4-2), which covers rA and the immediate.
+  unsigned Opcode = MI.getOpcode();
+  if (Fixup == PPC::fixup_ppc_half16 &&
+      (Opcode == PPC::ADDI || Opcode == PPC::ADDI8 || Opcode == PPC::LI ||
+       Opcode == PPC::LI8 || Opcode == PPC::LA || Opcode == PPC::LA8) &&
+      getSDA21Specifier(MO.getExpr()) != PPC::S_None) {
+    addFixup(Fixups, 0, MO.getExpr(), PPC::fixup_ppc_emb_sda21);
+    return 0;
+  }
+
   uint32_t Offset = 0;
   if (Fixup == PPC::fixup_ppc_half16)
     Offset = IsLittleEndian ? 0 : 2;
@@ -336,6 +352,15 @@ unsigned PPCMCCodeEmitter::getDispRIEncoding(const MCInst &MI, unsigned OpNo,
   const MCOperand &MO = MI.getOperand(OpNo);
   if (MO.isImm())
     return getMachineOpValue(MI, MO, Fixups, STI) & 0xFFFF;
+
+  // A small-data load or store: R_PPC_EMB_SDA21 covers rA and the
+  // displacement from the start of the instruction (PowerPC EABI v1.0,
+  // Table 4-2). VLE D-form loads and stores use it too (VLEPIM Rev. 1, note
+  // after Table 2-5).
+  if (getSDA21Specifier(MO.getExpr()) != PPC::S_None) {
+    addFixup(Fixups, 0, MO.getExpr(), PPC::fixup_ppc_emb_sda21);
+    return 0;
+  }
 
   // Add a fixup for the displacement field.
   addFixup(Fixups, IsLittleEndian ? 0 : 2, MO.getExpr(), PPC::fixup_ppc_half16);
