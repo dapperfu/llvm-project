@@ -88,8 +88,9 @@ example "p. 3-418"). The PDF page is about 18 higher in chapter 3.
   (e200z4 RM Tables 6-16 and 6-17) have no SPE2PIM intrinsic. So SPE2 keeps
   the SPE 1.1 vector instructions at the C level.
 - **777 mnemonics are SPE2-only**: byte and doubleword forms, dot products,
-  `evlddmx`-style modify loads and stores, and so on. They have no encoding
-  source (see the decision below).
+  `evlddmx`-style modify loads and stores, and so on. No manual gives their
+  encodings; they come from black-box probes of the NXP assembler (see the
+  decision below).
 - **Operand order**: the first run found two records that disagreed with
   SPE2PIM, and with SPEPEM as well. Both are fixed in 97ac4e86e392, and the
   check now reports no differences.
@@ -137,8 +138,8 @@ erratum.
 | 4 | `<spe.h>` with the data-manipulation intrinsics | 2.2.5, 4.1 | step 3 | done (5f54f97d59bc; the fixed-point ones in 519a9a7e9f46) |
 | 5 | SPEFSCR accessors in `<spe.h>` (`mfspr`/`mtspr` 512; bit n of Table 4-1 is mask `1 << (63 - n)` of the 32-bit value) | 3.1.1, 4.2.2.1 | step 4 | done (5f54f97d59bc) |
 | 6 | Intrinsics for the instructions LLVM already encodes, including the compare predicates and `__ev_select_*` | 2.2.4.2, 3.7, 3.8 | the SPE builtins and backend (d0470e384406, d97c7fb6b51a, ca91a2e6fa95) | done (300f89992252, 519a9a7e9f46) |
-| 7 | SPE2 instructions in the MC layer (777 mnemonics) with SPE2PIM syntax | 3.7.1 | **an encoding source** | blocked |
-| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | blocked |
+| 7 | SPE2 instructions in the MC layer (777 mnemonics) with SPE2PIM syntax | 3.7.1 | encodings from black-box probes of NXP `as -mspe2` | in progress (M7 of `plans/ppc-vle-e200.md`) |
+| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | `FeatureSPE2` with step 7; the builtins and `<spe.h>` wait for it |
 | 9 | Library parts (4.3) | 4.3 | the C library, not LLVM | out of scope |
 
 `__SPE__` already conforms to 2.2.5: clang defines it as 1 when SPE is on
@@ -171,7 +172,7 @@ erratum.
   rounding mode, as `evfsctsf` does; the 5.2 example values are not checked
   by a test (no SPE execution environment here).
 
-### Open decision: SPE2 encodings
+### Decision: SPE2 encodings
 
 Steps 7 and 8 need opcodes that no manual in `reference/` gives. The options:
 
@@ -185,4 +186,26 @@ Steps 7 and 8 need opcodes that no manual in `reference/` gives. The options:
    out until a source turns up.
 
 Decision (user, 2026-12-02): option 3, "C interface first". Steps 3-6 are
-done; options 1 and 2 remain open for steps 7 and 8.
+done.
+
+Decision (user, 2026-12-03): "blackbox", a variant of option 1 for steps 7
+and 8. Option 2 is closed: no public document has the SPE2 encodings.
+SPE2PIM App. A derives the manual from Freescale's internal "Hardware
+Specification SPE2 APU" (Rev. 0.904-1.0) and EFP2 (Rev. 1.3/1.4) documents,
+and NXP says the SPE2.1 specification is not public. The search is in
+`plans/ppc-vle-e200.md`, "Where the SPE2 encodings are" (986bc118aae8).
+
+- Encodings come from assembling probes with the NXP
+  `powerpc-eabivle-as -mspe2` (S32DS, binutils 2.28) and reading the bytes.
+  Nobody reads the binutils opcode table, its testsuite, or any GNU source.
+- Mnemonics and operand syntax still come from SPE2PIM
+  (`plans/spe2pim-index.tsv`), so every SPE2 instruction cites its SPE2PIM
+  page for syntax and the committed probe output for its encoding. SPE 1.1
+  and EFPU2 keep citing SPEPEM and the core reference manuals.
+- The probe is checked against the encodings LLVM already takes from SPEPEM
+  before any SPE2-only result is trusted.
+- This is the one exception to "every encoding cites `reference/`".
+
+Step 7 and `FeatureSPE2` are tracked in M7 of
+`plans/ppc-vle-e200.md`. The SPE2-only builtins and `<spe.h>` intrinsics
+follow once the MC layer lands.
