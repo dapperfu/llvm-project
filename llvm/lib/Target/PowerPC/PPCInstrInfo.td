@@ -3710,7 +3710,6 @@ def : Pat<(int_ppc_fnabss f32:$A), (FNABSS $A)>;
 
 include "PPCInstrAltivec.td"
 include "PPCInstrSPE.td"
-include "PPCInstrVLE.td"
 include "PPCInstr64Bit.td"
 include "PPCInstrVSX.td"
 include "PPCInstrHTM.td"
@@ -3748,6 +3747,7 @@ def Msk8Imm : ImmLeaf<i32, [{ return isUInt<8>(Imm); }]>;
 
 // Prefixed instructions may require access to the above defs at a later
 // time so we include this after the def.
+include "PPCInstrVLE.td"
 include "PPCInstrP10.td"
 include "PPCInstrFutureMMA.td"
 include "PPCInstrFuture.td"
