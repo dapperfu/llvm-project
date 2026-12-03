@@ -21,7 +21,9 @@ def tlsreg : Operand<i64> {
   let EncoderMethod = "getTLSRegEncoding";
   let ParserMatchClass = PPCTLSRegOperand;
 }
-def tlsgd : Operand<i64> {}
+def tlsgd : Operand<i64> {
+  let ParserMatchClass = PPCTLSCallSymOperand;
+}
 def tlscall : Operand<i64> {
   let PrintMethod = "printTLSCall";
   let MIOperandInfo = (ops calltarget:$func, tlsgd:$sym);

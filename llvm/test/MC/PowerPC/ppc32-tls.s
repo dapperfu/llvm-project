@@ -50,4 +50,8 @@ bl __tls_get_addr(d@tlsld)@plt-32768
 
 # ERR: :[[#@LINE+1]]:21: error: identifier expands to invalid register number
 bl __tls_get_addr-1(f@tlsld)@plt
+
+## The TLS symbol is encoded as a fixup, so it cannot be a constant.
+# ERR: :[[#@LINE+1]]:4: error: invalid operand for instruction
+bl __tls_get_addr(0)
 .endif
