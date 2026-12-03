@@ -53,7 +53,10 @@ def samples(row):
         for j, (f, rng) in enumerate(zip(fields, row[7].split(';'))):
             pos, sh, sg = parse_field(f)
             v = rotate(pat, 3 * j) & ((1 << len(pos)) - 1)
-            if v == 0 and '!0' in rng:
+            # rA = 0 is illegal in the modify forms (SPE2PIM 3.2.3); the NXP
+            # assembler takes it, LLVM refuses it.
+            modify_ra = f == '11-15' and re.match(r'^ev(l|st).*mx$', row[0])
+            if v == 0 and ('!0' in rng or modify_ra):
                 v = 1
             for i, p in enumerate(reversed(pos)):
                 word |= (v >> i & 1) << (31 - p)
