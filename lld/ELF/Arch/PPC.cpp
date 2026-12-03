@@ -76,6 +76,34 @@ struct Got2Section : SyntheticSection {
 static uint16_t lo(uint32_t v) { return v; }
 static uint16_t ha(uint32_t v) { return (v + 0x8000) >> 16; }
 
+// Relocation fields of the VLE instructions (VLE Programming Interface Manual
+// (VLEPIM), Rev. 1, Table 2-2). Bit numbers are big-endian: bit 0 is the msb
+// of the instruction word.
+
+// split16a: the 5 msbs in bits 11-15 (the rA field) and the other 11 bits in
+// bits 21-31, as in e_lis and e_or2i.
+static void writeSplit16a(Ctx &ctx, uint8_t *loc, uint16_t v) {
+  uint32_t insn = read32(ctx, loc) & ~0x001F07FFu;
+  write32(ctx, loc, insn | (uint32_t(v >> 11) << 16) | (v & 0x7FF));
+}
+
+// split16d: the 5 msbs in bits 6-10 (the rD field) and the other 11 bits in
+// bits 21-31, as in e_add2is and e_cmp16i.
+static void writeSplit16d(Ctx &ctx, uint8_t *loc, uint16_t v) {
+  uint32_t insn = read32(ctx, loc) & ~0x03E007FFu;
+  write32(ctx, loc, insn | (uint32_t(v >> 11) << 21) | (v & 0x7FF));
+}
+
+// split20: the 4 msbs in bits 17-20, the next 5 bits in bits 11-15 and the
+// other 11 bits in bits 21-31. Bits 0-5 are the e_li opcode 011100 and bit 16
+// is 0; only rD (bits 6-10) is kept.
+static void writeSplit20(Ctx &ctx, uint8_t *loc, uint32_t v) {
+  uint32_t insn = read32(ctx, loc) & 0x03E00000u;
+  write32(ctx, loc,
+          insn | (0x1Cu << 26) | (((v >> 16) & 0xF) << 11) |
+              (((v >> 11) & 0x1F) << 16) | (v & 0x7FF));
+}
+
 static uint32_t readFromHalf16(Ctx &ctx, const uint8_t *loc) {
   return read32(ctx, ctx.arg.isLE ? loc : loc - 2);
 }
@@ -325,6 +353,24 @@ void PPC::scanSectionImpl(InputSectionBase &sec, Relocs<RelTy> rels,
       rs.processR_PC(type, offset, addend, sym);
       continue;
 
+    // VLE relocations (VLEPIM Rev. 1, Table 2-4, and R_PPC_VLE_ADDR20 from the
+    // Power Architecture 32-bit ABI Supplement 1.0 Embedded, 4.13.5). There is
+    // no VLE PLT or thunk, so branches resolve directly.
+    case R_PPC_VLE_LO16A:
+    case R_PPC_VLE_LO16D:
+    case R_PPC_VLE_HI16A:
+    case R_PPC_VLE_HI16D:
+    case R_PPC_VLE_HA16A:
+    case R_PPC_VLE_HA16D:
+    case R_PPC_VLE_ADDR20:
+      expr = R_ABS;
+      break;
+    case R_PPC_VLE_REL8:
+    case R_PPC_VLE_REL15:
+    case R_PPC_VLE_REL24:
+      rs.processR_PC(type, offset, addend, sym);
+      continue;
+
     // GOT-generating relocation:
     case R_PPC_GOT16:
       expr = R_GOT_OFF;
@@ -519,6 +565,48 @@ void PPC::relocate(uint8_t *loc, const Relocation &rel, uint64_t val) const {
     write32(ctx, loc, (read32(ctx, loc) & ~mask) | (val & mask));
     break;
   }
+  // VLE branches: (S + A - P) >> 1 in a bdh8, bdh15 or bdh24 field. The
+  // displacement is a halfword multiple and fits the field (VLEPIM Rev. 1,
+  // 2.2.3). VLEPIM asks the upper 7 bits of a 24-bit displacement to be
+  // equal, but the 24-bit BD24 field holds 25 bits of displacement, as e_b's
+  // +-16 MB range says (VLE Programming Environments Manual, Table 2-2).
+  case R_PPC_VLE_REL8:
+    checkInt(ctx, loc, val, 9, rel);
+    checkAlignment(ctx, loc, val, 2, rel);
+    write16(ctx, loc, (read16(ctx, loc) & ~0x00FFu) | ((val >> 1) & 0xFF));
+    break;
+  case R_PPC_VLE_REL15:
+    checkInt(ctx, loc, val, 16, rel);
+    checkAlignment(ctx, loc, val, 2, rel);
+    write32(ctx, loc, (read32(ctx, loc) & ~0x0000FFFEu) | (val & 0xFFFE));
+    break;
+  case R_PPC_VLE_REL24:
+    checkInt(ctx, loc, val, 25, rel);
+    checkAlignment(ctx, loc, val, 2, rel);
+    write32(ctx, loc, (read32(ctx, loc) & ~0x01FFFFFEu) | (val & 0x01FFFFFE));
+    break;
+  case R_PPC_VLE_LO16A:
+    writeSplit16a(ctx, loc, lo(val));
+    break;
+  case R_PPC_VLE_LO16D:
+    writeSplit16d(ctx, loc, lo(val));
+    break;
+  case R_PPC_VLE_HI16A:
+    writeSplit16a(ctx, loc, val >> 16);
+    break;
+  case R_PPC_VLE_HI16D:
+    writeSplit16d(ctx, loc, val >> 16);
+    break;
+  case R_PPC_VLE_HA16A:
+    writeSplit16a(ctx, loc, ha(val));
+    break;
+  case R_PPC_VLE_HA16D:
+    writeSplit16d(ctx, loc, ha(val));
+    break;
+  case R_PPC_VLE_ADDR20:
+    checkInt(ctx, loc, val, 20, rel);
+    writeSplit20(ctx, loc, val);
+    break;
   case R_PPC_TLSGD:
     if (rel.expr == R_TPREL)
       relaxTlsGdToLe(loc, rel, val);
