@@ -53,6 +53,10 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
 | E500ABI | `E500ABIUG.pdf` (e500 ABI User's Guide Rev. 1.0, 2003) | Calling sequence, SPE register usage, stack frame, apuinfo base format |
 | PA32EABI | `Power-Arch-32-bit-ABI-supp-1.0-Embedded.pdf` (Power.org, 2011) | Successor of the e500 ABI: small data areas (4.8), relocations (4.13.6) incl. `R_PPC_VLE_ADDR20` (233) and the EMB SPE relocations |
 | ISA207 | `PowerISA_V2.07B.pdf` | Book VLE of the Power ISA (the last ISA to include it); cross-check for VLEPEM |
+| EB689 | `EB689.pdf` (Engineering Bulletin, Rev. 0, 2/2008) | `efsmadd`/`evfsmadd` family on e200z3/z6 VLE parts |
+| AN4802 | `AN4802.pdf` (MPC57xx e200zx Core Differences, Rev. 0, 10/2013) | Per-core SPE 1.1, SPE2, LSP and FPU options (Table 3) |
+| AN4175 | `AN4175.pdf` (MPC5674F to MPC5676R Migration Guide, Rev. 1, 12/2012) | e200z760 has SPE2, e200z759 has SPE 1.1 (sec. 4) |
+| MPC5674F DS | `MPC5674F_DS.pdf` (data sheet) | e200z760 SPE2 (features, p. 1) |
 
 ### Reference gaps
 
@@ -66,6 +70,75 @@ These documents are cited by the manuals above but are not in `reference/`:
 Sources added on 2026-12-02: `E500ABIUG.pdf` (third-party mirror of the
 Freescale document), `Power-Arch-32-bit-ABI-supp-1.0-Embedded.pdf` (copy hosted
 by polyomino.org.uk), `PPCEABI.pdf` and `PowerISA_V2.07B.pdf`.
+
+### SPE and SPE2 references (research, 2026-12-02)
+
+Which cores have which signal-processing unit:
+
+| Core (devices) | Signal processing | Floating point | Source |
+| --- | --- | --- | --- |
+| e200z1 | none | none | Z1RM |
+| e200z3 (MPC5533/4) | SPE APU | EFPU (single, scalar and vector), plus `efsmadd` family on VLE parts | Z3RM 5.10.3, Table 3; EB689 Table 1 |
+| e200z4: e200z446n3 (MPC564xA) | SPE 1.1 | EFPU2 | Z4RM 1.1, ch. 6, ch. 7 |
+| e200z6 (MPC5553/4/65/66/67) | SPE APU | EFPU, plus `efsmadd` family on the VLE parts MPC5565/6/7 | Z6RM 3.6.3, 3.6.4; EB689 Table 1 |
+| e200z759n3 (MPC5676R) | SPE 1.1 | EFPU2 | Z759CRM ch. 5, ch. 6; AN4175 sec. 4 |
+| e200z760n3 (MPC5674F) | SPE 2.1 | EFPU2 | Z7RM (z760) ch. 6; MPC5674F data sheet p. 1; AN4175 sec. 4 |
+| e200z7260n3 (MPC5775K) | SPE2 | EFPU2, vector | AN4802 Table 3 |
+| MPC57xx e200z410/z420/z4201/z4204, e200z710/z720 | none (32x32 GPRs) | scalar | AN4802 Table 3 |
+| MPC57xx e200z225/z425/z4251 | LSP (not SPE) | scalar | AN4802 Table 3 |
+
+Consequences for the processor records: `-mcpu=e200z7` cites the e200z760 RM,
+whose SPE is SPE 2.1, while e200z759n3 has SPE 1.1, so SPE2 needs its own
+feature (NXP GCC uses `-mspe2`) or separate CPU names. The SPE in
+`-mcpu=e200z4` (`FeatureEFPU2` implies `FeatureSPE`) is that of e200z446n3; the
+MPC57xx e200z4 variants have 32-bit GPRs and no SPE.
+
+Manuals in `reference/` that cover SPE 1.1 and EFPU2:
+
+- SPEPEM Rev. 0 (01/2008): instruction pages and encodings of the SPE APU
+  and the embedded floating-point APUs.
+- EREF and Power ISA 2.07B Book I (categories SPE, SPE.Embedded Float Scalar
+  Single/Double, SPE.Embedded Float Vector): cross-check for SPEPEM.
+- Core RMs: the implemented subset, SPEFSCR, the SPE interrupts (IVOR32-34)
+  and timing. The EFPU2 additions (`efsmax`, `efssqrt`, `evfsaddsub`, ...)
+  have instruction pages with encodings in Z4RM ch. 6, Z759CRM ch. 5 and Z7RM
+  ch. 5.
+- E500ABI and PA32EABI: SPE ABI (64-bit GPR save and restore, `__ev64_opaque__`
+  alignment, the `R_PPC_EMB_SPE*` relocations, apuinfo).
+- EB689 Rev. 0 (2/2008, added): encodings of `efsmadd`, `efsmsub`,
+  `efsnmadd`, `efsnmsub` and their `evfs*` forms on e200z3 and e200z6 VLE
+  parts. Z3RM lists only the mnemonics; Z6RM Rev. 0 does not have them.
+- AN4802 Rev. 0 (10/2013), AN4175 Rev. 1 (12/2012) and the MPC5674F data sheet
+  (all added): the core-to-SPE-version table above.
+
+Needed, not in `reference/`:
+
+1. **SPE2PIM**, "Enhanced Signal Processing Extension and Embedded
+   Floating-Point Version 2 Auxiliary Processing Units Programming Interface
+   Manual", Rev. 1.0-2, 08/2013 (NXP). Required for SPE2: Z7RM ch. 6 gives
+   only the SPE 2.1 programming model, mnemonic tables (Tables 6-3 to 6-13)
+   and timing, with no encodings or operation pseudocode. NXP lists it on the
+   MPC5674F and other MPC56xx product pages behind an account login (about
+   24 MB); `nxp.com/docs/en/reference-manual/SPE2PIM.pdf` returns 404. The NXP
+   binutils SPE2 opcode table cites "SPE2PIM Rev. 2 08/2011" and NXP GCC's
+   SPE2 intrinsics cite Rev. 1.0-2 08/2013; the 2013 revision is the one to
+   use. It also covers EFPU2 and the C intrinsics.
+2. **SPE PIM**, the SPE APU Programming Interface Manual (Freescale SPEPIM
+   Rev. 0, 2004, or ST PM0045 Rev. 3, 09/2013, 315 pp, public on st.com).
+   Needed only for C-level SPE support: the `__ev64_opaque__` type, the
+   `__ev_*` intrinsics and `spe.h`, which clang does not have today. Not
+   needed for the MC layer or code generation.
+
+Not available or out of scope:
+
+- No e200z7260n3 core RM exists (NXP community answer); the S32R274/S32R264
+  reference manual, sec. 16.1, has the core overview.
+- "EFP2 rev1.4 spec", cited by the NXP GNU release notes, is NXP-internal. The
+  core RMs and SPE2PIM cover EFPU2.
+- The LSP APU reference manual (cited by AN5092) belongs to the e200z425/z225
+  LSP unit, a different APU from SPE. NXP GNU implements it with `-mlsp`.
+- EB689 Table 1 lists e200z6 parts with VLE (MPC5565/6/7). Z6RM Rev. 0 does
+  not describe VLE, so a later e200z6 RM revision may exist.
 
 ## Architecture decisions
 
