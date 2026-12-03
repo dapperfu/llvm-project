@@ -13,6 +13,7 @@
 #include "SyntheticSections.h"
 #include "Target.h"
 #include "Thunks.h"
+#include "llvm/ADT/StringSwitch.h"
 
 using namespace llvm;
 using namespace llvm::support::endian;
@@ -102,6 +103,29 @@ static void writeSplit20(Ctx &ctx, uint8_t *loc, uint32_t v) {
   write32(ctx, loc,
           insn | (0x1Cu << 26) | (((v >> 16) & 0xF) << 11) |
               (((v >> 11) & 0x1F) << 16) | (v & 0x7FF));
+}
+
+// The small data areas of the EABI. A load or store reaches a small data
+// item at a signed 16-bit offset from a base register: r13 holds _SDA_BASE_
+// for .sdata and .sbss, r2 holds _SDA2_BASE_ for .sdata2 and .sbss2 (named
+// .PPC.EMB.sdata2 and .PPC.EMB.sbss2 in the Power Architecture 32-bit ABI
+// Supplement 1.0 Embedded, 4.8), and r0, read as 0, reaches .PPC.EMB.sdata0
+// and .PPC.EMB.sbss0 (PowerPC EABI, "Special Sections").
+static unsigned getSmallDataRegister(StringRef name) {
+  return StringSwitch<unsigned>(name)
+      .Cases({".sdata", ".sbss"}, 13)
+      .Cases({".sdata2", ".sbss2", ".PPC.EMB.sdata2", ".PPC.EMB.sbss2"}, 2)
+      .Cases({".PPC.EMB.sdata0", ".PPC.EMB.sbss0"}, 0)
+      .Default(~0u);
+}
+
+// Return the first output section of the small data area that register reg
+// (13 or 2) addresses. Its base lies 32 KB into it.
+OutputSection *elf::getPPC32SmallDataSection(Ctx &ctx, unsigned reg) {
+  for (OutputSection *osec : ctx.outputSections)
+    if (getSmallDataRegister(osec->name) == reg)
+      return osec;
+  return nullptr;
 }
 
 static uint32_t readFromHalf16(Ctx &ctx, const uint8_t *loc) {
@@ -371,6 +395,26 @@ void PPC::scanSectionImpl(InputSectionBase &sec, Relocs<RelTy> rels,
       rs.processR_PC(type, offset, addend, sym);
       continue;
 
+    // Small data relocations (PowerPC EABI Table 4-2, VLEPIM Rev. 1, Table
+    // 2-4). relocate() subtracts the base of the symbol's area.
+    case R_PPC_EMB_SDA21:
+    case R_PPC_VLE_SDA21:
+    case R_PPC_VLE_SDA21_LO:
+    case R_PPC_VLE_SDAREL_LO16A:
+    case R_PPC_VLE_SDAREL_LO16D:
+    case R_PPC_VLE_SDAREL_HI16A:
+    case R_PPC_VLE_SDAREL_HI16D:
+    case R_PPC_VLE_SDAREL_HA16A:
+    case R_PPC_VLE_SDAREL_HA16D:
+      if (ctx.arg.isPic) {
+        Err(ctx) << getErrorLoc(ctx, sec.content().data() + offset)
+                 << "relocation " << type
+                 << " cannot be used for position-independent output";
+        continue;
+      }
+      expr = R_ABS;
+      break;
+
     // GOT-generating relocation:
     case R_PPC_GOT16:
       expr = R_GOT_OFF;
@@ -476,6 +520,26 @@ static std::pair<RelType, uint64_t> fromDTPREL(RelType type, uint64_t val) {
   default:
     return {type, val};
   }
+}
+
+// For a small data relocation against sym, return the base register of its
+// small data area (Y in VLEPIM Table 2-3) and the area's base, or report an
+// error: "otherwise, the link fails" (PowerPC EABI, R_PPC_EMB_SDA21).
+static std::optional<std::pair<unsigned, uint64_t>>
+getSmallDataBase(Ctx &ctx, uint8_t *loc, const Relocation &rel) {
+  const OutputSection *osec = nullptr;
+  if (auto *d = dyn_cast<Defined>(rel.sym); d && d->section)
+    osec = d->section->getOutputSection();
+  unsigned reg = osec ? getSmallDataRegister(osec->name) : ~0u;
+  if (reg == ~0u) {
+    Err(ctx) << getErrorLoc(ctx, loc) << "relocation " << rel.type
+             << " against " << rel.sym
+             << ", which is not in a small data section";
+    return std::nullopt;
+  }
+  if (reg == 0)
+    return std::pair(0u, uint64_t(0));
+  return std::pair(reg, getPPC32SmallDataSection(ctx, reg)->addr + 0x8000);
 }
 
 void PPC::relocate(uint8_t *loc, const Relocation &rel, uint64_t val) const {
@@ -607,6 +671,53 @@ void PPC::relocate(uint8_t *loc, const Relocation &rel, uint64_t val) const {
     checkInt(ctx, loc, val, 20, rel);
     writeSplit20(ctx, loc, val);
     break;
+  // Y || (X + A), with X + A the offset from the area's base and Y its base
+  // register, in the low21 field (bits 11-31: rA and the D field). For the
+  // VLE forms with Y = 0, the instruction becomes e_li rD, X + A (split20),
+  // since e_add16i would read r0 (VLEPIM Rev. 1, Table 2-5).
+  case R_PPC_EMB_SDA21:
+  case R_PPC_VLE_SDA21:
+  case R_PPC_VLE_SDA21_LO: {
+    auto area = getSmallDataBase(ctx, loc, rel);
+    if (!area)
+      break;
+    uint64_t offset = val - area->second;
+    if (rel.type != R_PPC_VLE_SDA21_LO)
+      checkInt(ctx, loc, offset, 16, rel);
+    if (rel.type == R_PPC_EMB_SDA21 || area->first != 0)
+      write32(ctx, loc,
+              (read32(ctx, loc) & ~0x1FFFFFu) | (area->first << 16) |
+                  lo(offset));
+    else
+      writeSplit20(ctx, loc, SignExtend32<16>(lo(offset)));
+    break;
+  }
+  // #lo, #hi and #ha of X + A in a split16a or split16d field.
+  case R_PPC_VLE_SDAREL_LO16A:
+  case R_PPC_VLE_SDAREL_LO16D:
+  case R_PPC_VLE_SDAREL_HI16A:
+  case R_PPC_VLE_SDAREL_HI16D:
+  case R_PPC_VLE_SDAREL_HA16A:
+  case R_PPC_VLE_SDAREL_HA16D: {
+    auto area = getSmallDataBase(ctx, loc, rel);
+    if (!area)
+      break;
+    uint32_t offset = val - area->second;
+    uint16_t field = (rel.type == R_PPC_VLE_SDAREL_LO16A ||
+                      rel.type == R_PPC_VLE_SDAREL_LO16D)
+                         ? lo(offset)
+                     : (rel.type == R_PPC_VLE_SDAREL_HI16A ||
+                        rel.type == R_PPC_VLE_SDAREL_HI16D)
+                         ? offset >> 16
+                         : ha(offset);
+    if (rel.type == R_PPC_VLE_SDAREL_LO16A ||
+        rel.type == R_PPC_VLE_SDAREL_HI16A ||
+        rel.type == R_PPC_VLE_SDAREL_HA16A)
+      writeSplit16a(ctx, loc, field);
+    else
+      writeSplit16d(ctx, loc, field);
+    break;
+  }
   case R_PPC_TLSGD:
     if (rel.expr == R_TPREL)
       relaxTlsGdToLe(loc, rel, val);
