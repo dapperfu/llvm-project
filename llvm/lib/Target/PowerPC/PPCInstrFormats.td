@@ -720,6 +720,21 @@ class XForm_24<bits<6> opcode, bits<10> xo, dag OOL, dag IOL, string asmstr,
   let Inst{31}    = 0;
 }
 
+// X-form wait of the EREF (Wait category): WC in bits 9:10 and WH in bit 11.
+class XForm_wait_WCWH<bits<6> opcode, bits<10> xo, dag OOL, dag IOL,
+                      string asmstr, InstrItinClass itin>
+  : I<opcode, OOL, IOL, asmstr, itin> {
+  bits<2> WC;
+  bits<1> WH;
+
+  let Inst{6...8}   = 0;
+  let Inst{9...10}  = WC;
+  let Inst{11}      = WH;
+  let Inst{12...20} = 0;
+  let Inst{21...30} = xo;
+  let Inst{31}      = 0;
+}
+
 class XForm_24_sync<bits<6> opcode, bits<10> xo, dag OOL, dag IOL,
                string asmstr, InstrItinClass itin, list<dag> pattern> 
   : I<opcode, OOL, IOL, asmstr, itin> {
