@@ -234,6 +234,128 @@ bool SemaPPC::CheckPPCBuiltinFunctionCall(const TargetInfo &TI,
   case PPC::BI__builtin_spe_evfststgt:
   case PPC::BI__builtin_spe_evfststlt:
     return SemaRef.BuiltinConstantArgRange(TheCall, 0, 0, 3);
+  // SPE2 (SPE2PIM 3.7.1). The 5-bit signed literal of the splats
+  // (pp. 3-812 to 3-826).
+  case PPC::BI__builtin_spe_evsplatfia:
+  case PPC::BI__builtin_spe_evsplatfib:
+  case PPC::BI__builtin_spe_evsplatfiba:
+  case PPC::BI__builtin_spe_evsplatfibo:
+  case PPC::BI__builtin_spe_evsplatfiboa:
+  case PPC::BI__builtin_spe_evsplatfid:
+  case PPC::BI__builtin_spe_evsplatfida:
+  case PPC::BI__builtin_spe_evsplatfih:
+  case PPC::BI__builtin_spe_evsplatfiha:
+  case PPC::BI__builtin_spe_evsplatfiho:
+  case PPC::BI__builtin_spe_evsplatfihoa:
+  case PPC::BI__builtin_spe_evsplatfio:
+  case PPC::BI__builtin_spe_evsplatfioa:
+  case PPC::BI__builtin_spe_evsplatia:
+  case PPC::BI__builtin_spe_evsplatib:
+  case PPC::BI__builtin_spe_evsplatiba:
+  case PPC::BI__builtin_spe_evsplatibe:
+  case PPC::BI__builtin_spe_evsplatibea:
+  case PPC::BI__builtin_spe_evsplatid:
+  case PPC::BI__builtin_spe_evsplatida:
+  case PPC::BI__builtin_spe_evsplatie:
+  case PPC::BI__builtin_spe_evsplatiea:
+  case PPC::BI__builtin_spe_evsplatih:
+  case PPC::BI__builtin_spe_evsplatiha:
+  case PPC::BI__builtin_spe_evsplatihe:
+  case PPC::BI__builtin_spe_evsplatihea:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 0, -16, 15);
+  // The 5-bit unsigned literal of __ev_addib, __ev_addih, __ev_sli,
+  // __ev_sris, __ev_sriu, __ev_subifb and __ev_subifh (pp. 3-53, 3-54, 3-803,
+  // 3-835, 3-836, 3-912, 3-913). The builtins take it second.
+  case PPC::BI__builtin_spe_evaddib:
+  case PPC::BI__builtin_spe_evaddih:
+  case PPC::BI__builtin_spe_evsli:
+  case PPC::BI__builtin_spe_evsris:
+  case PPC::BI__builtin_spe_evsriu:
+  case PPC::BI__builtin_spe_evsubifb:
+  case PPC::BI__builtin_spe_evsubifh:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 31);
+  // The 4-bit literal of __ev_clrbe, __ev_clrbo and __ev_clrh (pp. 3-103 to
+  // 3-105), and the halfword shifts and rotate, whose 5-bit literal "greater
+  // than 15 [is] illegal" (__ev_rlhi p. 3-724, __ev_slhi p. 3-807,
+  // __ev_srhis p. 3-831, __ev_srhiu p. 3-832).
+  case PPC::BI__builtin_spe_evclrbe:
+  case PPC::BI__builtin_spe_evclrbo:
+  case PPC::BI__builtin_spe_evclrh:
+  case PPC::BI__builtin_spe_evrlhi:
+  case PPC::BI__builtin_spe_evslhi:
+  case PPC::BI__builtin_spe_evsrhis:
+  case PPC::BI__builtin_spe_evsrhiu:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 15);
+  // The 3-bit literal of __ev_sloi, __ev_srois, __ev_sroiu and __ev_splatb
+  // (pp. 3-808, 3-837, 3-838, 3-811), and the byte shifts and rotate, whose
+  // 5-bit literal "greater than 7 [is] illegal" (__ev_rlbi p. 3-722,
+  // __ev_slbi p. 3-805, __ev_srbis p. 3-827, __ev_srbiu p. 3-828).
+  case PPC::BI__builtin_spe_evsloi:
+  case PPC::BI__builtin_spe_evsrois:
+  case PPC::BI__builtin_spe_evsroiu:
+  case PPC::BI__builtin_spe_evsplatb:
+  case PPC::BI__builtin_spe_evrlbi:
+  case PPC::BI__builtin_spe_evslbi:
+  case PPC::BI__builtin_spe_evsrbis:
+  case PPC::BI__builtin_spe_evsrbiu:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 7);
+  // The 2-bit literal of __ev_splath (p. 3-819).
+  case PPC::BI__builtin_spe_evsplath:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 3);
+  // __ev_xtrb (a, b, c) and __ev_xtrh (a, b, c): two 3-bit and two 2-bit
+  // literals (pp. 3-955, 3-957).
+  case PPC::BI__builtin_spe_evxtrb:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 7) ||
+           SemaRef.BuiltinConstantArgRange(TheCall, 2, 0, 7);
+  case PPC::BI__builtin_spe_evxtrh:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 0, 3) ||
+           SemaRef.BuiltinConstantArgRange(TheCall, 2, 0, 3);
+  // __ev_insb (a, b, c, s) and __ev_insh (a, b, c, s): two 3-bit and two
+  // 2-bit literals (pp. 3-403, 3-404).
+  case PPC::BI__builtin_spe_evinsb:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 2, 0, 7) ||
+           SemaRef.BuiltinConstantArgRange(TheCall, 3, 0, 7);
+  case PPC::BI__builtin_spe_evinsh:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 2, 0, 3) ||
+           SemaRef.BuiltinConstantArgRange(TheCall, 3, 0, 3);
+  // __ev_xtrd: "offset" must be in the range [1:7] (p. 3-956).
+  case PPC::BI__builtin_spe_evxtrd:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 2, 1, 7);
+  // The update forms: a 5-bit unsigned literal, where 0 is "reserved [...]
+  // and [...] illegal" (3.2.2). The loads take it second, the stores third.
+  case PPC::BI__builtin_spe_evlbbsplatbu:
+  case PPC::BI__builtin_spe_evldbu:
+  case PPC::BI__builtin_spe_evlddu:
+  case PPC::BI__builtin_spe_evldhu:
+  case PPC::BI__builtin_spe_evldwu:
+  case PPC::BI__builtin_spe_evlhhesplatu:
+  case PPC::BI__builtin_spe_evlhhossplatu:
+  case PPC::BI__builtin_spe_evlhhousplatu:
+  case PPC::BI__builtin_spe_evlhhsplathu:
+  case PPC::BI__builtin_spe_evlwbeu:
+  case PPC::BI__builtin_spe_evlwbosu:
+  case PPC::BI__builtin_spe_evlwbouu:
+  case PPC::BI__builtin_spe_evlwbsplatwu:
+  case PPC::BI__builtin_spe_evlwheu:
+  case PPC::BI__builtin_spe_evlwhosu:
+  case PPC::BI__builtin_spe_evlwhouu:
+  case PPC::BI__builtin_spe_evlwhsplatu:
+  case PPC::BI__builtin_spe_evlwhsplatwu:
+  case PPC::BI__builtin_spe_evlwwsplatu:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 1, 1, 31);
+  case PPC::BI__builtin_spe_evstdbu:
+  case PPC::BI__builtin_spe_evstddu:
+  case PPC::BI__builtin_spe_evstdhu:
+  case PPC::BI__builtin_spe_evstdwu:
+  case PPC::BI__builtin_spe_evsthbu:
+  case PPC::BI__builtin_spe_evstwbeu:
+  case PPC::BI__builtin_spe_evstwbou:
+  case PPC::BI__builtin_spe_evstwbu:
+  case PPC::BI__builtin_spe_evstwheu:
+  case PPC::BI__builtin_spe_evstwhou:
+  case PPC::BI__builtin_spe_evstwweu:
+  case PPC::BI__builtin_spe_evstwwou:
+    return SemaRef.BuiltinConstantArgRange(TheCall, 2, 1, 31);
   case PPC::BI__builtin_tbegin:
   case PPC::BI__builtin_tend:
     return SemaRef.BuiltinConstantArgRange(TheCall, 0, 0, 1);
