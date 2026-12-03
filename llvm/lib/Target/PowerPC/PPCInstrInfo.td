@@ -1620,7 +1620,9 @@ def SETFLM : PPCCustomInserterPseudo<(outs f8rc:$FRT), (ins f8rc:$FLM),
                     "#SETFLM", [(set f64:$FRT, (int_ppc_setflm f8rc:$FLM))]>;
 }
 
-let isBarrier = 1, hasSideEffects = 1, Defs = [RM] in
+// FENCE is a compiler barrier with no instruction; Size = 0 keeps the
+// integrated assembler from emitting it.
+let isBarrier = 1, hasSideEffects = 1, Defs = [RM], Size = 0 in
 def FENCE : PPCEmitTimePseudo<(outs), (ins), "#FENCE", []>;
 
 let Defs = [LR] in
