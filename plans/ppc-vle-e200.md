@@ -333,8 +333,47 @@ static (see Testing).
 7. Asm printer pseudos: done for the acquire fence (`CFENCE_VLE`, CR0, as
    NXP GCC), `MovePCtoLR` and `llvm.ppc.eieio`. TLS is diagnosed (see Open
    items). PIC is diagnosed (see Open items).
-8. 32-to-16-bit size reduction to `se_` forms [VLEPEM 2.2.1, register limits
-   in Table A-1], with branch selection for BD8. Not started.
+8. Done: 32-to-16-bit size reduction [VLEPEM 2.2.1, ch. 3; register fields
+   in Table A-1, immediates in Table 3-2]:
+   - `PPCVLESizeReduction` runs after `PPCVLEConversion` at every
+     optimization level and replaces an instruction by its `se_` form when
+     the operands fit: SD4 loads and stores, `se_li`/`se_bgeni`/`se_bmaski`,
+     `se_mr`/`se_mtar`/`se_mfar`, `se_addi`/`se_subi`, `se_bseti`/
+     `se_bclri`/`se_andi`/`se_extzb`/`se_extzh`/`se_slwi`/`se_srwi`, the
+     CR0 compares `se_cmp[l][i]`, the two-operand ALU forms when the result
+     is a source, and the LR/CTR moves. A one-bit and-record or `e_rlwinm`
+     compared with 0 whose result is dead becomes `se_btsti` (not for the
+     sign bit of a signed compare), and an unsigned compare with 0 whose EQ
+     bit alone is read becomes `se_cmpi 0`; both use a backward liveness walk.
+   - At `-Os`/`-Oz` it merges the saves and restores of r(N)-r31 into
+     `e_stmw`/`e_lmw` when that is shorter and D8 holds the offset.
+   - Branch selection picks `se_b`/`se_bc` (BD8: -256 to +254 bytes) for
+     `e_b` and CR0 `e_bc` under a bound that counts the largest padding of
+     aligned blocks, and lengthens them again if long-branch expansion
+     moves code apart.
+   - GPRs are allocated r3-r7, r0, r8-r12, then r31 down to r14 under VLE
+     (`AltOrders` on GPRC). GCC's order (r24-r31 before r8-r12) gives the
+     same code here: `RegisterClassInfo` puts unused callee-saved registers
+     last in any order.
+   Result on the 112 DEVKIT-MPC5744P sources, 2026-12-03
+   (`plans/tools/vle_size_compare.py report`; the clang objects before and
+   after are the same clang IR compiled by `llc`, which matches `clang -c`
+   byte for byte):
+
+   | Level | clang before | clang after | NXP GCC | after/GCC | 16-bit after (GCC) |
+   | --- | --- | --- | --- | --- | --- |
+   | `-O0` | 36,648 | 27,578 | 38,600 | 0.71 | 50.5% (42.5%) |
+   | `-Os` | 27,896 | 22,016 | 21,240 | 1.04 | 44.5% (39.3%) |
+   | `-Oz` | 27,240 | 21,270 | (21,240 at `-Os`) | 1.00 | 45.0% |
+   | `-O2` | 30,240 | 24,112 | 22,784 | 1.06 | 42.8% (39.7%) |
+
+   BD8 branches alone save 678 bytes at `-Os`; `e_stmw`/`e_lmw` fire in 2
+   functions. The report finds no 32-bit instruction left that has a 16-bit
+   form with its operands; 111 at `-Os` would have one with RX registers,
+   161 with a destination tied to a source (register hints, open). The rest
+   of the gap is instruction count (7,077 against 6,608 at `-Os`): bases
+   outside SD4 (VLE-aware base selection), `e_lis` constants (item 10) and
+   small data (item 9); see `plans/e200-code-size.md`.
 9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
    and stores [Power.org 32-bit ABI 4.13.6]. Not started: LLVM has no PPC32
    small-data codegen yet.
@@ -505,8 +544,8 @@ references").
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
   operand range errors, relocations (`llvm-readobj -r`), section flags.
 - `llvm/test/MC/Disassembler/PowerPC/`: VLE decode tables.
-- `llvm/test/CodeGen/PowerPC/vle/`: conversion, frame lowering and branch
-  selection.
+- `llvm/test/CodeGen/PowerPC/vle/`: conversion, frame lowering, branch
+  selection (BD8 and BD15) and 16-bit size reduction.
 - Codegen sweep (`plans/tools/vle_codegen_sweep.sh`): compile the
   `llvm/test/CodeGen/PowerPC` inputs with
   `-mtriple=powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle`. The asm printer
@@ -517,7 +556,10 @@ references").
   instructions or TLS. Of the 1,518 outputs both assemblers accept, 1,516
   give the same code. The two differences are `eieio` (GNU `mbar 1`, see
   Open items) and GNU writing the `R_PPC_VLE_HA16A` value into the RELA
-  section contents, where LLVM writes 0.
+  section contents, where LLVM writes 0. On 2026-12-03, after the 16-bit
+  size reduction (M4 item 8), the results are the same file for file;
+  1,515 outputs now use `se_` instructions, and GNU as assembles them to
+  the same code.
 - Link check: a C program built with `clang -mcpu=e200z4 [-mvle]` links
   against NXP's newlib with ld.lld and compiler-rt only (M6). All its calls
   land on function entries, except calls to undefined weak functions, which
@@ -548,7 +590,7 @@ references").
     clang/ld.lld and NXP GCC. On 2026-12-02 the startup matched instruction
     for instruction; the differences were `_SDA_BASE_`/`_SDA2_BASE_` and
     the GNU ld segment flags (Open items). LLVM's `main` and `sum` are
-    larger, since `se_` size reduction (M4 item 8) is not done.
+    larger, since `se_` size reduction (M4 item 8) was not done then.
   - Board check (`plans/tools/e200_devkit_check.sh DEVKIT_DIR
     [EXAMPLE...]`): builds the DEVKIT-MPC5744P examples of a
     DEVKIT-Makefile checkout with `TOOLCHAIN=llvm` and with NXP GCC, in a
@@ -643,7 +685,7 @@ references").
 | M1 ELF/binary format | done (apuinfo emission moves to M3 item 8) |
 | M2 Features/cores/clang | done |
 | M3 MC layer | done |
-| M4 Codegen | in progress: items 1-7 done, 8-10 open |
+| M4 Codegen | in progress: items 1-8 done, 9-10 open |
 | M5 Scheduling | not started |
 | M6 Toolchain without GCC | done (see Open items) |
 | M7 SPE 1.1 and embedded FP | done, SPE2 MC layer included; SPE2 intrinsics in the SPE2PIM session |
