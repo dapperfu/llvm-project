@@ -90,7 +90,8 @@ example "p. 3-418"). The PDF page is about 18 higher in chapter 3.
 - **777 mnemonics are SPE2-only**: byte and doubleword forms, dot products,
   `evlddmx`-style modify loads and stores, and so on. No manual gives their
   encodings; they come from black-box probes of the NXP assembler (see the
-  decision below).
+  decision below). LLVM has them since 4ee67db6b557 (`PPCInstrSPE2.td`, 783
+  defs from `plans/spe2-encodings.tsv`).
 - **Operand order**: the first run found two records that disagreed with
   SPE2PIM, and with SPEPEM as well. Both are fixed in 97ac4e86e392, and the
   check now reports no differences.
@@ -121,7 +122,8 @@ The manual also contradicts itself in one place. 3.6.1.4 (marked "STILL IN
 DEFINITION and is NOT FINALIZED") takes the modify mode from `b0:2` as 000,
 001 and 010. 3.2.3 and the load and store pages (for example
 `__ev_ldd[m]x`, p. 3-418) take it from `a0:3` as 0000, 1000 and 1010. 3.2.3
-is the one to follow.
+is the one to follow, and the MC layer does (4ee67db6b557): `evlddmx rD, rA,
+rB` with rA the index and mode GPR, written back, and rB the base.
 
 The pages for `__ev_dotphsssi[a]` (p. 3-270) and `__ev_dotpwsssi[a]`
 (p. 3-369) map to the modulo instructions `evdotphssmi[a]` and
@@ -138,8 +140,8 @@ erratum.
 | 4 | `<spe.h>` with the data-manipulation intrinsics | 2.2.5, 4.1 | step 3 | done (5f54f97d59bc; the fixed-point ones in 519a9a7e9f46) |
 | 5 | SPEFSCR accessors in `<spe.h>` (`mfspr`/`mtspr` 512; bit n of Table 4-1 is mask `1 << (63 - n)` of the 32-bit value) | 3.1.1, 4.2.2.1 | step 4 | done (5f54f97d59bc) |
 | 6 | Intrinsics for the instructions LLVM already encodes, including the compare predicates and `__ev_select_*` | 2.2.4.2, 3.7, 3.8 | the SPE builtins and backend (d0470e384406, d97c7fb6b51a, ca91a2e6fa95) | done (300f89992252, 519a9a7e9f46) |
-| 7 | SPE2 instructions in the MC layer (777 mnemonics) with SPE2PIM syntax | 3.7.1 | encodings from black-box probes of NXP `as -mspe2` | in progress (M7 of `plans/ppc-vle-e200.md`) |
-| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | `FeatureSPE2` with step 7; the builtins and `<spe.h>` wait for it |
+| 7 | SPE2 instructions in the MC layer (777 mnemonics) with SPE2PIM syntax | 3.7.1 | encodings from black-box probes of NXP `as -mspe2` | done (4ee67db6b557; M7 of `plans/ppc-vle-e200.md`, 465304eca8b5) |
+| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | in progress: `FeatureSPE2` done (4ee67db6b557, on for `-mcpu=e200z7`); clang `spe2` and `-mspe2`, the builtins and `<spe.h>` to do |
 | 9 | Library parts (4.3) | 4.3 | the C library, not LLVM | out of scope |
 
 `__SPE__` already conforms to 2.2.5: clang defines it as 1 when SPE is on
@@ -207,5 +209,11 @@ and NXP says the SPE2.1 specification is not public. The search is in
 - This is the one exception to "every encoding cites `reference/`".
 
 Step 7 and `FeatureSPE2` are tracked in M7 of
-`plans/ppc-vle-e200.md`. The SPE2-only builtins and `<spe.h>` intrinsics
-follow once the MC layer lands.
+`plans/ppc-vle-e200.md`. Step 8 is split as step 6 was:
+
+- `plans/tools/gen_spe_intrinsics.py` (M7) generates the SPE2 LLVM
+  intrinsics, the `__builtin_spe_*` builtins in `BuiltinsPPC.def` and the
+  backend patterns.
+- These notes' side: the clang `spe2` target feature and `-mspe2`, the
+  SemaPPC literal ranges, and the SPE2 intrinsics of `<spe.h>` from
+  `plans/tools/gen_spe_header.py`.
