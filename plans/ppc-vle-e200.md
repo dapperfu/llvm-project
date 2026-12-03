@@ -196,32 +196,39 @@ Each milestone lands as a series of atomic commits with lit tests.
 Design: architecture decision 6. There is no VLE execution environment here
 (GDB's psim has no VLE and there is no qemu-ppc with VLE), so validation is
 static (see Testing).
-1. Restrict CR allocation to CR0-CR3 under VLE: BF32 and BI32 name CR0-CR3
-   [VLEPEM 2.3.2, Table A-1].
-2. Asm printer check: every emitted instruction is VLE or shared Book E
-   [VLEPEM 2.2.1, Table B-3].
-3. `PPCVLEConversion` (late): loads and stores to D/D8 forms, immediates to
-   `e_add16i`/`e_li`/`e_lis`/SCI8, rotates to `e_rlwinm`/`e_rlwimi`, CR
-   logical to `e_cr*`, branches to `e_b`/`e_bc` and `se_blr`/`se_bctr`.
-   Primary opcode 31 instructions stay [VLEPEM 2.2.1, 2.4, 2.5, ch. 3].
-4. `PPCVLEPrepare` (pre-RA): the cases listed in decision 6.
-5. Frame lowering: `e_stwu` holds an 8-bit displacement [VLEPEM D8 form], so
-   larger frames use `stwux` with the size in r0. Stack realignment without
-   `subfic`.
+1. Done: CR allocation restricted to CR0-CR3 under VLE: BF32 and BI32 name
+   CR0-CR3 [VLEPEM 2.3.2, Table A-1].
+2. Done: asm printer check that every emitted instruction is VLE or shared
+   Book E [VLEPEM 2.2.1, Table B-3]. The shared table also has the e200z4/z7
+   byte and halfword reservations [Power ISA 2.07B Book VLE 6.1].
+3. Done: `PPCVLEConversion` (late): loads and stores to D/D8 forms,
+   immediates to `e_add16i`/`e_li`/`e_lis`/SCI8, rotates to
+   `e_rlwinm`/`e_rlwimi`, CR logical to `e_cr*`, branches to `e_b`/`e_bc` and
+   `se_blr`/`se_bctr`. Primary opcode 31 instructions stay [VLEPEM 2.2.1,
+   2.4, 2.5, ch. 3].
+4. Done: `PPCVLEPrepare` (pre-RA): the cases listed in decision 6. Post-RA
+   immediate folding stays within what the conversion handles.
+5. Done: frame lowering. `e_stwu` holds an 8-bit displacement [VLEPEM D8
+   form], so frames of 128 bytes or more use `stwux` with the size in r0
+   (NXP GCC does the same). Inline stack probing of a realigned stack probes
+   every 128 bytes.
 6. Branches:
-   - The only branches to LR and CTR are the unconditional `se_blr[l]` and
+   - Done: no early return and nothing predicable under VLE. The only
+     branches to LR and CTR are the unconditional `se_blr[l]` and
      `se_bctr[l]` [VLEPEM Table B-3], and BO32 has no CTR-plus-condition
-     encodings [VLEPEM 2.3.2, Table 2-5]. Disable early return and
-     predication of returns and indirect branches under VLE.
-   - No absolute calls (`e_b` has no AA bit).
-   - Branch selection for BD15 and BD24 [VLEPEM `e_bc` and `e_b` pages].
-7. Pseudo expansions in the asm printer (PIC base, tail calls, TLS) under
-   VLE.
+     encodings [VLEPEM 2.3.2, Table 2-5].
+   - Done: no absolute calls (`e_b` has no AA bit) [VLEPEM Table 2-2].
+   - Done: branch selection for BD15 (inverted `e_bc` over `e_b`).
+7. Asm printer pseudos: done for the acquire fence (`CFENCE_VLE`, CR0, as
+   NXP GCC), `MovePCtoLR` and `llvm.ppc.eieio`. TLS is diagnosed (see Open
+   items). PIC is not supported (see Open items).
 8. 32-to-16-bit size reduction to `se_` forms [VLEPEM 2.2.1, register limits
-   in Table A-1].
+   in Table A-1], with branch selection for BD8. Not started.
 9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
    and stores [Power.org 32-bit ABI 4.13.6]. Not started: LLVM has no PPC32
    small-data codegen yet.
+10. Code quality, not started: `e_li` for 17-20-bit constants instead of
+    `lis`/`ori`, and dropping the unused old-SP copy after `stwux`.
 
 ### M5: e200 scheduling models
 - Pipeline and latency models from each RM's "Instruction Pipeline and
@@ -240,10 +247,19 @@ static (see Testing).
 - `llvm/test/MC/Disassembler/PowerPC/`: VLE decode tables.
 - `llvm/test/CodeGen/PowerPC/vle/`: conversion, frame lowering and branch
   selection.
-- Codegen sweep: compile the 32-bit `llvm/test/CodeGen/PowerPC` inputs with
+- Codegen sweep (`plans/tools/vle_codegen_sweep.sh`): compile the
+  `llvm/test/CodeGen/PowerPC` inputs with
   `-mtriple=powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle`. The asm printer
   check fails on any non-VLE instruction. The output is then reassembled with
-  `llvm-mc` and with the NXP GNU `as -mvle` as an independent oracle.
+  `llvm-mc` and with the NXP GNU `as -mvle` as an independent oracle, and the
+  GNU disassembly of both objects is compared. On 2026-12-02: the 117 files
+  that fail only with +vle use the classic FPU, VSX, AltiVec, POWER-only
+  instructions or TLS. Of the 1,518 outputs both assemblers accept, 1,516
+  give the same code. The two differences are `eieio` (GNU `mbar 1`, see
+  Open items) and GNU writing the `R_PPC_VLE_HA16A` value into the RELA
+  section contents, where LLVM writes 0.
+- Link check: a C program built with `clang -mcpu=e200z4 -mvle` links
+  against the NXP newlib with GNU ld.
 - `clang/test/Driver/`, `clang/test/Preprocessor/`: e200 CPUs, `-mvle`,
   macros.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
@@ -256,7 +272,7 @@ static (see Testing).
 | M1 ELF/binary format | done (apuinfo emission moves to M3 item 8) |
 | M2 Features/cores/clang | done |
 | M3 MC layer | done |
-| M4 Codegen | in progress |
+| M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
 | M6 lld | not started |
 
@@ -268,3 +284,19 @@ static (see Testing).
   e200 RMs, so they are not defined.
 - `@sdarel` / `R_PPC_SDAREL16` (SVR4 ABI) is not supported: neither ABI in
   `reference/` defines it.
+- Thread-local storage is diagnosed in VLE code: VLEPIM Table 2-4 has no
+  TLS relocations for split fields, and the Power.org 32-bit ABI Embedded
+  (B.2) excludes TLS from the EABI. (NXP GCC emits Book E `addis`/`addi`
+  for TLS under `-mvle`, which its own assembler rejects.)
+- Position-independent code is not supported in VLE code. No reference
+  defines it for VLE: VLEPIM is silent, and the VLE relocations have no
+  GOT or PLT forms. GNU as puts `R_PPC_PLTREL24` on `e_bl foo@plt`, which
+  is the Book E `bl` field, not BD24. The asm printer's PIC expansions are
+  rejected by the VLE check.
+- GNU-only differences found by the codegen sweep: GNU as -mvle rejects
+  `lbarx`/`lharx`/`stbcx.`/`sthcx.` and `popcntb`, which Power ISA 2.07B
+  Book VLE and VLEPEM 2.4.7 allow; it assembles `eieio` as `mbar 1` where
+  LLVM uses `mbar 0` (both order like eieio, EREF `mbar`).
+- Found while sweeping, not VLE-specific and not fixed here: the PPC32 setjmp
+  lowering can print `**BASE POINTER**` as a register, and the asm parser
+  does not accept quoted symbol names as branch targets.
