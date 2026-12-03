@@ -1353,9 +1353,12 @@ def cmd_startup(args, tools):
             why = ''
             for reg, (base, secs, cite) in SMALL_DATA.items():
                 if name == base and 0 in (va, vb):
-                    why = (f'; with no {"/".join(secs)} output section the '
-                           f'linker sets {base} to 0 [{cite}], so r{reg}-'
-                           'relative accesses would not link')
+                    why = (f'; with no {"/".join(secs)} output section '
+                           f'{base} is 0 [{cite}]. Small-data (SDA21) '
+                           'relocations against data outside those sections '
+                           f'do not link, so only code that reads {base} '
+                           f'itself, such as a startup setting r{reg}, sees '
+                           'the difference')
             da = ', '.join(sorted(ra)) or a.symbolize(va)
             db = ', '.join(sorted(rb)) or b.symbolize(vb)
             r.warning('symbols', f'{name}: {A} {hx(va)} ({da}), {B} {hx(vb)} '
