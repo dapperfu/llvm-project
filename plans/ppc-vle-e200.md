@@ -57,7 +57,7 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
 | AN4802 | `AN4802.pdf` (MPC57xx e200zx Core Differences, Rev. 0, 10/2013) | Per-core SPE 1.1, SPE2, LSP and FPU options (Table 3) |
 | AN4175 | `AN4175.pdf` (MPC5674F to MPC5676R Migration Guide, Rev. 1, 12/2012) | e200z760 has SPE2, e200z759 has SPE 1.1 (sec. 4) |
 | MPC5674F DS | `MPC5674F_DS.pdf` (data sheet) | e200z760 SPE2 (features, p. 1) |
-| SPE2PIM | `228988733-Freescale-Signal-Processing-Extension-2-ISA-Reference-Manual.pdf` (SPE2PIM Rev. 1.0-2, 08/2013) | C intrinsics of SPE 1.1, SPE2 and EFP2 (ch. 3): RTL and assembler operands ("Maps to"); no opcodes |
+| SPE2PIM | `228988733-Freescale-Signal-Processing-Extension-2-ISA-Reference-Manual.pdf` (SPE2PIM Rev. 1.0-2, 08/2013, 1,110 pp, sha1 2332c9e3de8dc66a42a9307949492fa0f4b6c344) | C interface: `__ev64_*__` types (2.2.1), alignment (2.2.2), operators (2.2.3, 2.2.4), `<spe.h>` and `__SPE__` (2.2.5); per-intrinsic RTL and "Maps to" assembler forms of SPE 1.1, SPE2 (3.7.1) and EFP2 (3.7.2); prototypes (3.8); SPEFSCR and ACC (3.1); no opcodes. Index: `plans/spe2pim-index.tsv` |
 
 ### Reference gaps
 
@@ -374,13 +374,32 @@ references").
      `efpu2`. The assembler rejects `efd*` on all of them.
 3. Done: the 31 new instructions in the VLE shared table (Power ISA 2.07B
    Book VLE 7.4). Encodings match NXP GNU `as -me200z4` byte for byte.
-4. Not started: code generation with the EFPU2 instructions (`efssqrt` for
-   `fsqrt`, `efsmax`/`efsmin` for `fmaxnum`/`fminnum`, `efsmadd` for
-   `fma`). `efsmax` selects the non-NaN operand as `fmaxnum` does (Z4RM
-   `efsmax`), with the usual embedded floating-point limits: infinities and
-   NaNs give pmax/nmax and denormals give zero. The RMs do not say whether
-   the multiply-add rounds the product, so `fma` needs care.
-5. Not started: C intrinsics (`__ev_*`, `spe.h`), from SPE2PIM ch. 3.
+4. Done: code generation with the new f32 instructions. Special values follow
+   the embedded floating-point rules, as for the efs* instructions LLVM
+   already selects: infinities and NaNs give pmax/nmax and denormals give
+   zero.
+   - EFPU2: `efssqrt` for `llvm.sqrt` (and the strict form), `efsmin`/
+     `efsmax` for `minnum`/`maxnum` and `minimumnum`/`maximumnum`. They return
+     the non-NaN operand and order -0.0 below +0.0 (Z4RM `efsmin`,
+     `efsmax`), as LangRef requires.
+   - `efp-madd`: `efsmadd`, `efsmsub`, `efsnmadd`, `efsnmsub` for
+     `llvm.fmuladd` (what C emits for `a * b + c` under the default
+     `-ffp-contract=on`) and for a `contract` multiply and add or subtract
+     whose multiply has one use. The RMs do not say whether the product is
+     rounded, so `llvm.fma` stays a call to `fmaf`.
+   - A `sqrtf` call that may set errno stays a call: `haveFastSqrt` is false
+     with SPE. Partial inlining would add a soft-float compare (SPE
+     `LowerSETCC`), and `efssqrt` returns -0.0, not a NaN, for a negative
+     operand, so the errno check on the result never fired.
+     `-fno-math-errno` gives `efssqrt`.
+   - Not used: `efscfh`/`efscth` for half-precision conversions. They turn
+     half-precision denormals, which are common values, into zero, so the
+     library conversions stay. The `evfs*` vector forms need SPE vector
+     types, which LLVM does not model.
+   - NXP GCC 4.9 uses none of these instructions, even with `-ffast-math`.
+5. Done: `evaddiw` had its register and immediate operand classes swapped,
+   and `evsel` printed a literal `crD` (SPEPEM Table B-1).
+6. Not started: C intrinsics (`__ev_*`, `spe.h`), from SPE2PIM ch. 3.
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
@@ -421,7 +440,7 @@ references").
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
 | M6 Toolchain without GCC | done (see Open items) |
-| M7 SPE 1.1 and embedded FP | MC layer and features done; codegen and intrinsics open |
+| M7 SPE 1.1 and embedded FP | done except C intrinsics |
 
 ## Open items
 
