@@ -11667,7 +11667,9 @@ SDValue PPCTargetLowering::LowerINTRINSIC_VOID(SDValue Op,
       // ordering?
       Val = DAG.getNode(ISD::TRUNCATE, DL, MVT::i64, Val);
     }
-    unsigned Opcode = Subtarget.isPPC64() ? PPC::CFENCE8 : PPC::CFENCE;
+    unsigned Opcode = Subtarget.isPPC64()  ? PPC::CFENCE8
+                      : Subtarget.hasVLE() ? PPC::CFENCE_VLE
+                                           : PPC::CFENCE;
     return SDValue(
         DAG.getMachineNode(
             Opcode, DL, MVT::Other,

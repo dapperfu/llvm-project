@@ -631,6 +631,20 @@ bool PPCVLEConversion::convert(MachineInstr &MI) {
     MI.eraseFromParent();
     return true;
   }
+  // CTRL_DEP is a BCC that is not a terminator.
+  case PPC::CTRL_DEP: {
+    Register CR = MI.getOperand(1).getReg();
+    if (!isVLECRField(CR) || !MI.getOperand(2).isImm())
+      return false;
+    auto Pred = static_cast<PPC::Predicate>(MI.getOperand(0).getImm());
+    buildBefore(MI, PPC::E_CTRL_DEP)
+        .addImm(PPC::getPredicate(PPC::getPredicateCondition(Pred),
+                                  PPC::BR_NO_HINT))
+        .addReg(CR)
+        .addImm(MI.getOperand(2).getImm() * 2);
+    MI.eraseFromParent();
+    return true;
+  }
   case PPC::BC:
   case PPC::BCn: {
     Register Bit = MI.getOperand(0).getReg();

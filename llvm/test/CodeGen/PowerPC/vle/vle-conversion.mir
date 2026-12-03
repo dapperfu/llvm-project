@@ -19,6 +19,7 @@
   define void @cr_logical() { ret void }
   define void @branches() { ret void }
   define void @calls() { ret void }
+  define void @ctrl_dep() { ret void }
 ...
 ---
 name: loads_stores
@@ -390,4 +391,19 @@ body: |
     MTCTR $r3, implicit-def $ctr
     BCTRL implicit $ctr, implicit $rm, implicit-def $lr
     BCTR implicit $ctr
+...
+---
+name: ctrl_dep
+tracksRegLiveness: false
+body: |
+  bb.0:
+    ; CHECK-LABEL: name: ctrl_dep
+    ; CHECK: $cr0 = CMPW $r3, $r3
+    ; CHECK-NEXT: E_CTRL_DEP 68, $cr0, 2
+    ; CHECK-NEXT: SE_ISYNC
+    ; CHECK-NEXT: SE_BLR implicit $lr, implicit $rm
+    $cr0 = CMPW $r3, $r3
+    CTRL_DEP 70, $cr0, 1
+    ISYNC
+    BLR implicit $lr, implicit $rm
 ...

@@ -490,7 +490,8 @@ bool PPCInstPrinter::printVLECondBranch(const MCInst *MI, uint64_t Address,
     BI = MRI.getEncodingValue(MI->getOperand(1).getReg());
     break;
   case PPC::E_BCC:
-  case PPC::E_BCCL: {
+  case PPC::E_BCCL:
+  case PPC::E_CTRL_DEP: {
     // A PPC::Predicate code and a CR field, encoded as in VLEForm_BD15_pred.
     unsigned Code = MI->getOperand(0).getImm();
     BO = (Code >> 3) & 1;
