@@ -645,6 +645,15 @@ bool PPCVLEConversion::convert(MachineInstr &MI) {
     MI.eraseFromParent();
     return true;
   }
+  // bcl 20,31 (branch always and link) is e_bl.
+  case PPC::BCLalways: {
+    MachineOperand Target = MI.getOperand(0);
+    if (Target.isImm())
+      Target.setImm(Target.getImm() * 2);
+    buildBefore(MI, PPC::E_BL).add(Target);
+    MI.eraseFromParent();
+    return true;
+  }
   case PPC::BC:
   case PPC::BCn: {
     Register Bit = MI.getOperand(0).getReg();
