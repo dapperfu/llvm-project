@@ -794,3 +794,8 @@
 # CHECK-BE: evfsctsiz 14, 28                # encoding: [0x11,0xc0,0xe2,0x9a]
 # CHECK-LE: evfsctsiz 14, 28                # encoding: [0x9a,0xe2,0xc0,0x11]
             evfsctsiz %r14, %r28
+
+# evsel rD,rA,rB,crS with crS in bits 29-31 (SPEPEM Table B-1).
+# CHECK-BE: evsel 1, 2, 3, 1                # encoding: [0x10,0x22,0x1a,0x79]
+# CHECK-LE: evsel 1, 2, 3, 1                # encoding: [0x79,0x1a,0x22,0x10]
+            evsel %r1, %r2, %r3, %cr1

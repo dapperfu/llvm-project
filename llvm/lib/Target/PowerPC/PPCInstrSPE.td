@@ -331,7 +331,9 @@ def EVABS          : EVXForm_2<520, (outs sperc:$RT), (ins sperc:$RA),
                                "evabs $RT, $RA", IIC_VecGeneral,
                                []>;
 
-def EVADDIW        : EVXForm_1<514, (outs sperc:$RT), (ins sperc:$RA, u5imm:$RB),
+// evaddiw rD,rB,UIMM has UIMM in bits 11-15 and rB in bits 16-20 (SPEPEM
+// Table B-1).
+def EVADDIW        : EVXForm_1<514, (outs sperc:$RT), (ins u5imm:$RA, sperc:$RB),
                                "evaddiw $RT, $RB, $RA", IIC_VecGeneral, []>;
 def EVADDSMIAAW    : EVXForm_2<1225, (outs sperc:$RT), (ins sperc:$RA),
                                "evaddsmiaaw $RT, $RA", IIC_VecComplex, []>;
@@ -723,7 +725,7 @@ def EVRNDW         : EVXForm_2<524, (outs sperc:$RT), (ins sperc:$RA),
 
 def EVSEL          : EVXForm_4<79, (outs sperc:$RT),
                                (ins sperc:$RA, sperc:$RB, crrc:$crD),
-                               "evsel crD,$RT,$RA,$RB", IIC_VecGeneral, []>;
+                               "evsel $RT, $RA, $RB, $crD", IIC_VecGeneral, []>;
 
 def EVSLWI         : EVXForm_1<550, (outs sperc:$RT), (ins sperc:$RA, u5imm:$RB),
                                "evslwi $RT, $RA, $RB", IIC_VecGeneral, []>;
