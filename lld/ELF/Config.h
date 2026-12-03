@@ -650,6 +650,7 @@ struct InStruct {
   std::unique_ptr<SymtabShndxSection> symTabShndx;
   std::unique_ptr<SyntheticSection> hexagonAttributes;
   std::unique_ptr<SyntheticSection> riscvAttributes;
+  std::unique_ptr<SyntheticSection> ppc32APUInfo;
   std::unique_ptr<SyntheticSection> dynDbg;
   std::unique_ptr<SyntheticSection> dynDbgNote;
 };
