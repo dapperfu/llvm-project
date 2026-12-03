@@ -62,8 +62,8 @@ used. Maps from GNU ld (-Map) and ld.lld (-Map) are both read.
 --mcpu (and --mattr) go to llvm-objdump. Without them it decodes only the
 instructions every core has: the e200z4/z7 e_lmv*/e_stmv* that interrupt
 prologues use, dnh and SPE/EFPU2 do not decode. Pass the board's core, for
-example --mcpu=e200z4 for the MPC5744P; an instruction that core does not
-have is then a decode error.
+example --mcpu=e200z4251n3 for the MPC5744P; an instruction that core does
+not have (SPE vector, efd*, Book E-only) is then a decode error.
 
 Each finding is printed as "error:", "warning:" or "note:" with a check name.
 The exit status is 1 when there is an error (or a warning, with --werror), so
@@ -1205,7 +1205,7 @@ def mcpu_hint(tools):
         return f' for --mcpu={tools.mcpu}'
     return ('; without --mcpu, core-specific instructions (e_lmv*/e_stmv*, '
             'dnh, SPE, EFPU2) do not decode: pass the core, e.g. '
-            '--mcpu=e200z4')
+            '--mcpu=e200z4251n3')
 
 
 def check_decode(image, r):
