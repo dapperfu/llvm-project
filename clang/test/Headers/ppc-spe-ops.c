@@ -1,6 +1,7 @@
 // REQUIRES: powerpc-registered-target
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -O2 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -O2 -S -o - %s | FileCheck --check-prefix=ASM %s
+// RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -O0 -S -o /dev/null %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -fsyntax-only -Wall -Wextra -Werror -x c++ -std=c++17 %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e500 -ffreestanding -fsyntax-only -Wall -Werror -DNO_EFPU2 %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z3 -ffreestanding -emit-llvm -o /dev/null -verify=noefpu2 -DNO_EFPU2 -DUSE_EFPU2 %s
@@ -51,7 +52,13 @@ void imm(__ev64_opaque__ *d) {
 // CHECK: [[F:%.*]] = getelementptr inbounds nuw i8, ptr %w, i32 4
 // CHECK: call void @llvm.ppc.spe.evstwwo(<2 x i32> %{{.*}}, ptr {{.*}}[[F]])
 // ASM-LABEL: memory:
-// ASM: evldd
+// ASM-DAG: evldd {{[0-9]+}}, 24({{[0-9]+}})
+// ASM-DAG: evlddx {{[0-9]+}}, {{[0-9]+}}, {{[0-9]+}}
+// ASM-DAG: evlhhesplat {{[0-9]+}}, 6({{[0-9]+}})
+// ASM-DAG: evlwhe {{[0-9]+}}, 12({{[0-9]+}})
+// ASM-DAG: evstdd {{[0-9]+}}, 16({{[0-9]+}})
+// ASM-DAG: evstwwo {{[0-9]+}}, 4({{[0-9]+}})
+// ASM: blr
 void memory(__ev64_u32__ *p, int32_t n, uint16_t *h, uint32_t *w) {
   __ev64_opaque__ a = __ev_ldd(p, 3);
   __ev64_opaque__ b = __ev_lddx(p, n);
