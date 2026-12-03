@@ -72,7 +72,34 @@ def emit(rows):
         sys.stdout.write(
             f'PPC_VLE_SHARED({form}, 0x{opc:08X}, 0x{m:08X}, "{mnem}")\n')
 
+# Embedded floating-point instructions of the e200 cores that VLEPEM Rev. 0
+# lacks: the multiply-add family (EB689, Rev. 0, Table 2) and the EFPU2
+# additions (e200z4 RM Tables 6-16 and 6-17). They use primary opcode 4, and
+# Power ISA 2.07B Book VLE ch. 7 makes the primary opcode 4 categories,
+# including Embedded Floating Point (7.4), available in VLE. The
+# half-precision conversions have 0b00100 in the rA field.
+EFP_EXTRA = [(xo, mnem) for xo, mnem in [
+    (0x282, 'evfsmadd'), (0x283, 'evfsmsub'), (0x287, 'evfssqrt'),
+    (0x28A, 'evfsnmadd'), (0x28B, 'evfsnmsub'),
+    (0x2A0, 'evfsmax'), (0x2A1, 'evfsmin'), (0x2A2, 'evfsaddsub'),
+    (0x2A3, 'evfssubadd'), (0x2A4, 'evfssum'), (0x2A5, 'evfsdiff'),
+    (0x2A6, 'evfssumdiff'), (0x2A7, 'evfsdiffsum'), (0x2A8, 'evfsaddx'),
+    (0x2A9, 'evfssubx'), (0x2AA, 'evfsaddsubx'), (0x2AB, 'evfssubaddx'),
+    (0x2AC, 'evfsmulx'), (0x2AE, 'evfsmule'), (0x2AF, 'evfsmulo'),
+    (0x2B0, 'efsmax'), (0x2B1, 'efsmin'),
+    (0x2C2, 'efsmadd'), (0x2C3, 'efsmsub'), (0x2C7, 'efssqrt'),
+    (0x2CA, 'efsnmadd'), (0x2CB, 'efsnmsub')]]
+EFP_HALF = [(0x291, 'evfscfh'), (0x295, 'evfscth'),
+            (0x2D1, 'efscfh'), (0x2D5, 'efscth')]
+
 emit(rows)
 sys.stdout.write('\n// Power ISA 2.07B Book VLE additions (6.1, Appendix A).\n')
 emit([(form, opc, mask(form, opc >> 26, mnem) | opc, mnem)
       for form, opc, mnem in EXTRA])
+sys.stdout.write('\n// e200 embedded floating point: EB689 Table 2, e200z4 RM Tables 6-16 and\n'
+                 '// 6-17 (Power ISA 2.07B Book VLE 7.4).\n')
+emit([('EVX', 0x10000000 | xo, bits(0, 5) | bits(21, 31) | 0x10000000 | xo,
+       mnem) for xo, mnem in EFP_EXTRA] +
+     [('EVX', 0x10040000 | xo,
+       bits(0, 5) | bits(11, 15) | bits(21, 31) | 0x10040000 | xo, mnem)
+      for xo, mnem in EFP_HALF])

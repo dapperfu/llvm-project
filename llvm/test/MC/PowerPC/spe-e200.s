@@ -2,10 +2,12 @@
 # RUN:   | FileCheck %s
 # RUN: llvm-mc -triple powerpc-unknown-eabi -mcpu=e200z7 --show-encoding %s \
 # RUN:   | FileCheck %s
+# RUN: llvm-mc -triple powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle \
+# RUN:   --show-encoding %s | FileCheck %s
 
 # The embedded floating-point multiply-add instructions (EB689 Table 2) and the
 # other EFPU2 instructions of the e200z4 and e200z7 (e200z4 RM Tables 6-16 and
-# 6-17).
+# 6-17). They keep their encoding in VLE code (Power ISA 2.07B Book VLE 7.4).
 
 # CHECK: efscfh       3, 5  # encoding: [0x10,0x64,0x2a,0xd1]
             efscfh %r3, %r5
