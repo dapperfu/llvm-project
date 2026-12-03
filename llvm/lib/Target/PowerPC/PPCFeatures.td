@@ -144,8 +144,11 @@ def FeatureE500      : SubtargetFeature<"e500", "IsE500", "true",
 // Code is generated in VLE when this is set, as with GCC's -mvle. Selecting a
 // core that can run VLE pages does not set it, because those cores also run
 // Book E pages (VLEPEM 2.2).
+// VLE extends Book E implementations (VLE Programming Interface Manual, Rev. 1,
+// ch. 3), so it implies Book E.
 def FeatureVLE       : SubtargetFeature<"vle", "HasVLE", "true",
-                         "Enable Variable-Length Encoding (VLE) instructions">;
+                         "Enable Variable-Length Encoding (VLE) instructions",
+                         [FeatureBookE]>;
 def FeatureSecurePlt : SubtargetFeature<"secure-plt","IsSecurePlt", "true",
                                         "Enable secure plt mode">;
 def FeaturePPC4xx    : SubtargetFeature<"ppc4xx", "IsPPC4xx", "true",
@@ -399,6 +402,13 @@ def HasSPE  : Predicate<"Subtarget->hasSPE()">;
 def HasVLE  : Predicate<"Subtarget->hasVLE()">,
               AssemblerPredicate<(all_of FeatureVLE), "vle">;
 def NotVLE  : Predicate<"!Subtarget->hasVLE()">;
+// Book E and Power ISA 3.0 define different wait instructions: extended opcode
+// 62 with WC and WH in the EREF (Wait category) and the e200 reference manuals,
+// and extended opcode 30 with L in Power ISA 3.0.
+def HasBookEWait : Predicate<"Subtarget->isBookE()">,
+                   AssemblerPredicate<(all_of FeatureBookE), "booke">;
+def NotBookEWait : Predicate<"!Subtarget->isBookE()">,
+                   AssemblerPredicate<(all_of (none_of FeatureBookE))>;
 def HasICBT : Predicate<"Subtarget->hasICBT()">;
 def HasPartwordAtomics : Predicate<"Subtarget->hasPartwordAtomics()">;
 def HasQuadwordAtomics : Predicate<"Subtarget->hasQuadwordAtomics()">;

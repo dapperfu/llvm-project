@@ -4519,7 +4519,14 @@ def ICBI : XForm_1a<31, 982, (outs), (ins (memrr $RA, $RB):$addr),
                     "icbi $addr", IIC_LdStICBI, []>;
 
 def WAIT : XForm_24_sync<31, 30, (outs), (ins u2imm:$L),
-                         "wait $L", IIC_LdStLoad, []>;
+                         "wait $L", IIC_LdStLoad, []>,
+           Requires<[NotBookEWait]>;
+
+// wait of the EREF Wait category: extended opcode 62 (EREF, wait; e200z4 RM
+// 3.13, where WC and WH are reserved).
+def WAITBookE : XForm_wait_WCWH<31, 62, (outs), (ins u2imm:$WC, u1imm:$WH),
+                                "wait $WC, $WH", IIC_LdStLoad>,
+                Requires<[HasBookEWait]>;
 
 def MBAR : XForm_mbar<31, 854, (outs), (ins u5imm:$MO),
                          "mbar $MO", IIC_LdStLoad>, Requires<[IsBookE]>;
@@ -4806,9 +4813,12 @@ def : InstAlias<"msync", (SYNC 0), 0>, Requires<[HasSYNC]>;
 def : InstAlias<"lwsync", (SYNC 1)>, Requires<[HasSYNC]>;
 def : InstAlias<"ptesync", (SYNC 2)>, Requires<[HasSYNC]>;
 
+let Predicates = [NotBookEWait] in {
 def : InstAlias<"wait", (WAIT 0)>;
 def : InstAlias<"waitrsv", (WAIT 1)>;
 def : InstAlias<"waitimpl", (WAIT 2)>;
+}
+def : InstAlias<"wait", (WAITBookE 0, 0)>, Requires<[HasBookEWait]>;
 
 def : InstAlias<"mbar", (MBAR 0)>, Requires<[IsBookE]>;
 
