@@ -3308,13 +3308,15 @@ bool PPCInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
 
     // FIXME: Maybe we can expand it in 'PowerPC Expand Atomic' pass.
   case PPC::CFENCE:
-  case PPC::CFENCE8: {
+  case PPC::CFENCE8:
+  case PPC::CFENCE_VLE: {
     auto Val = MI.getOperand(0).getReg();
     unsigned CmpOp = Subtarget.isPPC64() ? PPC::CMPD : PPC::CMPW;
-    BuildMI(MBB, MI, DL, get(CmpOp), PPC::CR7).addReg(Val).addReg(Val);
+    Register CR = MI.getOpcode() == PPC::CFENCE_VLE ? PPC::CR0 : PPC::CR7;
+    BuildMI(MBB, MI, DL, get(CmpOp), CR).addReg(Val).addReg(Val);
     BuildMI(MBB, MI, DL, get(PPC::CTRL_DEP))
         .addImm(PPC::PRED_NE_MINUS)
-        .addReg(PPC::CR7)
+        .addReg(CR)
         .addImm(1);
     MI.setDesc(get(PPC::ISYNC));
     MI.removeOperand(1);

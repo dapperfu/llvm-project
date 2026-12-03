@@ -711,6 +711,13 @@ def E_BCC : VLEForm_BD15_pred<0, (outs),
                                    vlebrtarget15:$BD15),
                               "e_b${cond:cc} ${cond:reg}, $BD15">;
 }
+// As CTRL_DEP: e_bcc that is not a terminator, for the control dependency of
+// CFENCE_VLE.
+let isBranch = 1, hasSideEffects = 0, isCodeGenOnly = 1 in
+def E_CTRL_DEP : VLEForm_BD15_pred<0, (outs),
+                                   (ins (vlepred $BIBO, $CR):$cond,
+                                        vlebrtarget15:$BD15),
+                                   "e_b${cond:cc} ${cond:reg}, $BD15">;
 let isCall = 1, hasSideEffects = 0, Defs = [LR], Uses = [RM] in {
 def E_BL : VLEForm_BD24<1, (outs), (ins vlebrtarget24:$BD24), "e_bl $BD24">;
 let Defs = [LR, CTR], Uses = [CTR, RM] in
@@ -1204,3 +1211,14 @@ def : InstAlias<"e_cmpwi $rA, $imm",
 def : InstAlias<"e_cmplwi $rA, $imm",
                 (E_CMPL16I gprc:$rA, vleu16imm16d:$imm), 0>;
 }
+
+//===----------------------------------------------------------------------===//
+// Code generation pseudos
+//===----------------------------------------------------------------------===//
+
+// The fence after an acquire load, as CFENCE: compare the loaded value with
+// itself, branch on the result to the next instruction, then isync. VLE branch
+// conditionals test only CR0-CR3 (VLEPEM 2.3.2), so this one uses CR0 where
+// CFENCE uses CR7.
+let Defs = [CR0], Itinerary = IIC_LdStSync in
+def CFENCE_VLE : PPCPostRAExpPseudo<(outs), (ins gprc:$cr)>;
