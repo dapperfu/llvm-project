@@ -401,7 +401,8 @@ bool PPCBSel::runOnMachineFunction(MachineFunction &Fn) {
         }
 
         // Uncond branch to the real destination.
-        bool IsVLE = I->getOpcode() == PPC::E_BCC || I->getOpcode() == PPC::E_BC;
+        bool IsVLE =
+            I->getOpcode() == PPC::E_BCC || I->getOpcode() == PPC::E_BC;
         I = BuildMI(MBB, I, dl, TII->get(IsVLE ? PPC::E_B : PPC::B))
                 .addMBB(Dest);
 
