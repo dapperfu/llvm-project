@@ -20,6 +20,7 @@
   define void @branches() { ret void }
   define void @calls() { ret void }
   define void @ctrl_dep() { ret void }
+  define void @bcl_always() { ret void }
 ...
 ---
 name: loads_stores
@@ -405,5 +406,23 @@ body: |
     $cr0 = CMPW $r3, $r3
     CTRL_DEP 70, $cr0, 1
     ISYNC
+    BLR implicit $lr, implicit $rm
+...
+---
+name: bcl_always
+tracksRegLiveness: false
+body: |
+  ; CHECK-LABEL: name: bcl_always
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   E_BL %bb.1, implicit-def $lr, implicit $rm
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   SE_BLR implicit $lr, implicit $rm
+  bb.0:
+    successors: %bb.1
+    BCLalways %bb.1, implicit-def $lr
+  bb.1:
     BLR implicit $lr, implicit $rm
 ...

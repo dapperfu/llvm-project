@@ -1029,12 +1029,14 @@ void PPCAsmPrinter::emitInstruction(const MachineInstr *MI) {
     // L1$pb:
     MCSymbol *PICBase = MF->getPICBaseSymbol();
 
-    // Emit 'bcl 20,31,.+4' so the link stack is not corrupted.
-    EmitToStreamer(*OutStreamer,
-                   MCInstBuilder(PPC::BCLalways)
-                       // FIXME: We would like an efficient form for this, so we
-                       // don't have to do a lot of extra uniquing.
-                       .addExpr(MCSymbolRefExpr::create(PICBase, OutContext)));
+    // Emit 'bcl 20,31,.+4' so the link stack is not corrupted. VLE has no
+    // bcl; e_bl is its branch and link (VLEPEM 2.3.2).
+    EmitToStreamer(
+        *OutStreamer,
+        MCInstBuilder(Subtarget->hasVLE() ? PPC::E_BL : PPC::BCLalways)
+            // FIXME: We would like an efficient form for this, so we
+            // don't have to do a lot of extra uniquing.
+            .addExpr(MCSymbolRefExpr::create(PICBase, OutContext)));
 
     // Emit the label.
     OutStreamer->emitLabel(PICBase);
