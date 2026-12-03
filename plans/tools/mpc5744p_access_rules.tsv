@@ -1,0 +1,34 @@
+# Access-size rules of MPC5744P peripheral registers, from the MPC5744P
+# Reference Manual (MPC5744PRM Rev. 6, 06/2016, with Addendum Rev. 2, 10/2017;
+# reference/MPC5744PRM-cankao.pdf). e200_image_check.py registers --rules
+# checks every load and store of an image against them.
+#
+# Columns (tab-separated):
+#   register  fnmatch pattern on the names the checker prints
+#             (SIUL2.MSCR[17], SWT_0.SR, LINFlexD_1.BDRL, ...)
+#   allowed   space-separated accesses: [r|w]BITS[+OFFSET], where r/w and
+#             +OFFSET (bytes into the register) are optional
+#   level     error, warning or note (a rule that depends on a mode the
+#             checker cannot see)
+#   reference section and what the manual says
+#
+# Only 32-bit accesses.
+SIUL2.MIDR1	32	error	RM 16.2.1: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.MIDR2	32	error	RM 16.2.2: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.IFMCR[*]	32	error	RM 16.2.9: these registers support only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.IFCPR	32	error	RM 16.2.10: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.MSCR[*]	32	error	RM 16.2.11: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.IMCR[*]	32	error	RM 16.2.12: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+SIUL2.MPGPDO[*]	32	error	RM 16.2.17: this register supports only 32-bit accesses; byte and half-word write accesses are not supported
+XBAR_*	32	error	RM 17.2: the crossbar registers can be read and written only by 32-bit accesses (17.2.1 PRSn, 17.2.2 CRSn)
+XBIC*	32	error	RM 18.5: only 32-bit (word) accesses; other sizes generate an error termination
+SMPU_*	32	error	RM 20.2: only 32-bit accesses in supervisor mode; other sizes generate an error termination
+EIM*	32	error	RM 24.2: only 32-bit (word) accesses; non-32-bit sizes generate an IPS error termination
+PRAMC*	32	error	RM 30.2: only 32-bit (word) accesses; other sizes generate an IPS error termination
+PFLASH*	32	error	RM 31.4: only 32-bit (word) accesses; other sizes generate an IPS error termination
+STM_*	32	error	RM 42.3: only 32-bit (word) accesses; other sizes generate a bus error termination
+SWT_*	32	error	RM 43.3: only 32-bit (word) accesses; references of a different size are invalid
+#
+# Accesses that depend on the LINFlexD mode; the checker cannot see the mode.
+LINFlexD_*.BDRL	w8+3 w16+2	note	RM 52.3.4.7, Table 52-3: in UART FIFO mode (UARTCR[TFBM] = 1, needed for DMA transmit) a read, or a write other than to byte 0 (halfword 0 with 16-bit words), is an IPS transfer error; UART buffer mode and LIN mode allow every access
+LINFlexD_*.BDRM	r8+3 r16+2	note	RM 52.3.4.8, Table 52-4: in UART mode any write is an IPS transfer error, and in UART FIFO mode (UARTCR[RFBM] = 1) so is a read other than of byte 4 (halfword 2); LIN mode allows every access
