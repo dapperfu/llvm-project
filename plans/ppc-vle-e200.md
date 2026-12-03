@@ -375,9 +375,11 @@ references").
 3. Done: the 31 new instructions in the VLE shared table (Power ISA 2.07B
    Book VLE 7.4). Encodings match NXP GNU `as -me200z4` byte for byte.
 4. Not started: code generation with the EFPU2 instructions (`efssqrt` for
-   `fsqrt`, `efsmax`/`efsmin`, `efsmadd` for `fma`). The RMs do not say
-   whether the multiply-add rounds the product, and min/max NaN handling
-   differs from `fmaxnum`.
+   `fsqrt`, `efsmax`/`efsmin` for `fmaxnum`/`fminnum`, `efsmadd` for
+   `fma`). `efsmax` selects the non-NaN operand as `fmaxnum` does (Z4RM
+   `efsmax`), with the usual embedded floating-point limits: infinities and
+   NaNs give pmax/nmax and denormals give zero. The RMs do not say whether
+   the multiply-add rounds the product, so `fma` needs care.
 5. Not started: C intrinsics (`__ev_*`, `spe.h`), from SPE2PIM ch. 3.
 
 ## Testing
