@@ -447,6 +447,10 @@ def HasEFPU2 : Predicate<"Subtarget->hasEFPU2()">,
                AssemblerPredicate<(all_of FeatureEFPU2), "efpu2">;
 def HasSPE2 : Predicate<"Subtarget->hasSPE2()">,
               AssemblerPredicate<(all_of FeatureSPE2), "spe2">;
+// CR bits are allocatable (i1 in CRBITRC); PPCTargetMachine turns them on
+// from -O2.
+def UseCRBits : Predicate<"Subtarget->useCRBits()">;
+def NoCRBits : Predicate<"!Subtarget->useCRBits()">;
 def HasVLE  : Predicate<"Subtarget->hasVLE()">,
               AssemblerPredicate<(all_of FeatureVLE), "vle">;
 def NotVLE  : Predicate<"!Subtarget->hasVLE()">;

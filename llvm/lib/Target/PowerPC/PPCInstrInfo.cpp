@@ -3150,6 +3150,23 @@ bool PPCInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
   auto DL = MI.getDebugLoc();
 
   switch (MI.getOpcode()) {
+  case PPC::SPE_CRBIT: {
+    // rD = CR bit 4 * crN + Bit as 0 or 1: copy the field into rD (mfocrf
+    // leaves it in place), rotate that bit to bit 31 and clear the rest.
+    Register Dst = MI.getOperand(0).getReg();
+    const MachineOperand &CR = MI.getOperand(1);
+    unsigned Bit = 4 * getRegisterInfo().getEncodingValue(CR.getReg()) +
+                   MI.getOperand(2).getImm();
+    BuildMI(MBB, MI, DL, get(PPC::MFOCRF), Dst)
+        .addReg(CR.getReg(), getKillRegState(CR.isKill()));
+    BuildMI(MBB, MI, DL, get(PPC::RLWINM), Dst)
+        .addReg(Dst, RegState::Kill)
+        .addImm((Bit + 1) % 32)
+        .addImm(31)
+        .addImm(31);
+    MI.eraseFromParent();
+    return true;
+  }
   case PPC::BUILD_UACC: {
     MCRegister ACC = MI.getOperand(0).getReg();
     MCRegister UACC = MI.getOperand(1).getReg();

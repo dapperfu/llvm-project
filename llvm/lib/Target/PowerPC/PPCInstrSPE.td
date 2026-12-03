@@ -1141,6 +1141,13 @@ foreach P = [[v2i32, i32], [v2f32, f32]] in {
 // The SPE2 instructions; the intrinsic patterns below select them too.
 include "PPCInstrSPE2.td"
 
+// Bit Bit (0 lt, 1 gt, 2 eq, 3 un) of CR field cr as 0 or 1 in a GPR, for the
+// SPE predicate intrinsics when CR bits are not allocatable (below -O2).
+// Expanded after register allocation, when the field is known, into mfocrf
+// (mfcr without FeatureMFOCRF) and rlwinm.
+let hasSideEffects = 0 in
+def SPE_CRBIT : PPCPostRAExpPseudo<(outs gprc:$rD), (ins crrc:$cr, u2imm:$bit)>;
+
 // Addresses for the SPE D-form loads and stores: a base register plus a
 // displacement that fits the 5-bit UIMM scaled by 1 (the SPE2 byte forms), 2,
 // 4 or 8.
@@ -1185,46 +1192,6 @@ def : Pat<(v2i32 (int_ppc_spe_evaddusiaaw v2i32:$a)), (EVADDUSIAAW $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evaddw v2i32:$a, v2i32:$b)), (EVADDW $a, $b)>;
 def : Pat<(v2i32 (int_ppc_spe_evand v2i32:$a, v2i32:$b)), (EVAND $a, $b)>;
 def : Pat<(v2i32 (int_ppc_spe_evandc v2i32:$a, v2i32:$b)), (EVANDC $a, $b)>;
-def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_gt))>;
 def : Pat<(v2i32 (int_ppc_spe_evcntlsw v2i32:$a)), (EVCNTLSW $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evcntlzw v2i32:$a)), (EVCNTLZW $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evdivws v2i32:$a, v2i32:$b)), (EVDIVWS $a, $b)>;
@@ -1238,30 +1205,6 @@ def : Pat<(v2i32 (int_ppc_spe_evfscfsf v2i32:$a)), (EVFSCFSF $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfscfsi v2i32:$a)), (EVFSCFSI $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfscfuf v2i32:$a)), (EVFSCFUF $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfscfui v2i32:$a)), (EVFSCFUI $a)>;
-def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_gt))>;
 def : Pat<(v2i32 (int_ppc_spe_evfsctsf v2i32:$a)), (EVFSCTSF $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfsctsi v2i32:$a)), (EVFSCTSI $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfsctsiz v2i32:$a)), (EVFSCTSIZ $a)>;
@@ -1273,30 +1216,6 @@ def : Pat<(v2i32 (int_ppc_spe_evfsmul v2i32:$a, v2i32:$b)), (EVFSMUL $a, $b)>;
 def : Pat<(v2i32 (int_ppc_spe_evfsnabs v2i32:$a)), (EVFSNABS $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfsneg v2i32:$a)), (EVFSNEG $a)>;
 def : Pat<(v2i32 (int_ppc_spe_evfssub v2i32:$a, v2i32:$b)), (EVFSSUB $a, $b)>;
-def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_gt))>;
-def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_all, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_un))>;
-def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_any, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_eq))>;
-def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_upper, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_lt))>;
-def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_lower, v2i32:$a, v2i32:$b)),
-          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_gt))>;
 let AddedComplexity = 10 in
 def : Pat<(v2i32 (int_ppc_spe_evldd SPEAddr8:$src)), (EVLDD SPEAddr8:$src)>;
 def : Pat<(v2i32 (int_ppc_spe_evldd ForceXForm:$src)), (EVLDDX ForceXForm:$src)>;
@@ -1560,6 +1479,126 @@ let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evavgwur v2i
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evclrbe v2i32:$a, SPEu4timm:$b)), (EVCLRBE $a, SPEu4timm:$b)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evclrbo v2i32:$a, SPEu4timm:$b)), (EVCLRBO $a, SPEu4timm:$b)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evclrh v2i32:$a, SPEu4timm:$b)), (EVCLRH $a, SPEu4timm:$b)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPEQ $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPEQ $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPEQ $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPEQ $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPEQ $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTS $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTS $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTS $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTS $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTS $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTU $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTU $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTU $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPGTU $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpgtu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPGTU $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTS $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTS $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTS $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTS $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmplts SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTS $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTU $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTU $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTU $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVCMPLTU $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evcmpltu SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVCMPLTU $a, $b), 1)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evcntlsh v2i32:$a)), (EVCNTLSH $a)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evcntlzh v2i32:$a)), (EVCNTLZH $a)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evdiff2his v2i32:$a)), (EVDIFF2HIS $a)>;
@@ -1791,6 +1830,78 @@ let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evextzb v2i3
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddsub v2i32:$a, v2i32:$b)), (EVFSADDSUB $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddsubx v2i32:$a, v2i32:$b)), (EVFSADDSUBX $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsaddx v2i32:$a, v2i32:$b)), (EVFSADDX $a, $b)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPEQ $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPEQ $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPEQ $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPEQ $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPEQ $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPGT $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPGT $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPGT $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPGT $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmpgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPGT $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPLT $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPLT $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPLT $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSCMPLT $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfscmplt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSCMPLT $a, $b), 1)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsdiff v2i32:$a, v2i32:$b)), (EVFSDIFF $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsdiffsum v2i32:$a, v2i32:$b)), (EVFSDIFFSUM $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfsmax v2i32:$a, v2i32:$b)), (EVFSMAX $a, $b)>;
@@ -1804,6 +1915,78 @@ let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssubaddx
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssubx v2i32:$a, v2i32:$b)), (EVFSSUBX $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssum v2i32:$a, v2i32:$b)), (EVFSSUM $a, $b)>;
 let Predicates = [HasSPE, HasEFPU2] in def : Pat<(v2i32 (int_ppc_spe_evfssumdiff v2i32:$a, v2i32:$b)), (EVFSSUMDIFF $a, $b)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTEQ $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTEQ $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTEQ $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTEQ $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststeq SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTEQ $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTGT $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTGT $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTGT $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTGT $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststgt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTGT $a, $b), 1)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_un))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_all, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTLT $a, $b), 3)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_eq))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_any, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTLT $a, $b), 2)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_lt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_upper, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTLT $a, $b), 0)>;
+let Predicates = [HasSPE, UseCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (ISEL (LI 1), (LI 0), (EXTRACT_SUBREG (EVFSTSTLT $a, $b), sub_gt))>;
+let Predicates = [HasSPE, NoCRBits] in
+def : Pat<(i32 (int_ppc_spe_evfststlt SPEpred_lower, v2i32:$a, v2i32:$b)),
+          (SPE_CRBIT (EVFSTSTLT $a, $b), 1)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evilveh v2i32:$a, v2i32:$b)), (EVILVEH $a, $b)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evilveoh v2i32:$a, v2i32:$b)), (EVILVEOH $a, $b)>;
 let Predicates = [HasSPE, HasSPE2] in def : Pat<(v2i32 (int_ppc_spe_evilvhih v2i32:$a, v2i32:$b)), (EVILVHIH $a, $b)>;
