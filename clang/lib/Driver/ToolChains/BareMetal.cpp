@@ -315,6 +315,15 @@ ToolChain::CXXStdlibType BareMetal::GetDefaultCXXStdlibType() const {
   return ToolChain::CST_Libcxx;
 }
 
+// The PowerPC EABI targets link with lld, which handles the embedded PowerPC
+// and VLE relocations and sections, so that no GNU toolchain is needed. Like
+// the other bare-metal targets they use compiler-rt.
+const char *BareMetal::getDefaultLinker() const {
+  if (isPPCBareMetal(getTriple()))
+    return "ld.lld";
+  return Generic_ELF::getDefaultLinker();
+}
+
 ToolChain::RuntimeLibType BareMetal::GetDefaultRuntimeLibType() const {
   if ((getTriple().isRISCV() || getTriple().isCSKY()) && IsGCCInstallationValid)
     return ToolChain::RLT_Libgcc;

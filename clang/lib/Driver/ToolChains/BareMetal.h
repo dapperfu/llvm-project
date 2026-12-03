@@ -59,6 +59,7 @@ public:
   CXXStdlibType GetDefaultCXXStdlibType() const override;
 
   RuntimeLibType GetDefaultRuntimeLibType() const override;
+  const char *getDefaultLinker() const override;
 
   UnwindLibType GetUnwindLibType(const llvm::opt::ArgList &Args) const override;
 

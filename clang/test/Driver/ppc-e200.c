@@ -34,3 +34,12 @@
 // RUN:   -mno-vle 2>&1 | FileCheck %s --check-prefix=NOVLE
 // VLE: "-target-feature" "+vle"
 // NOVLE: "-target-feature" "-vle"
+
+// The PowerPC EABI targets link with ld.lld and compiler-rt, so no GNU
+// toolchain is needed.
+// RUN: %clang -### --target=powerpc-unknown-eabi -mcpu=e200z4 -mvle %s \
+// RUN:   --sysroot= 2>&1 | FileCheck %s --check-prefix=LINK
+// LINK-NOT: "-fno-integrated-as"
+// LINK: "{{[^"]*}}ld.lld{{(\.exe)?}}" "-Bstatic" "-m" "elf32ppc"
+// LINK-SAME: "{{[^"]*}}libclang_rt.builtins.a"
+// LINK-NOT: libgcc
