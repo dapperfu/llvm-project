@@ -21,6 +21,7 @@
   define void @calls() { ret void }
   define void @ctrl_dep() { ret void }
   define void @bcl_always() { ret void }
+  define void @li_symbol() { ret void }
 ...
 ---
 name: loads_stores
@@ -424,5 +425,17 @@ body: |
     successors: %bb.1
     BCLalways %bb.1, implicit-def $lr
   bb.1:
+    BLR implicit $lr, implicit $rm
+...
+---
+name: li_symbol
+tracksRegLiveness: false
+body: |
+  bb.0:
+    ; CHECK-LABEL: name: li_symbol
+    ; CHECK: $r3 = E_LI 0
+    ; CHECK-NEXT: $r3 = E_ADD16I $r3, target-flags(ppc-lo) @g
+    ; CHECK-NEXT: SE_BLR implicit $lr, implicit $rm
+    $r3 = LI target-flags(ppc-lo) @g
     BLR implicit $lr, implicit $rm
 ...
