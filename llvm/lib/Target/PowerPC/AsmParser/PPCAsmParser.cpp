@@ -360,9 +360,13 @@ public:
   }
 
   bool isToken() const override { return Kind == Token; }
-  bool isImm() const override {
-    return Kind == Immediate || Kind == Expression;
-  }
+  // The generic immediate class (plain Operand<i32>, as in the SPR field of
+  // mtspr) is encoded by PPCMCCodeEmitter::getMachineOpValue, which has no
+  // fixup, so a symbol there ("mtspr CTR, 1") is an invalid operand rather
+  // than an encoder abort.
+  bool isImm() const override { return Kind == Immediate; }
+  // The symbol of a TLS call, encoded as a fixup by getTLSCallEncoding.
+  bool isTLSCallSym() const { return Kind == Expression; }
 
   template <uint64_t N> bool isUImm() const {
     return Kind == Immediate && isUInt<N>(getImm());

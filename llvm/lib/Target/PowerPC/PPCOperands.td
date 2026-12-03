@@ -424,7 +424,16 @@ def tlsreg32 : Operand<i32> {
   let EncoderMethod = "getTLSRegEncoding";
   let ParserMatchClass = PPCTLSRegOperand;
 }
-def tlsgd32 : Operand<i32> {}
+// The x@tlsgd or x@tlsld symbol of "bl __tls_get_addr(x@tlsgd)", which
+// getTLSCallEncoding emits as a fixup. It needs its own class because the
+// generic immediate class takes only constants.
+def PPCTLSCallSymOperand : AsmOperandClass {
+  let Name = "TLSCallSym"; let PredicateMethod = "isTLSCallSym";
+  let RenderMethod = "addImmOperands";
+}
+def tlsgd32 : Operand<i32> {
+  let ParserMatchClass = PPCTLSCallSymOperand;
+}
 def tlscall32 : Operand<i32> {
   let PrintMethod = "printTLSCall";
   let MIOperandInfo = (ops calltarget:$func, tlsgd32:$sym);
