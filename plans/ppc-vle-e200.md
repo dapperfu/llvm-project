@@ -427,6 +427,28 @@ references").
   same objects.
 - `clang/test/Driver/`, `clang/test/Preprocessor/`: e200 CPUs, `-mvle`,
   macros.
+- Image check (`plans/tools/e200_image_check.py`), using llvm-readobj,
+  llvm-objdump and llvm-objcopy only:
+  - `smoke ELF [--map] [--hex]` before flashing: entry, PT_LOAD overlaps,
+    `PF_PPC_VLE` [VLEPIM 2.2.2], load addresses in flash, copy-down load
+    address alignment, RCHW BOOT_ID, VLE bit and reset vector, r1/r2/r13 as
+    the startup sets them [PPCEABI pp. 6, 11; Power.org 32-bit ABI 4.8],
+    instruction decode, the GNU ld or ld.lld map against the ELF, and the
+    Intel HEX or S-record file against the ELF load image.
+  - `startup GCC_ELF GCC_MAP LLVM_ELF LLVM_MAP`: the startup code
+    instruction by instruction, with address operands compared by symbol
+    or role (`start(.data)`, `lma(.data)`, ...), and the maps' input
+    sections.
+  - `opcodes A_ELF B_ELF`: 16-bit and 32-bit VLE and shared Book E counts,
+    mnemonics and per-function code.
+  - It relies on llvm-objdump printing the address that a 32-bit
+    `lis`/`addi` or `e_lis`/`e_add16i` pair builds, and on llvm-readobj
+    naming `PF_PPC_VLE`.
+  - `plans/tools/e200_image_example/run.sh` builds a sample startup with
+    clang/ld.lld and NXP GCC. On 2026-12-02 the startup matched instruction
+    for instruction; the differences were `_SDA_BASE_`/`_SDA2_BASE_` and
+    the GNU ld segment flags (Open items). LLVM's `main` and `sum` are
+    larger, since `se_` size reduction (M4 item 8) is not done.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
 
 ## Status
@@ -477,3 +499,23 @@ references").
   - lld does not warn when merging raises an APU revision (optional in
     VLEPIM 2.2.1).
   - No C library is built; newlib's own build for VLE is not covered here.
+- Found by the image check:
+  - lld fills 2-byte gaps between input sections of VLE code with `7fe0`,
+    the first half of the Book E `trap` word (0x7fe00008), which is not a
+    VLE instruction. `se_illegal` (0x0000) raises a program interrupt
+    [VLEPEM ch. 3]; the NXP GNU-linked image has 0x0000 in such gaps.
+  - Linker-defined small-data bases differ when the script puts `.sdata`
+    and `.sbss` inside `.data` and `.bss`, or leaves `.sdata2` empty: lld
+    sets `_SDA_BASE_` and `_SDA2_BASE_` to 0, as Power.org 32-bit ABI 4.8.1
+    and 4.8.2 and PPCEABI p. 11 say for an executable without those
+    sections; NXP GNU ld sets them 32 KB past where the input sections
+    went. SDA21 relocations against data outside those sections fail to
+    link with both, so only a startup that loads the symbol into r13 or r2
+    sees the difference.
+  - NXP GNU ld (GNU-only behaviour): it can put a data section (the RCHW)
+    in a `PF_PPC_VLE` segment and VLE `.text` in a segment without
+    `PF_PPC_VLE`, which VLEPIM 2.2.2 does not allow; and without an
+    `ALIGN` on the output section it gives `.data` an unaligned load
+    address.
+  - Neither toolchain's executables set `EF_PPC_EMB` in `e_flags`, which
+    PPCEABI p. 10 asks of EABI objects.
