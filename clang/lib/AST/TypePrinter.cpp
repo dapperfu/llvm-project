@@ -664,8 +664,43 @@ void TypePrinter::printDependentSizedExtVectorAfter(
   printAfter(T->getElementType(), OS);
 }
 
+/// The name of a PowerPC SPE vector type. SPE2PIM 2.2.1, Table 2-1 defines
+/// these types by name only; they have no other spelling.
+static StringRef getPPCSPEVectorTypeName(const VectorType *T) {
+  if (T->getVectorKind() == VectorKind::PPCSPEOpaque)
+    return "__ev64_opaque__";
+  const auto *BT = T->getElementType()->getAs<BuiltinType>();
+  switch (BT ? BT->getKind() : BuiltinType::Void) {
+  case BuiltinType::UChar:
+    return "__ev64_u8__";
+  case BuiltinType::SChar:
+    return "__ev64_s8__";
+  case BuiltinType::UShort:
+    return "__ev64_u16__";
+  case BuiltinType::Short:
+    return "__ev64_s16__";
+  case BuiltinType::UInt:
+    return "__ev64_u32__";
+  case BuiltinType::Int:
+    return "__ev64_s32__";
+  case BuiltinType::ULongLong:
+    return "__ev64_u64__";
+  case BuiltinType::LongLong:
+    return "__ev64_s64__";
+  case BuiltinType::Float:
+    return "__ev64_fs__";
+  default:
+    llvm_unreachable("not an element type of SPE2PIM Table 2-1");
+  }
+}
+
 void TypePrinter::printVectorBefore(const VectorType *T, raw_ostream &OS) {
   switch (T->getVectorKind()) {
+  case VectorKind::PPCSPEVector:
+  case VectorKind::PPCSPEOpaque:
+    OS << getPPCSPEVectorTypeName(T);
+    spaceBeforePlaceHolder(OS);
+    break;
   case VectorKind::AltiVecPixel:
     OS << "__vector __pixel ";
     break;
@@ -746,6 +781,9 @@ void TypePrinter::printVectorAfter(const VectorType *T, raw_ostream &OS) {
 void TypePrinter::printDependentVectorBefore(
     const DependentVectorType *T, raw_ostream &OS) {
   switch (T->getVectorKind()) {
+  case VectorKind::PPCSPEVector:
+  case VectorKind::PPCSPEOpaque:
+    llvm_unreachable("the SPE vector types are never dependent");
   case VectorKind::AltiVecPixel:
     OS << "__vector __pixel ";
     break;

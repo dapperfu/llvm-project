@@ -11700,6 +11700,12 @@ def err_ppc_builtin_requires_abi : Error<
   "this builtin requires ABI -mabi=%0">;
 def err_ppc_invalid_use_mma_type : Error<
   "invalid use of PPC MMA type">;
+def err_ppc_spe_vector_operator : Error<
+  "operator '%0' cannot take an operand of SPE vector type %1">;
+def err_ppc_spe_opaque_init_list : Error<
+  "%0 cannot be initialized with an initializer list">;
+def err_ppc_spe_vector_cast : Error<
+  "cannot cast between SPE vector type %0 and %1">;
 def err_ppc_invalid_test_data_class_type : Error<
   "expected a 'float', 'double' or '__float128' for the first argument">;
 def err_ppc_invalid_arg_type : Error<

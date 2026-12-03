@@ -67,6 +67,7 @@ module Clang_Basic {
   textual header "clang/Basic/OpenCLImageTypes.def"
   textual header "clang/Basic/OpenMPKinds.def"
   textual header "clang/Basic/OperatorKinds.def"
+  textual header "clang/Basic/PPCSPETypes.def"
   textual header "clang/Basic/PPCTypes.def"
   textual header "clang/Basic/RISCVVTypes.def"
   textual header "clang/Basic/SPIRVTypes.def"

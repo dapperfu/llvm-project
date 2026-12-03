@@ -2706,6 +2706,11 @@ public:
   // its bool vectors.
   bool isPackedVectorBoolType(const ASTContext &ctx) const;
   bool isSubscriptableVectorType() const;
+  /// Whether this is one of the __ev64_*__ types of the PowerPC SPE2
+  /// programming interface, including __ev64_opaque__ (SPE2PIM 2.2.1).
+  bool isPPCSPEVectorType() const;
+  /// Whether this is __ev64_opaque__ (SPE2PIM 2.2.1).
+  bool isPPCSPEOpaqueType() const;
   bool isMatrixType() const;                    // Matrix type.
   bool isConstantMatrixType() const;            // Constant matrix type.
   bool isCooperativeMatrixType() const;         // Cooperative matrix type.
@@ -4293,7 +4298,15 @@ enum class VectorKind {
   RVVFixedLengthMaskRatio64,
   RVVFixedLengthMaskRatio64_1,
   RVVFixedLengthMaskRatio64_2,
-  RVVFixedLengthMaskRatio64_4
+  RVVFixedLengthMaskRatio64_4,
+
+  /// is one of the PowerPC SPE types __ev64_u8__ ... __ev64_fs__ of the SPE2
+  /// programming interface (SPE2PIM 2.2.1, Table 2-1)
+  PPCSPEVector,
+
+  /// is the PowerPC SPE type __ev64_opaque__, which converts implicitly to
+  /// and from the other SPE types (SPE2PIM 2.2.1, 2.2.3.2, 2.2.3.6)
+  PPCSPEOpaque
 };
 
 // The helpers below rely on the order of the RVV fixed-length kinds:

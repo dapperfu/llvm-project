@@ -417,6 +417,15 @@ bool SemaPPC::CheckPPCBuiltinFunctionCall(const TargetInfo &TI,
   llvm_unreachable("must return from switch");
 }
 
+bool SemaPPC::isSPEOpaqueConversion(QualType FromType, QualType ToType) {
+  // SPE2PIM 2.2.3.2: "The assignments a=o and o=a are allowed and have
+  // implicit casts", where o is an __ev64_opaque__ and a any __ev64_*__ type.
+  // Between two other __ev64_*__ types an explicit cast is required
+  // (SPE2PIM 2.2.3.6).
+  return FromType->isPPCSPEVectorType() && ToType->isPPCSPEVectorType() &&
+         (FromType->isPPCSPEOpaqueType() || ToType->isPPCSPEOpaqueType());
+}
+
 // Check if the given type is a non-pointer PPC MMA type. This function is used
 // in Sema to prevent invalid uses of restricted PPC MMA types.
 bool SemaPPC::CheckPPCMMAType(QualType Type, SourceLocation TypeLoc) {

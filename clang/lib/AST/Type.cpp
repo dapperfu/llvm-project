@@ -2836,6 +2836,17 @@ bool Type::isSVESizelessBuiltinType() const {
   return false;
 }
 
+bool Type::isPPCSPEVectorType() const {
+  const auto *VT = dyn_cast<VectorType>(CanonicalType);
+  return VT && (VT->getVectorKind() == VectorKind::PPCSPEVector ||
+                VT->getVectorKind() == VectorKind::PPCSPEOpaque);
+}
+
+bool Type::isPPCSPEOpaqueType() const {
+  const auto *VT = dyn_cast<VectorType>(CanonicalType);
+  return VT && VT->getVectorKind() == VectorKind::PPCSPEOpaque;
+}
+
 bool Type::isRVVSizelessBuiltinType() const {
   if (const BuiltinType *BT = getAs<BuiltinType>()) {
     switch (BT->getKind()) {

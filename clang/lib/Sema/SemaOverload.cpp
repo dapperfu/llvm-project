@@ -36,6 +36,7 @@
 #include "clang/Sema/SemaHLSL.h"
 #include "clang/Sema/SemaInternal.h"
 #include "clang/Sema/SemaObjC.h"
+#include "clang/Sema/SemaPPC.h"
 #include "clang/Sema/SemaProxy.h"
 #include "clang/Sema/Template.h"
 #include "clang/Sema/TemplateDeduction.h"
@@ -2321,6 +2322,13 @@ static bool IsVectorConversion(Sema &S, QualType FromType, QualType ToType,
       return true;
     }
 
+  // __ev64_opaque__ converts to and from the other SPE vector types
+  // (SPE2PIM 2.2.3.2).
+  if (S.PPC().isSPEOpaqueConversion(FromType, ToType)) {
+    ICK = ICK_Vector_Conversion;
+    return true;
+  }
+
   // We can perform the conversion between vector types in the following cases:
   // 1)vector types are equivalent AltiVec and GCC vector types
   // 2)lax vector conversions are permitted and the vector types are of the
@@ -3245,8 +3253,11 @@ bool Sema::IsPointerConversion(Expr *From, QualType FromType, QualType ToType,
     return true;
   }
 
+  // Pointers to __ev64_opaque__ convert to and from pointers to the other SPE
+  // vector types (SPE2PIM 2.2.3.6).
   if (FromPointeeType->isVectorType() && ToPointeeType->isVectorType() &&
-      Context.areCompatibleVectorTypes(FromPointeeType, ToPointeeType)) {
+      (Context.areCompatibleVectorTypes(FromPointeeType, ToPointeeType) ||
+       PPC().isSPEOpaqueConversion(FromPointeeType, ToPointeeType))) {
     ConvertedType = BuildSimilarlyQualifiedPointerType(FromTypePtr,
                                                        ToPointeeType,
                                                        ToType, Context);

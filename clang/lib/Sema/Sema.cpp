@@ -554,6 +554,16 @@ void Sema::Initialize() {
 #include "clang/Basic/AArch64ACLETypes.def"
   }
 
+  // The __ev64_*__ types of the SPE2 programming interface (SPE2PIM 2.2.1,
+  // Table 2-1), which needs no include file for them (SPE2PIM 2.2.5).
+  if (Context.getTargetInfo().getTriple().isPPC() &&
+      Context.getTargetInfo().hasFeature("spe")) {
+#define PPC_SPE_VECTOR_TYPE(Name, ElemType, NumElts, Kind)                     \
+  addImplicitTypedef(#Name, Context.getVectorType(Context.ElemType, NumElts,   \
+                                                  VectorKind::Kind));
+#include "clang/Basic/PPCSPETypes.def"
+  }
+
   if (Context.getTargetInfo().getTriple().isPPC64()) {
 #define PPC_VECTOR_MMA_TYPE(Name, Id, Size) \
       addImplicitTypedef(#Name, Context.Id##Ty);

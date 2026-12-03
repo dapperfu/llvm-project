@@ -1928,6 +1928,18 @@ void InitListChecker::CheckVectorType(const InitializedEntity &Entity,
   unsigned numEltsInit = 0;
   QualType elementType = VT->getElementType();
 
+  // SPE2PIM 2.2.4.1: "The __ev64_opaque__ type is the only __ev64_*__ type
+  // that cannot be initialized" with the C99 array initialization syntax. It
+  // can still be copy-initialized from another __ev64_*__ value (2.2.3.2).
+  if (VT->getVectorKind() == VectorKind::PPCSPEOpaque) {
+    if (!VerifyOnly)
+      SemaRef.Diag(IList->getBeginLoc(), diag::err_ppc_spe_opaque_init_list)
+          << DeclType << IList->getSourceRange();
+    hadError = true;
+    Index = IList->getNumInits();
+    return;
+  }
+
   if (Index >= IList->getNumInits()) {
     // Make sure the element type can be value-initialized.
     CheckEmptyInitializable(

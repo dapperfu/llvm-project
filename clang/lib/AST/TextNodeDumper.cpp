@@ -2176,6 +2176,12 @@ void TextNodeDumper::VisitVectorType(const VectorType *T) {
                : " fixed-length rvv data vector lmul ")
        << getRVVFixedLengthString(T->getVectorKind());
     break;
+  case VectorKind::PPCSPEVector:
+    OS << " ppc spe";
+    break;
+  case VectorKind::PPCSPEOpaque:
+    OS << " ppc spe opaque";
+    break;
   }
   OS << " " << T->getNumElements();
 }

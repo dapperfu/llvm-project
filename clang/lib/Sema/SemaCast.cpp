@@ -2489,8 +2489,11 @@ static TryCastResult TryReinterpretCast(Sema &Self, ExprResult &SrcExpr,
       }
     }
 
-    // Otherwise, pick a reasonable diagnostic.
-    if (!destIsVector)
+    // Otherwise, pick a reasonable diagnostic. An SPE vector type converts
+    // only to another SPE vector type, whatever the size (SPE2PIM 2.2.3.6).
+    if (SrcType->isPPCSPEVectorType() || DestType->isPPCSPEVectorType())
+      msg = diag::err_bad_cxx_cast_generic;
+    else if (!destIsVector)
       msg = diag::err_bad_cxx_cast_vector_to_scalar_different_size;
     else if (!srcIsVector)
       msg = diag::err_bad_cxx_cast_scalar_to_vector_different_size;

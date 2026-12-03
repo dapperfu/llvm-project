@@ -45,6 +45,12 @@ public:
 
   bool CheckPPCMMAType(QualType Type, SourceLocation TypeLoc);
 
+  /// Whether a value of type \p FromType converts implicitly to \p ToType by
+  /// the rule for __ev64_opaque__: it converts to and from every other
+  /// __ev64_*__ type (SPE2PIM 2.2.3.2, 2.2.3.6). Applied to pointee types, the
+  /// same rule gives the pointer conversions of SPE2PIM 2.2.3.6.
+  bool isSPEOpaqueConversion(QualType FromType, QualType ToType);
+
   // Customized Sema Checking for VSX builtins that have the following
   // signature: vector [...] builtinName(vector [...], vector [...], const int);
   // Which takes the same type of vectors (any legal vector type) for the first

@@ -1,0 +1,40 @@
+//===-- PPCSPETypes.def - PowerPC SPE vector types --------------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// The 64-bit vector types of the PowerPC SPE and SPE2 programming interface,
+// "Enhanced Signal Processing Extension and Embedded Floating-Point Version 2
+// Auxiliary Processing Units Programming Interface Manual" (SPE2PIM),
+// Rev. 1.0-2, 2.2.1, Table 2-1. They are predeclared when SPE is enabled;
+// SPE2PIM 2.2.5 does not require an include file for them.
+//
+// PPC_SPE_VECTOR_TYPE(Name, ElemType, NumElts, Kind)
+//   Name     - the type name of Table 2-1
+//   ElemType - the ASTContext member of the element type
+//   NumElts  - the number of elements in the 8 bytes (SPE2PIM 2.2.3.1)
+//   Kind     - PPCSPEVector, or PPCSPEOpaque for __ev64_opaque__
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef PPC_SPE_VECTOR_TYPE
+#define PPC_SPE_VECTOR_TYPE(Name, ElemType, NumElts, Kind)
+#endif
+
+PPC_SPE_VECTOR_TYPE(__ev64_u8__, UnsignedCharTy, 8, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_s8__, SignedCharTy, 8, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_u16__, UnsignedShortTy, 4, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_s16__, ShortTy, 4, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_u32__, UnsignedIntTy, 2, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_s32__, IntTy, 2, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_u64__, UnsignedLongLongTy, 1, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_s64__, LongLongTy, 1, PPCSPEVector)
+PPC_SPE_VECTOR_TYPE(__ev64_fs__, FloatTy, 2, PPCSPEVector)
+// "Any of the above" (Table 2-1). Its element type only fixes its size; it is
+// never accessed element by element.
+PPC_SPE_VECTOR_TYPE(__ev64_opaque__, IntTy, 2, PPCSPEOpaque)
+
+#undef PPC_SPE_VECTOR_TYPE

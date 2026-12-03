@@ -63,6 +63,7 @@
 #include "clang/Sema/SemaObjC.h"
 #include "clang/Sema/SemaOpenCL.h"
 #include "clang/Sema/SemaOpenMP.h"
+#include "clang/Sema/SemaPPC.h"
 #include "clang/Sema/SemaProxy.h"
 #include "clang/Sema/SemaPseudoObject.h"
 #include "clang/Sema/Template.h"
@@ -5575,6 +5576,14 @@ Sema::CreateBuiltinArraySubscriptExpr(Expr *Base, SourceLocation LLoc,
   ExprValueKind VK = VK_LValue;
   ExprObjectKind OK = OK_Ordinary;
 
+  // SPE2PIM 2.2.3: of the C operators only those in 2.2.3.1-2.2.3.6 take an
+  // __ev64_*__ value, and [] is not one of them; the __ev_get_* and
+  // __ev_set_* intrinsics (SPE2PIM 4.1.3, 4.1.4) access the elements.
+  for (const Expr *Op : {LHSExp, RHSExp})
+    if (Op->getType()->isPPCSPEVectorType())
+      return ExprError(Diag(LLoc, diag::err_ppc_spe_vector_operator)
+                       << "[]" << Op->getType() << Op->getSourceRange());
+
   // Per C++ core issue 1213, the result is an xvalue if either operand is
   // a non-lvalue array, and an lvalue otherwise.
   if (getLangOpts().CPlusPlus11) {
@@ -8306,6 +8315,16 @@ bool Sema::anyAltivecTypes(QualType SrcTy, QualType DestTy) {
 bool Sema::areLaxCompatibleVectorTypes(QualType srcTy, QualType destTy) {
   assert(destTy->isVectorType() || srcTy->isVectorType());
 
+  // SPE2PIM 2.2.3.6: "Normal C casts provide casts from one __ev64_*__ type to
+  // another", but "casting between __ev64_*__ types and existing types is not
+  // allowed". All __ev64_*__ types are 8 bytes (SPE2PIM 2.2.3.1). A cast to
+  // or from the equivalent GCC vector is allowed, as the implicit conversion
+  // is (ASTContext::areCompatibleVectorTypes).
+  if (srcTy->isPPCSPEVectorType() || destTy->isPPCSPEVectorType())
+    return (srcTy->isPPCSPEVectorType() && destTy->isPPCSPEVectorType()) ||
+           (srcTy->isVectorType() && destTy->isVectorType() &&
+            Context.areCompatibleVectorTypes(srcTy, destTy));
+
   // Disallow lax conversions between scalars and ExtVectors (these
   // conversions are allowed for other vector types because common headers
   // depend on them).  Most scalar OP ExtVector cases are handled by the
@@ -8319,6 +8338,12 @@ bool Sema::areLaxCompatibleVectorTypes(QualType srcTy, QualType destTy) {
 
 bool Sema::isLaxVectorConversion(QualType srcTy, QualType destTy) {
   assert(destTy->isVectorType() || srcTy->isVectorType());
+
+  // SPE2PIM 2.2.3.2: an __ev64_*__ value is assigned only to the same type,
+  // whatever -flax-vector-conversions says. __ev64_opaque__ has its own rule
+  // (SemaPPC::isSPEOpaqueConversion).
+  if (srcTy->isPPCSPEVectorType() || destTy->isPPCSPEVectorType())
+    return false;
 
   switch (Context.getLangOpts().getLaxVectorConversions()) {
   case LangOptions::LaxVectorConversionKind::None:
@@ -8390,6 +8415,19 @@ bool Sema::CheckCoopMatrixCast(SourceRange R, QualType DestTy, QualType SrcTy,
 bool Sema::CheckVectorCast(SourceRange R, QualType VectorTy, QualType Ty,
                            CastKind &Kind) {
   assert(VectorTy->isVectorType() && "Not a vector type!");
+
+  // SPE2PIM 2.2.3.6: an __ev64_*__ type casts only to another __ev64_*__ type
+  // (see areLaxCompatibleVectorTypes).
+  if (VectorTy->isPPCSPEVectorType() || Ty->isPPCSPEVectorType()) {
+    if (!areLaxCompatibleVectorTypes(Ty, VectorTy)) {
+      bool VectorIsSPE = VectorTy->isPPCSPEVectorType();
+      return Diag(R.getBegin(), diag::err_ppc_spe_vector_cast)
+             << (VectorIsSPE ? VectorTy : Ty) << (VectorIsSPE ? Ty : VectorTy)
+             << R;
+    }
+    Kind = CK_BitCast;
+    return false;
+  }
 
   if (Ty->isVectorType() || Ty->isIntegralType(Context)) {
     if (!areLaxCompatibleVectorTypes(Ty, VectorTy))
@@ -9799,6 +9837,11 @@ static AssignConvertType checkPointerTypesForAssignment(Sema &S,
     }
   }
 
+  // Pointers to __ev64_opaque__ convert to and from pointers to the other
+  // SPE vector types (SPE2PIM 2.2.3.6).
+  if (S.PPC().isSPEOpaqueConversion(rtrans, ltrans))
+    return ConvTy;
+
   if (!S.Context.typesAreCompatible(ltrans, rtrans)) {
     // Check if the pointee types are compatible ignoring the sign.
     // We explicitly check for char so that we catch "char" vs
@@ -10138,6 +10181,13 @@ AssignConvertType Sema::CheckAssignmentConstraints(QualType LHSType,
   // Conversions to or from vector type.
   if (LHSType->isVectorType() || RHSType->isVectorType()) {
     if (LHSType->isVectorType() && RHSType->isVectorType()) {
+      // __ev64_opaque__ converts to and from the other SPE vector types
+      // (SPE2PIM 2.2.3.2). No bits change.
+      if (PPC().isSPEOpaqueConversion(RHSType, LHSType)) {
+        Kind = CK_BitCast;
+        return AssignConvertType::Compatible;
+      }
+
       // Allow assignments of an AltiVec vector type to an equivalent GCC
       // vector type and vice versa
       if (Context.areCompatibleVectorTypes(LHSType, RHSType)) {
@@ -16156,6 +16206,18 @@ ExprResult Sema::CreateBuiltinBinOp(SourceLocation OpLoc,
   if (!LHS.isUsable() || !RHS.isUsable())
     return ExprError();
 
+  // SPE2PIM 2.2.3: "Most C/C++ operators do not permit any of their arguments
+  // to be one of the __ev64_*__ types." Of the binary operators only
+  // assignment (2.2.3.2) takes one; the comma operator does not operate on its
+  // operands. The SPE2 operations are intrinsics (SPE2PIM 2.2.4.2).
+  if (Opc != BO_Assign && Opc != BO_Comma)
+    for (const Expr *E : {LHSExpr, RHSExpr})
+      if (E->getType()->isPPCSPEVectorType())
+        return ExprError(Diag(OpLoc, diag::err_ppc_spe_vector_operator)
+                         << BinaryOperator::getOpcodeStr(Opc) << E->getType()
+                         << LHSExpr->getSourceRange()
+                         << RHSExpr->getSourceRange());
+
   if (getLangOpts().OpenCL) {
     QualType LHSTy = LHSExpr->getType();
     QualType RHSTy = RHSExpr->getType();
@@ -16872,6 +16934,14 @@ ExprResult Sema::CreateBuiltinUnaryOp(SourceLocation OpLoc,
                        << Input.get()->getSourceRange());
     }
   }
+
+  // SPE2PIM 2.2.3.3: '&' is the one unary operator that takes an __ev64_*__
+  // value (2.2.3); '__extension__' is not an operation on its operand.
+  if (Opc != UO_AddrOf && Opc != UO_Extension &&
+      InputExpr->getType()->isPPCSPEVectorType())
+    return ExprError(Diag(OpLoc, diag::err_ppc_spe_vector_operator)
+                     << UnaryOperator::getOpcodeStr(Opc) << InputExpr->getType()
+                     << InputExpr->getSourceRange());
 
   if (getLangOpts().HLSL && OpLoc.isValid()) {
     if (Opc == UO_AddrOf)
