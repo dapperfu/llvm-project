@@ -16,7 +16,8 @@ ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${1:-$(mktemp -d)}
 BUILD=$(cd "${2:-$ROOT/build-e200}" && pwd)
 GCC_BIN=${GCC_BIN:-$ROOT/S32DS/build_tools/powerpc-eabivle-4_9/bin}
-CHECK=(python3 "$HERE/../e200_image_check.py" --llvm-bin "$BUILD/bin")
+CHECK=(python3 "$HERE/../e200_image_check.py" --llvm-bin "$BUILD/bin"
+       --mcpu=e200z4)
 CFLAGS=(-mcpu=e200z4 -mvle -O2 -ffreestanding)
 REGIONS=(--flash flash=0x00FC0000:256K --ram ram=0x40000000:64K)
 status=0

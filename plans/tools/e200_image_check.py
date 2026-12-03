@@ -2,17 +2,20 @@
 r"""Check e200 ELF images before flashing, and compare a GCC-linked image with
 an LLVM-linked image of the same program.
 
-  smoke ELF [--map MAP] [--hex FILE] [--flash A:S] [--ram A:S]
+  smoke ELF [--map MAP] [--hex FILE]... [--flash A:S] [--ram A:S]
       Pre-flash checks of one image:
       - ELF header and entry point
       - PT_LOAD segments: overlaps, PF_PPC_VLE [VLEPIM 2.2.2]
-      - load addresses inside flash, copy-down (.data) load addresses
+      - load addresses inside flash (adjacent regions, such as an RCHW
+        region and a reset vector region, count as one), copy-down (.data)
+        load addresses
       - boot header (RCHW) and reset vector
       - stack pointer and small-data base registers set by the startup code
+        before its first call, following it across its labels
         [PPCEABI pp. 5-6, 11]
       - every instruction decodes
       - the linker map agrees with the ELF
-      - the Intel HEX or S-record file holds exactly the ELF load image.
+      - each Intel HEX or S-record file holds exactly the ELF load image.
         Without --hex, llvm-objcopy makes one, so the ELF-to-hex step is
         checked too.
 
@@ -20,19 +23,27 @@ an LLVM-linked image of the same program.
       Compares the startup of two images: entry, boot header, startup
       sections, the startup code instruction by instruction (address operands
       compared by symbol), what the symbols it uses stand for (start(.data),
-      lma(.data), end(ram), ...), and the input sections the two maps place
-      in the startup sections.
+      lma(.data), end(ram), ...), the input sections the two maps place
+      in the startup sections, and the objects whose data the startup copies
+      or clears (GCC's crtbegin.o .bss and libgcc's __eabi .got2, say).
 
   opcodes A_ELF B_ELF [--function F]
       Compares the instructions of two images (for example the VLE builds of
       GCC and clang): totals, 16-bit and 32-bit instructions, VLE and shared
       Book E instructions, mnemonics by count, and each common function.
+      The padding after each sized function is counted apart.
 
 The tools are LLVM's: llvm-readobj (JSON output) reads the ELF, llvm-objdump
 disassembles it (VLE per SHF_PPC_VLE section, with the addresses that
 lis/addi and e_lis/e_add16i pairs build), and llvm-objcopy writes the hex.
 They come from --llvm-bin, $LLVM_BIN, build-e200/bin or PATH. No GNU tool is
 used. Maps from GNU ld (-Map) and ld.lld (-Map) are both read.
+
+--mcpu (and --mattr) go to llvm-objdump. Without them it decodes only the
+instructions every core has: the e200z4/z7 e_lmv*/e_stmv* that interrupt
+prologues use, dnh and SPE/EFPU2 do not decode. Pass the board's core, for
+example --mcpu=e200z4 for the MPC5744P; an instruction that core does not
+have is then a decode error.
 
 Each finding is printed as "error:", "warning:" or "note:" with a check name.
 The exit status is 1 when there is an error (or a warning, with --werror), so
@@ -81,6 +92,11 @@ BOOT_SECTIONS = ('.rchw', '.RCHW', '.boot_header', '.bh', '.bam_bootarea',
                  '.boot', '.bootheader')
 BOOT_SYMBOLS = ('__rchw', 'RCHW', '_rchw', 'rchw', 'boot_header',
                 '__boot_header', '_boot_header', 'BOOT_HEADER')
+# Tables that object files mark writable (SHF_WRITE) for dynamic linking but
+# that nothing writes in a static image, so linker scripts put them in flash.
+WRITABLE_TABLES = ('.ctors', '.dtors', '.preinit_array', '.init_array',
+                   '.fini_array', '.eh_frame', '.gcc_except_table', '.jcr',
+                   '.tm_clone_table')
 STARTUP_NAME = re.compile(
     r'rchw|boot|bam|startup|reset|crt0|vector|ivor|exception|intc|^\.init',
     re.IGNORECASE)
@@ -149,7 +165,8 @@ def ranges_text(ranges, limit=4):
 # ---------------------------------------------------------------------------
 
 class Tools:
-    def __init__(self, bindir):
+    def __init__(self, bindir, mcpu=None, mattr=None):
+        self.mcpu, self.mattr = mcpu, mattr
         root = os.path.dirname(os.path.dirname(os.path.dirname(
             os.path.abspath(__file__))))
         given = bindir or os.environ.get('LLVM_BIN')
@@ -275,6 +292,8 @@ class Image:
         counts = Counter(sym.name for sym in self.symbols)
         self.unique = {n for n, k in counts.items() if k == 1}
         self._disasm = None
+        self._funcs = None
+        self._code = None
         self.regions = []
 
     def add_map(self, mp):
@@ -369,7 +388,8 @@ class Image:
                 r.add(f'end({name})')
         for name in self.names_at(addr):
             sym = self.sym.get(name)
-            if sym and sym.type in ('Function', 'Object'):
+            if sym and (sym.type in ('Function', 'Object') or
+                        self.is_code_label(sym)):
                 r.add(name)
         if not r:
             sym = self.containing_symbol(addr)
@@ -377,10 +397,36 @@ class Image:
                 r.add(f'{sym.name}+{addr - sym.value:#x}')
         return r
 
+    def is_code_label(self, sym):
+        """An assembler label in code, such as an interrupt handler written
+        without .type and .size."""
+        s = self.by_name.get(sym.section)
+        return bool(s and s.exec)
+
     def disassembly(self):
         if self._disasm is None:
             self._disasm = disassemble(self)
         return self._disasm
+
+    def functions(self):
+        """disassembly() without the padding after each sized function (the
+        se_illegal that ld.lld fills VLE alignment gaps with, say)."""
+        if self._funcs is None:
+            ends = {(s.name, s.value): s.value + s.size for s in self.symbols
+                    if s.type == 'Function' and s.size}
+            self._funcs = {}
+            for f, insns in self.disassembly().items():
+                end = ends.get((f, insns[0].addr)) if insns else None
+                self._funcs[f] = [i for i in insns
+                                  if end is None or i.addr < end]
+        return self._funcs
+
+    def code(self):
+        """Every instruction in address order, across labels."""
+        if self._code is None:
+            self._code = sorted((i for insns in self.disassembly().values()
+                                 for i in insns), key=lambda i: i.addr)
+        return self._code
 
 
 # ---------------------------------------------------------------------------
@@ -404,8 +450,11 @@ REF_RE = re.compile(r'#\s*0x([0-9a-f]+)')
 
 def disassemble(image):
     """Returns {function: [Insn]} for every executable section."""
-    out = image.tools.run('llvm-objdump', '-d', '--no-print-imm-hex',
-                          image.path)
+    tools = image.tools
+    opts = [f'--mcpu={tools.mcpu}'] if tools.mcpu else []
+    opts += [f'--mattr={tools.mattr}'] if tools.mattr else []
+    out = tools.run('llvm-objdump', '-d', '--no-print-imm-hex', *opts,
+                    image.path)
     funcs = defaultdict(list)
     section = func = None
     for line in out.splitlines():
@@ -749,7 +798,14 @@ def parse_region(text, kind):
 
 
 def in_regions(regions, start, end):
-    return any(o <= start and end <= o + l for _, o, l, _ in regions)
+    """Whether start..end lies in the union of the regions. Adjacent regions
+    count as one: an RCHW region followed by a reset vector region holds the
+    8 bytes that cross from one to the other."""
+    pos = start
+    for lo, hi in sorted((o, o + l) for _, o, l, _ in regions):
+        if lo <= pos < hi:
+            pos = hi
+    return pos >= end
 
 
 def classify_regions(regions):
@@ -798,21 +854,52 @@ STOP = {'e_b', 'se_b', 'b', 'ba', 'e_bl', 'se_bl', 'bl', 'bla', 'se_blr',
         'se_rfi', 'rfi', 'se_illegal'}
 
 
-def startup_registers(image, func):
-    """Values the entry function gives r1, r2 and r13 before its first call
-    or unconditional branch, from the addresses llvm-objdump prints after the
-    low halves."""
-    regs = {}
-    for i in image.disassembly().get(func, []):
+UNCONDITIONAL = {'e_b', 'se_b', 'b', 'ba'}
+
+
+def startup_path(image):
+    """The instructions the entry runs before its first call: from the entry
+    in address order, across the labels of the startup code (sram_loop,
+    bss_Init_end, ...) and through forward unconditional branches, up to the
+    first call, return or backward branch. Returns (path, the instruction
+    that ended it or None)."""
+    code = image.code()
+    addrs = [i.addr for i in code]
+    k = bisect.bisect_left(addrs, image.entry)
+    path, seen = [], set()
+    while k < len(code) and addrs[k] not in seen:
+        i = code[k]
+        seen.add(i.addr)
+        if i.mnemonic in UNCONDITIONAL and i.target is not None and \
+                i.target > i.addr:
+            k = bisect.bisect_left(addrs, i.target)
+            if k == len(code) or addrs[k] != i.target:
+                return path, i
+            continue
         if i.mnemonic in STOP:
+            return path, i
+        path.append(i)
+        k += 1
+        if k < len(code) and (code[k].section != i.section or
+                              addrs[k] != i.addr + i.size):
             break
+    return path, None
+
+
+def startup_registers(image):
+    """{register: (value, label)} for the registers the startup path sets
+    to an address, from the addresses llvm-objdump prints after the low
+    halves, and the instruction that ended the path."""
+    path, stop = startup_path(image)
+    regs = {}
+    for i in path:
         ops = split_operands(i.operands)
         if i.mnemonic in LOW_HALF and i.ref is not None and ops:
             try:
-                regs[int(ops[0])] = i.ref
+                regs[int(ops[0])] = (i.ref, i.func)
             except ValueError:
                 pass
-    return regs
+    return regs, stop
 
 
 def entry_function(image):
@@ -914,8 +1001,15 @@ def check_regions(image, flash, ram, r):
             continue
         if (s.write or s.nobits) and ram and not in_regions(ram, s.addr,
                                                             s.end):
-            r.error(c, f'{s.name} ({hx(s.addr)}-{hx(s.end)}) is writable but '
-                       'outside RAM')
+            if s.name in WRITABLE_TABLES and not s.nobits and flash and \
+                    in_regions(flash, s.addr, s.end):
+                r.note(c, f'{s.name} ({hx(s.addr)}-{hx(s.end)}) is writable '
+                          'but in flash: its input sections (GCC\'s crtbegin '
+                          'and crtend, for one) are writable for dynamic '
+                          'linking, and a static image only reads it')
+            else:
+                r.error(c, f'{s.name} ({hx(s.addr)}-{hx(s.end)}) is writable '
+                           'but outside RAM')
         if not s.write and not s.nobits and flash and not in_regions(
                 flash, s.lma, s.lma + s.size):
             r.error(c, f'{s.name} ({hx(s.lma)}) is read-only but outside '
@@ -994,12 +1088,14 @@ def check_startup_registers(image, ram, r):
     if not func:
         r.warning(c, 'cannot disassemble the entry function')
         return
-    regs = startup_registers(image, func)
-    sp = regs.get(1)
+    regs, stop = startup_registers(image)
+    sp, sp_where = regs.get(1, (None, None))
     if sp is None:
-        r.warning(c, f'{func} does not set r1 before its first call')
+        at = (f' ({hx(stop.addr)} <{stop.func}>: {stop.text()})'
+              if stop else '')
+        r.warning(c, f'{func} does not set r1 before its first call{at}')
     else:
-        msg = f'r1 = {hx(sp)} <{image.symbolize(sp)}>'
+        msg = f'r1 = {hx(sp)} <{image.symbolize(sp)}> (set in {sp_where})'
         errors = r.counts['error']
         if sp % 8:
             r.error(c, msg + ': the EABI stack is 8-byte aligned '
@@ -1016,8 +1112,7 @@ def check_startup_registers(image, ram, r):
                    if n in image.by_name and image.by_name[n].size]
         sym = image.sym.get(base)
         uses = base_register_uses(image, reg)
-        val = regs.get(reg)
-        where = func
+        val, where = regs.get(reg, (None, func))
         if val is None:
             # The startup may leave it to a callee, as GCC's __eabi does.
             setters = register_setters(image, reg)
@@ -1084,19 +1179,34 @@ def base_register_uses(image, reg):
     return out
 
 
+def mcpu_hint(tools):
+    if tools.mcpu:
+        return f' for --mcpu={tools.mcpu}'
+    return ('; without --mcpu, core-specific instructions (e_lmv*/e_stmv*, '
+            'dnh, SPE, EFPU2) do not decode: pass the core, e.g. '
+            '--mcpu=e200z4')
+
+
 def check_decode(image, r):
     c = 'decode'
     unknown, padding = [], []
     count = 0
     funcs = [sym for sym in image.symbols if sym.type == 'Function' and
              sym.size]
-    for insns in image.disassembly().values():
-        for i in insns:
+    sized = {f.name for f in funcs}
+    for label, insns in image.disassembly().items():
+        last = max((k for k, i in enumerate(insns)
+                    if i.mnemonic != '<unknown>'), default=-1)
+        for k, i in enumerate(insns):
             count += 1
             if i.mnemonic != '<unknown>':
                 continue
-            # Bytes after the end of a sized function are padding.
+            # Bytes after the end of a sized function are padding. Under an
+            # assembler label without a size (an interrupt prologue, say),
+            # only the words after its last instruction are.
             inside = any(f.value <= i.addr < f.value + f.size for f in funcs)
+            if not inside and label not in sized:
+                inside = k < last
             (unknown if inside or not funcs else padding).append(i)
     for s in image.alloc_sections():
         if s.exec and s.size and (s.addr % (2 if s.vle else 4) or
@@ -1105,9 +1215,11 @@ def check_decode(image, r):
                        f'address {hx(s.addr)} and size {s.size:#x}, not '
                        f'{2 if s.vle else 4}-byte multiples')
     if unknown:
-        where = ', '.join(f'{hx(i.addr)} <{i.func}>' for i in unknown[:5])
+        where = ', '.join(f'{hx(i.addr)} <{i.func}>: {i.raw}'
+                          for i in unknown[:5])
         r.error(c, f'{len(unknown)} of {count} instruction words inside '
-                   f'functions do not decode: {where}')
+                   f'functions do not decode: {where}' +
+                   mcpu_hint(image.tools))
     if padding:
         fills = Counter(i.raw[:4] for i in padding)
         where = ', '.join(f'{hx(i.addr)} <{i.func}>' for i in padding[:3])
@@ -1157,9 +1269,13 @@ def check_map(image, mp, r):
 
 
 def check_hex(image, args, flash, r):
+    for path in args.hex or [None]:
+        check_hex_file(image, args, path, flash, r)
+
+
+def check_hex_file(image, args, path, flash, r):
     c = 'hex'
     tmp = None
-    path = args.hex
     if not path:
         tmp = tempfile.mkdtemp(prefix='e200-image-check-')
         path = os.path.join(tmp, 'image.' + args.hex_format)
@@ -1175,7 +1291,7 @@ def check_hex(image, args, flash, r):
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
-    src = args.hex or f'llvm-objcopy -O {args.hex_format}'
+    src = path if not tmp else f'llvm-objcopy -O {args.hex_format}'
     _, overlaps = mem.runs()
     if overlaps:
         r.error(c, f'{src}: records overwrite each other at '
@@ -1328,7 +1444,7 @@ def cmd_startup(args, tools):
             r.ok('sections', line)
 
     r.section('startup code')
-    funcs_a, funcs_b = a.disassembly(), b.disassembly()
+    funcs_a, funcs_b = a.functions(), b.functions()
     referenced = {}
     for func in sorted(set(funcs_a) & set(funcs_b)):
         ia, ib = funcs_a[func], funcs_b[func]
@@ -1390,6 +1506,37 @@ def cmd_startup(args, tools):
                 o, s, size = key
                 r.warning('map', f'{name}: {o}({s}) {size:#x} bytes: {A} '
                                  f'{ia[key]}x, {B} {ib[key]}x')
+
+    # What the copy-down and zeroing loops cover differs when one toolchain
+    # links more data: GCC's crtbegin.o .bss and libgcc's __eabi .got2, say.
+    r.section('map: input sections of the data the startup copies or clears')
+    data = sorted({s.name for img in (a, b) for s in img.alloc_sections()
+                   if s.size and (s.write or s.nobits) and
+                   s.name not in WRITABLE_TABLES} - set(names))
+    for name in data:
+        oa, ob = Counter(), Counter()
+        for mp, c in ((ma, oa), (mb, ob)):
+            for out, _, f, _, size in mp.inputs:
+                if out == name and size:
+                    c[object_key(f)] += size
+        if not oa and not ob:
+            continue
+        if oa == ob:
+            r.ok('map', f'{name}: same inputs ({len(oa)} object(s), '
+                        f'{sum(oa.values())} bytes)')
+            continue
+        parts = []
+        for label, mine, other in ((A, oa, ob), (B, ob, oa)):
+            only = [f'{o} {n:#x}' for o, n in sorted(mine.items())
+                    if o not in other]
+            if only:
+                parts.append(f'only in {label}: {", ".join(only)}')
+        sizes = [f'{o} {oa[o]:#x}/{ob[o]:#x}' for o in sorted(oa)
+                 if o in ob and oa[o] != ob[o]]
+        if sizes:
+            parts.append(f'sizes {A}/{B}: {", ".join(sizes)}')
+        r.note('map', f'{name}: {A} {sum(oa.values()):#x} bytes, {B} '
+                      f'{sum(ob.values()):#x} bytes; ' + '; '.join(parts))
     for img, mp in ((a, ma), (b, mb)):
         check_map(img, mp, r)
     return r.summary(args.werror)
@@ -1406,6 +1553,26 @@ def high_half_value(insn):
         return (int(split_operands(insn.operands)[-1], 0) << 16) & 0xFFFFFFFF
     except (ValueError, IndexError):
         return None
+
+
+def addend(insn):
+    """The constant an addi form adds to the address already in its
+    register (rD = rA), or None."""
+    ops = split_operands(insn.operands)
+    try:
+        if insn.mnemonic in ('se_addi', 'se_subi') and len(ops) == 2:
+            v = int(ops[1], 0)
+            return -v if insn.mnemonic == 'se_subi' else v
+        if insn.mnemonic in ('e_addi', 'e_add16i', 'addi') and \
+                len(ops) == 3 and ops[0] == ops[1]:
+            return int(ops[2], 0)
+    except ValueError:
+        pass
+    return None
+
+
+def describe(img, addr):
+    return ', '.join(sorted(img.roles(addr))) or img.symbolize(addr)
 
 
 def compare_function(func, a, ia, b, ib, r, referenced, show_diff):
@@ -1462,6 +1629,17 @@ def compare_function(func, a, ia, b, ib, r, referenced, show_diff):
                     symbolic += 1
                     note_refs(x.ref, y.ref)
                     continue
+                # An offset from an address already in the register, such as
+                # e_subi r10, r10, 1 before a copy loop: compare what the
+                # register held.
+                da, db = addend(x), addend(y)
+                if da is not None and da == db:
+                    va = (x.ref - da) & 0xFFFFFFFF
+                    vb = (y.ref - db) & 0xFFFFFFFF
+                    if same_place(a, va, b, vb):
+                        symbolic += 1
+                        note_refs(va, vb)
+                        continue
                 problems.append(('address', [x], [y]))
                 continue
             problems.append(('encoding', [x], [y]))
@@ -1469,9 +1647,14 @@ def compare_function(func, a, ia, b, ib, r, referenced, show_diff):
         r.ok('code', f'{func}: {len(ia)} instruction(s) match'
                      + (f' ({symbolic} through symbols)' if symbolic else ''))
         return
+    def show(img, insns, tag):
+        return '; '.join(
+            f'{hx(i.addr)} {i.text()}' +
+            (f' = {hx(i.ref)} ({describe(img, i.ref)})'
+             if tag == 'address' else '') for i in insns) or '-'
+
     for tag, xs, ys in problems[:8]:
-        left = '; '.join(f'{hx(i.addr)} {i.text()}' for i in xs) or '-'
-        right = '; '.join(f'{hx(i.addr)} {i.text()}' for i in ys) or '-'
+        left, right = show(a, xs, tag), show(b, ys, tag)
         r.error('code', f'{func}: {tag}: {a.label} [{left}] vs {b.label} '
                         f'[{right}]')
     if len(problems) > 8:
@@ -1491,10 +1674,12 @@ def is_vle_mnemonic(m):
 
 
 def code_stats(img):
-    funcs = img.disassembly()
+    funcs = img.functions()
     vle_secs = {s.name for s in img.sections if s.vle}
     st = Counter()
     mn = Counter()
+    st['padding'] = sum(i.size for i in img.code()) - sum(
+        i.size for insns in funcs.values() for i in insns)
     for insns in funcs.values():
         for i in insns:
             mn[i.mnemonic] += 1
@@ -1523,7 +1708,8 @@ def cmd_opcodes(args, tools):
             ('16-bit VLE (se_)', 'vle16'), ('32-bit VLE (e_)', 'vle32'),
             ('Book E shared with VLE, in VLE sections', 'shared'),
             ('Book E, in Book E sections', 'booke'),
-            ('undecodable words', 'unknown')]
+            ('undecodable words', 'unknown'),
+            ('padding bytes after functions', 'padding')]
     w = max(len(t) for t, _ in rows)
     print(f'  {"":{w}}  {A:>10}  {B:>10}')
     for title, key in rows:
@@ -1531,7 +1717,7 @@ def cmd_opcodes(args, tools):
     for img, st in ((a, sa), (b, sb)):
         if st['unknown']:
             r.warning('decode', f'{img.label}: {st["unknown"]} words do not '
-                                'decode')
+                                'decode' + mcpu_hint(tools))
 
     r.heading('mnemonics')
     allm = sorted(set(mna) | set(mnb),
@@ -1593,6 +1779,9 @@ def main():
         epilog='See the module docstring (head of this file) for details.')
     p.add_argument('--llvm-bin', help='directory of llvm-readobj, '
                    'llvm-objdump and llvm-objcopy')
+    p.add_argument('--mcpu', help='core for llvm-objdump, e.g. e200z4 '
+                   '(default: only the instructions every core has)')
+    p.add_argument('--mattr', help='features for llvm-objdump, e.g. +spe')
     p.add_argument('-q', '--quiet', action='store_true',
                    help='do not print passed checks')
     p.add_argument('--werror', action='store_true',
@@ -1614,8 +1803,9 @@ def main():
                        help='pre-flash checks of one image')
     s.add_argument('elf')
     s.add_argument('--map', help='GNU ld or ld.lld map file')
-    s.add_argument('--hex', help='Intel HEX or S-record file to check '
-                                 '(default: made with llvm-objcopy)')
+    s.add_argument('--hex', action='append',
+                   help='Intel HEX or S-record file to check (repeatable; '
+                        'default: made with llvm-objcopy)')
     s.add_argument('--hex-format', choices=('ihex', 'srec'), default='ihex',
                    help='format to make without --hex (default: ihex)')
     s.add_argument('--write-hex', metavar='FILE',
@@ -1655,7 +1845,7 @@ def main():
                    help='mnemonics to list (default: 40)')
 
     args = p.parse_args()
-    tools = Tools(args.llvm_bin)
+    tools = Tools(args.llvm_bin, args.mcpu, args.mattr)
     return {'smoke': cmd_smoke, 'startup': cmd_startup,
             'opcodes': cmd_opcodes}[args.cmd](args, tools)
 
