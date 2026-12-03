@@ -26,7 +26,6 @@
 #include "llvm/MC/MCSymbolELF.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
-#include "llvm/Support/Endian.h"
 #include "llvm/Support/SourceMgr.h"
 #include "llvm/Support/raw_ostream.h"
 
@@ -1471,25 +1470,12 @@ static bool validateMemOp(const OperandVector &Operands, bool isMemriOp) {
 // instruction whose encoding VLE keeps (VLEPEM 2.2.1 and Table B-3). As with
 // GNU as -mvle, the others are rejected.
 bool PPCAsmParser::isAvailableInVLE(const MCInst &Inst) {
-  const MCInstrDesc &Desc = MII.get(Inst.getOpcode());
-  if (Desc.TSFlags & PPCII::VLE)
-    return true;
   // Assembler pseudos are checked once processInstruction has expanded them.
-  if (Desc.isPseudo())
+  if (MII.get(Inst.getOpcode()).isPseudo())
     return true;
-  if (Desc.getSize() != 4)
-    return false;
-
   if (!CodeEmitter)
     CodeEmitter.reset(createPPCMCCodeEmitter(MII, getContext()));
-  SmallVector<char, 4> Code;
-  SmallVector<MCFixup, 4> Fixups;
-  CodeEmitter->encodeInstruction(Inst, Code, Fixups, getSTI());
-  uint32_t Insn = support::endian::read32(
-      Code.data(), getSTI().getTargetTriple().isLittleEndian()
-                       ? llvm::endianness::little
-                       : llvm::endianness::big);
-  return PPC::isVLESharedInstr(Insn);
+  return PPC::isAvailableInVLE(Inst, MII, *CodeEmitter, getSTI());
 }
 
 // Operand constraints of the VLE simplified mnemonics that the operand classes
