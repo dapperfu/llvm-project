@@ -13,6 +13,12 @@ module _Builtin_intrinsics [system] [extern_c] {
     header "altivec.h"
   }
 
+  explicit module spe {
+    requires spe
+    header "spe.h"
+    export *
+  }
+
   explicit module arm {
     requires arm
 
