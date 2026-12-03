@@ -384,11 +384,26 @@ public:
 
   ABIArgInfo classifyReturnType(QualType RetTy) const;
 
+  /// Return true if \p Ty is a 64-bit vector and the target has SPE: the
+  /// SPE vector types and the 8-byte generic vectors (Power.org 32-bit ABI,
+  /// ATR-SPE).
+  bool isSPEVector64(QualType Ty) const {
+    return Ty->isVectorType() && getContext().getTypeSize(Ty) == 64 &&
+           getTarget().hasFeature("spe");
+  }
+
   void computeInfo(CGFunctionInfo &FI) const override {
     if (!getCXXABI().classifyReturnType(FI))
       FI.getReturnInfo() = classifyReturnType(FI.getReturnType());
-    for (auto &I : FI.arguments())
-      I.info = classifyArgumentType(I.type);
+    for (auto &I : FI.arguments()) {
+      // ATR-SPE 3.2.4: for a variable-argument function, 64-bit vectors, both
+      // before and after the ellipsis, are passed in two registers like a long
+      // long. Otherwise one 64-bit GPR holds the vector.
+      if (FI.isVariadic() && isSPEVector64(I.type))
+        I.info = ABIArgInfo::getDirect(llvm::Type::getInt64Ty(getVMContext()));
+      else
+        I.info = classifyArgumentType(I.type);
+    }
   }
 
   RValue EmitVAArg(CodeGenFunction &CGF, Address VAListAddr, QualType Ty,
@@ -496,7 +511,10 @@ RValue PPC32_SVR4_ABIInfo::EmitVAArg(CodeGenFunction &CGF, Address VAList,
   //   void *reg_save_area;
   // };
 
-  bool isI64 = Ty->isIntegerType() && getContext().getTypeSize(Ty) == 64;
+  // An SPE 64-bit vector is passed like a long long to a variable-argument
+  // function (ATR-SPE 3.2.4).
+  bool isI64 = (Ty->isIntegerType() && getContext().getTypeSize(Ty) == 64) ||
+               isSPEVector64(Ty);
   bool isInt = !Ty->isFloatingType();
   bool isF64 = Ty->isFloatingType() && getContext().getTypeSize(Ty) == 64;
 
