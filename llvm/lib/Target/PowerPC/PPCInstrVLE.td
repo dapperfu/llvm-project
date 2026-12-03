@@ -1140,3 +1140,67 @@ def : InstAlias<"mftb $Rx", (MFSPR gprc:$Rx, 268), 0>;
 def : InstAlias<"mftbl $Rx", (MFSPR gprc:$Rx, 268), 0>;
 def : InstAlias<"mftbu $Rx", (MFSPR gprc:$Rx, 269), 0>;
 } // Predicates = [HasVLE]
+
+//===----------------------------------------------------------------------===//
+// Other simplified mnemonics (VLEPIM Rev. 1, Appendix A and Table A-23)
+//===----------------------------------------------------------------------===//
+
+// Assembler pseudos whose operands the asm parser computes before emitting
+// the real instruction (PPCAsmParser::processInstruction).
+class VLEAsmPseudo<string asm, dag iops> : PPCAsmPseudo<asm, iops> {
+  let Predicates = [HasVLE];
+}
+
+// Rotate and shift (VLEPIM A.3, Table A-23).
+def E_ROTRWI : VLEAsmPseudo<"e_rotrwi $rA, $rS, $n",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n)>;
+def E_CLRRWI : VLEAsmPseudo<"e_clrrwi $rA, $rS, $n",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n)>;
+def E_EXTLWI : VLEAsmPseudo<"e_extlwi $rA, $rS, $n, $b",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n, u5imm:$b)>;
+def E_EXTRWI : VLEAsmPseudo<"e_extrwi $rA, $rS, $n, $b",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n, u5imm:$b)>;
+def E_INSLWI : VLEAsmPseudo<"e_inslwi $rA, $rS, $n, $b",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n, u5imm:$b)>;
+def E_INSRWI : VLEAsmPseudo<"e_insrwi $rA, $rS, $n, $b",
+                            (ins gprc:$rA, gprc:$rS, u5imm:$n, u5imm:$b)>;
+def E_CLRLSLWI : VLEAsmPseudo<"e_clrlslwi $rA, $rS, $b, $n",
+                              (ins gprc:$rA, gprc:$rS, u5imm:$b, u5imm:$n)>;
+
+// Subtract immediate (VLEPIM A.2.1, Table A-1): the add immediate forms with
+// the value negated.
+def E_SUB16I : VLEAsmPseudo<"e_sub16i $rD, $rA, $imm",
+                            (ins gprc:$rD, gprc:$rA, s16imm:$imm)>;
+def E_SUB2I_rec : VLEAsmPseudo<"e_sub2i. $rA, $imm",
+                               (ins gprc:$rA, s16imm:$imm)>;
+def E_SUB2IS : VLEAsmPseudo<"e_sub2is $rA, $imm", (ins gprc:$rA, s16imm:$imm)>;
+def E_SUBI : VLEAsmPseudo<"e_subi $rD, $rA, $imm",
+                          (ins gprc:$rD, gprc:$rA, s32imm:$imm)>;
+def E_SUBIC : VLEAsmPseudo<"e_subic $rD, $rA, $imm",
+                           (ins gprc:$rD, gprc:$rA, s32imm:$imm)>;
+def E_SUBIC_rec : VLEAsmPseudo<"e_subic. $rD, $rA, $imm",
+                               (ins gprc:$rD, gprc:$rA, s32imm:$imm)>;
+
+// Compare word (VLEPIM A.6, Table A-18): CR0 uses the 16-bit immediate forms
+// and the other fields the SCI8 forms.
+def E_CMPWI : VLEAsmPseudo<"e_cmpwi $cr, $rA, $imm",
+                           (ins vlecrrc:$cr, gprc:$rA, s32imm:$imm)>;
+def E_CMPLWI : VLEAsmPseudo<"e_cmplwi $cr, $rA, $imm",
+                            (ins vlecrrc:$cr, gprc:$rA, s32imm:$imm)>;
+
+// Load address (VLEPIM A.9.2): e_la rD,d(rA) is e_add16i rD,rA,d.
+def E_LA : VLEAsmPseudo<"e_la $rD, $addr",
+                        (ins gprc:$rD, (memri $d, $rA):$addr)> {
+  let TSFlags{10} = 1; // MemriOp: the operand is written d(rA).
+}
+
+let Predicates = [HasVLE] in {
+def : InstAlias<"e_rotlwi $rA, $rS, $n",
+                (E_RLWINM gprc:$rA, gprc:$rS, u5imm:$n, 0, 31), 0>;
+def : InstAlias<"e_clrlwi $rA, $rS, $n",
+                (E_RLWINM gprc:$rA, gprc:$rS, 0, u5imm:$n, 31), 0>;
+def : InstAlias<"e_cmpwi $rA, $imm",
+                (E_CMP16I gprc:$rA, vles16imm16d:$imm), 0>;
+def : InstAlias<"e_cmplwi $rA, $imm",
+                (E_CMPL16I gprc:$rA, vleu16imm16d:$imm), 0>;
+}

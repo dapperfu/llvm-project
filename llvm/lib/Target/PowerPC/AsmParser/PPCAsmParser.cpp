@@ -1040,6 +1040,119 @@ void PPCAsmParser::processInstruction(MCInst &Inst,
     Inst = TmpInst;
     break;
   }
+  // VLE simplified mnemonics (VLEPIM Rev. 1, Appendix A and Table A-23).
+  case PPC::E_ROTRWI:
+  case PPC::E_CLRRWI:
+  case PPC::E_EXTLWI:
+  case PPC::E_EXTRWI:
+  case PPC::E_CLRLSLWI: {
+    // e_rlwinm rA, rS, SH, MB, ME.
+    int64_t X = Inst.getOperand(2).getImm();
+    int64_t Y = Opcode == PPC::E_ROTRWI || Opcode == PPC::E_CLRRWI
+                    ? 0
+                    : Inst.getOperand(3).getImm();
+    int64_t SH, MB, ME;
+    switch (Opcode) {
+    case PPC::E_ROTRWI: // e_rotrwi rA,rS,n: e_rlwinm rA,rS,32-n,0,31
+      SH = 32 - X, MB = 0, ME = 31;
+      break;
+    case PPC::E_CLRRWI: // e_clrrwi rA,rS,n: e_rlwinm rA,rS,0,0,31-n
+      SH = 0, MB = 0, ME = 31 - X;
+      break;
+    case PPC::E_EXTLWI: // e_extlwi rA,rS,n,b: e_rlwinm rA,rS,b,0,n-1
+      SH = Y, MB = 0, ME = X - 1;
+      break;
+    case PPC::E_EXTRWI: // e_extrwi rA,rS,n,b: e_rlwinm rA,rS,b+n,32-n,31
+      SH = Y + X, MB = 32 - X, ME = 31;
+      break;
+    default: // e_clrlslwi rA,rS,b,n: e_rlwinm rA,rS,n,b-n,31-n
+      SH = Y, MB = X - Y, ME = 31 - Y;
+      break;
+    }
+    MCInst TmpInst;
+    TmpInst.setOpcode(PPC::E_RLWINM);
+    TmpInst.addOperand(Inst.getOperand(0));
+    TmpInst.addOperand(Inst.getOperand(1));
+    TmpInst.addOperand(MCOperand::createImm(SH & 31));
+    TmpInst.addOperand(MCOperand::createImm(MB & 31));
+    TmpInst.addOperand(MCOperand::createImm(ME & 31));
+    Inst = TmpInst;
+    break;
+  }
+  case PPC::E_INSLWI:
+  case PPC::E_INSRWI: {
+    // e_inslwi rA,rS,n,b: e_rlwimi rA,rS,32-b,b,b+n-1
+    // e_insrwi rA,rS,n,b: e_rlwimi rA,rS,32-(b+n),b,b+n-1
+    int64_t N = Inst.getOperand(2).getImm();
+    int64_t B = Inst.getOperand(3).getImm();
+    int64_t SH = Opcode == PPC::E_INSLWI ? 32 - B : 32 - (B + N);
+    MCInst TmpInst;
+    TmpInst.setOpcode(PPC::E_RLWIMI);
+    TmpInst.addOperand(Inst.getOperand(0));
+    TmpInst.addOperand(Inst.getOperand(0));
+    TmpInst.addOperand(Inst.getOperand(1));
+    TmpInst.addOperand(MCOperand::createImm(SH & 31));
+    TmpInst.addOperand(MCOperand::createImm(B));
+    TmpInst.addOperand(MCOperand::createImm(B + N - 1));
+    Inst = TmpInst;
+    break;
+  }
+  case PPC::E_SUB16I:
+  case PPC::E_SUBI:
+  case PPC::E_SUBIC:
+  case PPC::E_SUBIC_rec: {
+    // The add immediate instruction with the value negated (VLEPIM A.2.1).
+    MCInst TmpInst;
+    TmpInst.setOpcode(Opcode == PPC::E_SUB16I  ? PPC::E_ADD16I
+                      : Opcode == PPC::E_SUBI  ? PPC::E_ADDI
+                      : Opcode == PPC::E_SUBIC ? PPC::E_ADDIC
+                                               : PPC::E_ADDIC_rec);
+    TmpInst.addOperand(Inst.getOperand(0));
+    TmpInst.addOperand(Inst.getOperand(1));
+    addNegOperand(TmpInst, Inst.getOperand(2), getContext());
+    Inst = TmpInst;
+    break;
+  }
+  case PPC::E_SUB2I_rec:
+  case PPC::E_SUB2IS: {
+    MCInst TmpInst;
+    TmpInst.setOpcode(Opcode == PPC::E_SUB2I_rec ? PPC::E_ADD2I_rec
+                                                 : PPC::E_ADD2IS);
+    TmpInst.addOperand(Inst.getOperand(0));
+    TmpInst.addOperand(Inst.getOperand(0));
+    addNegOperand(TmpInst, Inst.getOperand(1), getContext());
+    Inst = TmpInst;
+    break;
+  }
+  case PPC::E_CMPWI:
+  case PPC::E_CMPLWI: {
+    // CR0 uses e_cmp16i and e_cmpl16i, the other fields e_cmpi and e_cmpli
+    // (VLEPIM A.6, Table A-18).
+    MCInst TmpInst;
+    bool IsSigned = Opcode == PPC::E_CMPWI;
+    if (Inst.getOperand(0).getReg() == PPC::CR0) {
+      TmpInst.setOpcode(IsSigned ? PPC::E_CMP16I : PPC::E_CMPL16I);
+    } else {
+      TmpInst.setOpcode(IsSigned ? PPC::E_CMPI : PPC::E_CMPLI);
+      TmpInst.addOperand(Inst.getOperand(0));
+    }
+    TmpInst.addOperand(Inst.getOperand(1));
+    TmpInst.addOperand(Inst.getOperand(2));
+    Inst = TmpInst;
+    break;
+  }
+  case PPC::E_LA: {
+    // e_la rD,d(rA): e_add16i rD,rA,d (VLEPIM A.9.2). e_add16i reads r0, not
+    // 0, when rA is 0.
+    MCInst TmpInst;
+    TmpInst.setOpcode(PPC::E_ADD16I);
+    TmpInst.addOperand(Inst.getOperand(0));
+    MCRegister RA = Inst.getOperand(2).getReg();
+    TmpInst.addOperand(MCOperand::createReg(RA == PPC::ZERO ? PPC::R0 : RA));
+    TmpInst.addOperand(Inst.getOperand(1));
+    Inst = TmpInst;
+    break;
+  }
   case PPC::EXTLWI:
   case PPC::EXTLWI_rec: {
     MCInst TmpInst;
@@ -1379,7 +1492,45 @@ bool PPCAsmParser::isAvailableInVLE(const MCInst &Inst) {
   return PPC::isVLESharedInstr(Insn);
 }
 
+// Operand constraints of the VLE simplified mnemonics that the operand classes
+// cannot express (VLEPIM Rev. 1, Table A-23, A.2.1 and A.6).
+static bool isValidVLEPseudo(const MCInst &Inst) {
+  auto Imm = [&](unsigned I) { return Inst.getOperand(I).getImm(); };
+  auto IsConst = [&](unsigned I) { return Inst.getOperand(I).isImm(); };
+  switch (Inst.getOpcode()) {
+  default:
+    return true;
+  case PPC::E_EXTLWI: // n > 0
+    return Imm(2) > 0;
+  case PPC::E_EXTRWI: // n > 0, and the field ends within the word
+  case PPC::E_INSLWI:
+  case PPC::E_INSRWI:
+    return Imm(2) > 0 && Imm(2) + Imm(3) <= 32;
+  case PPC::E_CLRLSLWI: // n <= b
+    return Imm(3) <= Imm(2);
+  case PPC::E_SUB16I:
+    return !IsConst(2) || isInt<16>(-Imm(2));
+  case PPC::E_SUB2I_rec:
+  case PPC::E_SUB2IS:
+    return !IsConst(1) || isInt<16>(-Imm(1));
+  case PPC::E_SUBI:
+  case PPC::E_SUBIC:
+  case PPC::E_SUBIC_rec:
+    // The negated value must have an SCI8 encoding (VLEPEM Table 3-2).
+    return IsConst(2) && PPC::encodeVLESCI8(-Imm(2)).has_value();
+  case PPC::E_CMPWI:
+  case PPC::E_CMPLWI: {
+    bool IsSigned = Inst.getOpcode() == PPC::E_CMPWI;
+    if (Inst.getOperand(0).getReg() == PPC::CR0)
+      return !IsConst(2) || (IsSigned ? isInt<16>(Imm(2)) : isUInt<16>(Imm(2)));
+    return IsConst(2) && PPC::encodeVLESCI8(Imm(2)).has_value();
+  }
+  }
+}
+
 unsigned PPCAsmParser::checkTargetMatchPredicate(MCInst &Inst) {
+  if (!isValidVLEPseudo(Inst))
+    return Match_InvalidOperand;
   if (getSTI().hasFeature(PPC::FeatureVLE) && !isAvailableInVLE(Inst))
     return Match_NotAvailableInVLE;
   return Match_Success;
