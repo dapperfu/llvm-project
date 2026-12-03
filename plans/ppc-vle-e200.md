@@ -476,8 +476,28 @@ references").
    - Not checked by the assembler: rA = 0 in the update and modify forms
      (SPE2PIM 3.2.2, 3.2.3 call it illegal; the NXP assembler and LLVM's
      `lwzu` accept it).
-   - Open: the SPE2-only builtins and `<spe.h>` intrinsics (SPE2PIM session,
-     plans/spe2pim.md step 8), and a clang `-mspe2` option.
+   - The modify forms take a 64-bit rA other than r0 (`SPERC_NOR0`,
+     32e3c61675d2): SPE2PIM 3.2.3 keeps the mode, offset and length in
+     a0:31.
+   - clang: the `spe2` feature and `-mspe2` (SPE2PIM session, a31e47386f5c,
+     68d0b3ee6f12).
+8. Done: SPE2 intrinsics and builtins (`plans/tools/gen_spe_intrinsics.py`):
+   763 `llvm.ppc.spe.*` intrinsics and `__builtin_spe_*` builtins, gated on
+   `spe2`, for the SPE2PIM 3.7.1 operations whose instructions are SPE2 only.
+   - Arguments in SPE2PIM prototype order, literals as immediates; the "d=a"
+     instructions (the `*aa3` dot products, `evinsb`, `evinsh`) take rD as the
+     first argument. Record forms are `__builtin_spe_<mn>_rc`.
+   - D-form loads and stores take the effective address, as in SPE 1.1, and
+     select the D form when the offset fits (`SPEAddr1` for the byte forms).
+   - Update forms: `__builtin_spe_<mn>u(void *pp, n)` and `(v, pp, n)`, with
+     n of 1-31 units; the intrinsic returns the new effective address, which
+     clang stores to `*pp`.
+   - Modify forms: `__builtin_spe_<mn>mx(V2i *pa, b)` and `(v, pa, b)`; `*pa`
+     is the 64-bit control word (element 0 = a0:31, element 1 = a32:63), and
+     the intrinsic returns its new value, which clang stores back. SPE2PIM
+     3.6.1.4, the C view of these, is marked "STILL IN DEFINITION".
+   - Accumulator uses and defs come from the TableGen records (SPE2PIM pages).
+   - Open: `<spe.h>` and the Sema literal ranges (SPE2PIM session).
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
