@@ -1,0 +1,38 @@
+## Sections marked SHF_PPC_VLE hold VLE instructions and the others Book E
+## instructions (VLE Programming Interface Manual, Rev. 1, 2.2.2), so
+## llvm-objdump picks the instruction set per section.
+
+# RUN: yaml2obj %s -o %t.o
+# RUN: llvm-objdump -d --no-show-raw-insn %t.o | FileCheck %s
+## The same happens when VLE is the default.
+# RUN: llvm-objdump -d --no-show-raw-insn --mattr=+vle %t.o | FileCheck %s
+
+# CHECK-LABEL: <.text>:
+# CHECK-NEXT:    0: addi 3, 3, 1
+# CHECK-NEXT:    4: blr
+# CHECK-LABEL: <.text_vle>:
+# CHECK-NEXT:    0: e_li 3, 1
+# CHECK-NEXT:    4: se_blr
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2MSB
+  Type:    ET_REL
+  Machine: EM_PPC
+Sections:
+  - Name:    .text
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR ]
+    Content: 386300014E800020
+  - Name:    .text_vle
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR, SHF_PPC_VLE ]
+    Content: '706000010004'
+Symbols:
+  - Name:    .text
+    Type:    STT_SECTION
+    Section: .text
+  - Name:    .text_vle
+    Type:    STT_SECTION
+    Section: .text_vle

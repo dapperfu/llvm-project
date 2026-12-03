@@ -599,6 +599,11 @@ static bool isArmElf(const ObjectFile &Obj) {
   return Elf && Elf->getEMachine() == ELF::EM_ARM;
 }
 
+static bool isPPC32Elf(const ObjectFile &Obj) {
+  const auto *Elf = dyn_cast<ELFObjectFileBase>(&Obj);
+  return Elf && Elf->getEMachine() == ELF::EM_PPC;
+}
+
 static bool isCSKYElf(const ObjectFile &Obj) {
   const auto *Elf = dyn_cast<ELFObjectFileBase>(&Obj);
   return Elf && Elf->getEMachine() == ELF::EM_CSKY;
@@ -2095,6 +2100,12 @@ disassembleObject(ObjectFile &Obj, const ObjectFile &DbgObj,
     if (!SectSize)
       continue;
 
+    if (SecondaryTarget && isPPC32Elf(Obj)) {
+      bool IsVLE = ELFSectionRef(Section).getFlags() & ELF::SHF_PPC_VLE;
+      bool PrimaryIsVLE = PrimaryTarget.SubtargetInfo->checkFeatures("+vle");
+      DT = IsVLE == PrimaryIsVLE ? &PrimaryTarget : &*SecondaryTarget;
+    }
+
     // For relocatable object files, read the LLVM_BB_ADDR_MAP section
     // corresponding to this section, if present.
     if (SymbolizeOperands && Obj.isRelocatableObject())
@@ -2859,6 +2870,16 @@ static void disassembleObject(ObjectFile *Obj, bool InlineRelocs,
         Features.AddFeature("+thumb-mode");
       SecondaryTarget.emplace(PrimaryTarget, Features);
     }
+  } else if (isPPC32Elf(*Obj)) {
+    // PowerPC sections marked SHF_PPC_VLE hold Variable-Length Encoding (VLE)
+    // instructions and the others Book E instructions (VLE Programming
+    // Interface Manual, Rev. 1, 2.2.2). Use a second disassembler with the
+    // other setting of "vle" and pick one per section.
+    if (PrimaryTarget.SubtargetInfo->checkFeatures("+vle"))
+      Features.AddFeature("-vle");
+    else
+      Features.AddFeature("+vle");
+    SecondaryTarget.emplace(PrimaryTarget, Features);
   } else if (const auto *COFFObj = dyn_cast<COFFObjectFile>(Obj)) {
     const chpe_metadata *CHPEMetadata = COFFObj->getCHPEMetadata();
     if (CHPEMetadata && CHPEMetadata->CodeMapCount) {
