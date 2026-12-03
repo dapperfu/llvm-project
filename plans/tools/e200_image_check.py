@@ -33,6 +33,24 @@ an LLVM-linked image of the same program.
       Book E instructions, mnemonics by count, and each common function.
       The padding after each sized function is counted apart.
 
+  registers ELF [ELF] [--header DEVICE.h] [--list] [--json FILE]
+      The peripheral registers each function reads and writes, and how
+      wide: constant propagation over each function (e_lis/e_or2i, e_add16i,
+      ... and the stack slots of -O0 code) finds the address of every load
+      and store, and the device header names it (SIUL2.MSCR[17],
+      DMA_0.TCD[0].CITER): its '#define X (*(volatile struct X_tag *) ADDR)'
+      instances, with the offsets from clang's record layouts
+      (-fdump-record-layouts-complete). With a GCC and an LLVM image it
+      compares them function by function, grouping accesses that overlap: a
+      register only one image accesses is an error; a different width or
+      offset (a byte store where the other reads and writes the 32-bit
+      register, as GCC and clang do for an 8-bit volatile bit-field) is a
+      warning.
+
+  coverage JSON...
+      Sums up the registers --json files of many examples: the registers and
+      modules they exercise, and each example's comparison result.
+
 The tools are LLVM's: llvm-readobj (JSON output) reads the ELF, llvm-objdump
 disassembles it (VLE per SHF_PPC_VLE section, with the addresses that
 lis/addi and e_lis/e_add16i pairs build), and llvm-objcopy writes the hex.
@@ -1771,6 +1789,635 @@ def cmd_opcodes(args, tools):
 
 
 # ---------------------------------------------------------------------------
+# registers
+# ---------------------------------------------------------------------------
+
+DEFINE_RE = re.compile(r'^\s*#\s*define\s+(\w+)\s+\(\s*\*\s*\(\s*volatile\s+'
+                       r'(struct|union)\s+(\w+)\s*\*\s*\)\s*'
+                       r'(0x[0-9A-Fa-f]+)[UuLl]*\s*\)')
+TYPEDEF_RE = re.compile(r'^\s*typedef\s+(struct|union)\s+(\w+)\s*\{')
+LAYOUT_RE = re.compile(r'^\s*(\d+)(:\d+-\d+)?\s*\|( +)(\S.*)$')
+SIZEOF_RE = re.compile(r'\|\s*\[sizeof=(\d+)')
+
+
+class RegisterMap:
+    """The peripheral registers of a device header such as NXP's MPC5744P.h:
+    the module instances from its '#define ADC_0 (*(volatile struct ADC_tag
+    *) 0xFBE00000UL)' lines and the register offsets from clang's record
+    layouts (-fdump-record-layouts-complete) for the PowerPC EABI."""
+
+    def __init__(self, header, tools):
+        insts = []
+        self._typedefs = {}       # MSCR_tag -> union SIUL2_MSCR_union_tag
+        depth, pending = 0, None
+        with open(header, errors='replace') as f:
+            for line in f:
+                m = DEFINE_RE.match(line)
+                if m:
+                    insts.append((m.group(1), f'{m.group(2)} {m.group(3)}',
+                                  int(m.group(4), 16)))
+                m = TYPEDEF_RE.match(line)
+                if m and not pending:
+                    # Depth where it starts: the header may be inside an
+                    # extern "C" { block.
+                    pending = (f'{m.group(1)} {m.group(2)}', depth)
+                depth += line.count('{') - line.count('}')
+                m = re.match(r'^\s*}\s*(\w+)\s*;', line)
+                if m and pending and depth == pending[1]:
+                    self._typedefs[m.group(1)] = pending[0]
+                    pending = None
+        out = tools.run('clang', '--target=powerpc-unknown-eabi',
+                        '-fsyntax-only', '-Xclang',
+                        '-fdump-record-layouts-complete', '-I',
+                        os.path.dirname(os.path.abspath(header)), '-x', 'c',
+                        header)
+        records = self._records = self._parse(out)
+        self.modules = []    # (base, end, instance, [(offset, name, n, size)])
+        for name, tag, base in insts:
+            if tag in records:
+                size, members = records[tag]
+                self.modules.append((base, base + size, name, members))
+        self.modules.sort()
+
+    @staticmethod
+    def _parse(text):
+        """{'struct X_tag': (sizeof, [(offset, member, count, element
+        size)])} for the members of each record; count is None for a member
+        that is not an array."""
+        records, cur, members = {}, None, []
+        for line in text.splitlines():
+            if 'Dumping AST Record Layout' in line:
+                cur, members = None, []
+                continue
+            m = SIZEOF_RE.search(line)
+            if m and cur:
+                size = int(m.group(1))
+                out = []
+                for k, (off, name, count, etype) in enumerate(members):
+                    end = members[k + 1][0] if k + 1 < len(members) else size
+                    out.append((off, name, count,
+                                (end - off) // (count or 1), etype))
+                records[cur] = (size, out)
+                cur = None
+                continue
+            m = LAYOUT_RE.match(line)
+            if not m:
+                continue
+            off, bits, depth, rest = (int(m.group(1)), m.group(2),
+                                      len(m.group(3)), m.group(4))
+            if cur is None and depth == 1:
+                cur = rest
+            elif cur and depth == 3 and not bits:
+                name = rest.split()[-1]
+                etype = rest[:-len(name)].strip()
+                dims = [int(n) for n in re.findall(r'\[(\d+)\]', etype)]
+                etype = re.sub(r'\[\d+\]|\bvolatile\s+', '', etype).strip()
+                count = None
+                if dims:
+                    count = 1
+                    for n in dims:
+                        count *= n
+                members.append((off, name, count, etype))
+        return records
+
+    def lookup(self, addr):
+        """(register, byte offset in it) for a peripheral address, such as
+        ('SIUL2.MSCR[17]', 3), or None outside every module. Where modules
+        overlap (MC_CGM and IRCOSC share 0xFFFB0000 on the MPC5744P), the one
+        with a register there wins, then the smaller one."""
+        best = None
+        for base, end, inst, members in self.modules:
+            if not base <= addr < end:
+                continue
+            hit, reserved = self._member(inst, members, addr - base)
+            rank = (reserved, end - base)
+            if best is None or rank < best[0]:
+                best = (rank, hit)
+        return best[1] if best else None
+
+    def _member(self, prefix, members, off):
+        """Names the member at off; descends into struct members (eDMA
+        TCD[3] -> TCD[3].CITER) but not into the register unions."""
+        for moff, name, count, size, etype in members:
+            if size and moff <= off < moff + size * (count or 1):
+                if 'reserved' in name.lower():
+                    break
+                n, within = divmod(off - moff, size)
+                full = f'{prefix}.{name}' + (f'[{n}]' if count else '')
+                rec = self._typedefs.get(etype, etype)
+                sub = self._records.get(rec)
+                if rec.startswith('struct ') and sub and sub[1]:
+                    return self._member(full, sub[1], within)
+                return (full, within), False
+        return (f'{prefix}+{off:#x}', 0), True
+
+
+# Loads and stores: base mnemonic (without e_/se_ and the u and x forms) ->
+# bytes accessed.
+LOADS = {'lbz': 1, 'lhz': 2, 'lha': 2, 'lwz': 4, 'lhbr': 2, 'lwbr': 4,
+         'lbar': 1, 'lhar': 2, 'lwar': 4}
+STORES = {'stb': 1, 'sth': 2, 'stw': 4, 'sthbr': 2, 'stwbr': 4, 'stbcx.': 1,
+          'sthcx.': 2, 'stwcx.': 4}
+MEM_RE = re.compile(r'^(-?\d+)\((\d+)\)$')
+CALLS = {'e_bl', 'se_bl', 'bl', 'bla', 'bctrl', 'se_bctrl', 'blrl',
+         'se_blrl', 'e_bcl'}
+RETURNS = {'se_blr', 'blr', 'se_bctr', 'bctr', 'se_rfi', 'rfi', 'se_rfci',
+           'rfci', 'se_rfdi', 'rfdi', 'rfmci', 'se_illegal'}
+VOLATILE_GPRS = (0,) + tuple(range(3, 13))
+# Instructions whose first operand is not a GPR they write.
+NO_GPR_WRITE = re.compile(
+    r'^(?:e_|se_)?(?:st|cmp|b|mt|tw|wrtee|isync|msync|mbar|sync|eieio|dcb|'
+    r'icb|tlb|nop|rf|sc|dnh|btsti|ev(?:st|fscmp|fstst|cmp)|ef[sd](?:cmp|tst)|'
+    r'wait|illegal)')
+
+
+class Access:
+    __slots__ = ('insn', 'addr', 'width', 'store')
+
+
+def mem_access(insn):
+    """(store?, bytes, update?, indexed?) of a load or store, or None."""
+    m = insn.mnemonic
+    b = m[2:] if m.startswith('e_') else m[3:] if m.startswith('se_') else m
+    if b in STORES:
+        return True, STORES[b], False, True
+    idx = upd = False
+    if b.endswith('x'):
+        idx, b = True, b[:-1]
+    if b.endswith('u'):
+        upd, b = True, b[:-1]
+    if b in LOADS:
+        return False, LOADS[b], upd, idx
+    if b in STORES:
+        return True, STORES[b], upd, idx
+    return None
+
+
+def gpr(op):
+    try:
+        n = int(op)
+    except ValueError:
+        return None
+    return n if 0 <= n < 32 else None
+
+
+def imm(op):
+    try:
+        return int(op, 0)
+    except ValueError:
+        return None
+
+
+def rotl32(v, n):
+    v &= 0xFFFFFFFF
+    return ((v << n) | (v >> (32 - n))) & 0xFFFFFFFF if n % 32 else v
+
+
+def mask32(mb, me):
+    m = 0
+    i = mb
+    while True:
+        m |= 0x80000000 >> i
+        if i == me:
+            return m
+        i = (i + 1) % 32
+
+
+def add(a, b):
+    """Sum of two abstract values: ints, ('sp', offset) or None."""
+    if a is None or b is None:
+        return None
+    if isinstance(a, tuple) and isinstance(b, int):
+        return ('sp', a[1] + b)
+    if isinstance(b, tuple) and isinstance(a, int):
+        return ('sp', b[1] + a)
+    if isinstance(a, int) and isinstance(b, int):
+        return (a + b) & 0xFFFFFFFF
+    return None
+
+
+def step(state, i):
+    """Applies insn i to (GPR values, stack slot values). Returns the new
+    state and the effective address and Access of a load or store."""
+    regs, stack = dict(state[0]), dict(state[1])
+    ops = split_operands(i.operands)
+    m = i.mnemonic
+    g = [gpr(o) for o in ops]
+    v = [regs.get(n) if n is not None else None for n in g]
+    k = [imm(o) for o in ops]
+    acc = None
+
+    def put(n, val):
+        if n is not None:
+            if val is None or (isinstance(val, int) and not
+                               isinstance(val, bool)):
+                val = None if val is None else val & 0xFFFFFFFF
+            if val is None:
+                regs.pop(n, None)
+            else:
+                regs[n] = val
+
+    def known(x):
+        return isinstance(x, int)
+
+    ma = mem_access(i)
+    if ma:
+        store, width, upd, idx = ma
+        ea = None
+        if idx and len(ops) == 3:
+            base = 0 if g[1] == 0 else v[1]
+            ea = add(base, v[2])
+        elif len(ops) == 2:
+            mm = MEM_RE.match(ops[1])
+            if mm:
+                d, ra = int(mm.group(1)), int(mm.group(2))
+                base = 0 if ra == 0 and not m.startswith('se_') and not upd \
+                    else regs.get(ra)
+                ea = add(base, d)
+                if upd:
+                    put(ra, ea)
+        acc = Access()
+        acc.insn, acc.addr, acc.width, acc.store = i, ea, width, store
+        if isinstance(ea, tuple):
+            if store:
+                for off in range(ea[1] - 3, ea[1] + width):
+                    stack.pop(off, None)
+                if width == 4 and v[0] is not None:
+                    stack[ea[1]] = v[0]
+            else:
+                put(g[0], stack.get(ea[1]) if width == 4 else None)
+        elif not store:
+            put(g[0], None)
+        return (regs, stack), acc
+
+    if m in CALLS:
+        for n in VOLATILE_GPRS:
+            regs.pop(n, None)
+        return (regs, stack), None
+    d = g[0] if g else None
+    if m in ('e_lis', 'lis') and len(ops) == 2 and known(k[1]):
+        put(d, k[1] << 16)
+    elif m in ('e_li', 'se_li', 'li') and len(ops) == 2 and known(k[1]):
+        put(d, k[1])
+    elif m in ('se_mr', 'mr', 'se_mfar', 'se_mtar') and len(ops) == 2:
+        put(d, v[1])
+    elif m in ('e_or2i', 'e_or2is', 'e_and2i.', 'e_and2is.', 'e_add2i.',
+               'e_add2is') and len(ops) == 2:
+        x, c = v[0], k[1]
+        if c is None:
+            put(d, None)
+        elif m.startswith('e_add2'):
+            put(d, add(x, c << 16 if m == 'e_add2is' else c))
+        elif not known(x):
+            put(d, None)
+        elif m.startswith('e_or2'):
+            put(d, x | (c << 16 if m == 'e_or2is' else c))
+        else:
+            put(d, x & ((c << 16) if m == 'e_and2is.' else c))
+    elif m in ('e_ori', 'ori', 'oris', 'e_xori', 'xori', 'e_andi', 'andi.')\
+            and len(ops) == 3:
+        x, c = v[1], k[2]
+        if not known(x) or c is None:
+            put(d, None)
+        elif m in ('oris',):
+            put(d, x | (c << 16))
+        elif 'xor' in m:
+            put(d, x ^ c)
+        elif 'and' in m:
+            put(d, x & c)
+        else:
+            put(d, x | c)
+    elif m in ('e_add16i', 'addi', 'e_addi', 'addis', 'e_addic') and \
+            len(ops) == 3 and k[2] is not None:
+        base = 0 if m in ('addi', 'addis') and g[1] == 0 else v[1]
+        put(d, add(base, k[2] << 16 if m == 'addis' else k[2]))
+    elif m in ('se_addi', 'se_subi') and len(ops) == 2 and known(k[1]):
+        put(d, add(v[0], -k[1] if m == 'se_subi' else k[1]))
+    elif m in ('add', 'se_add') and len(ops) in (2, 3):
+        put(d, add(v[-2], v[-1]) if len(ops) == 3 else add(v[0], v[1]))
+    elif m in ('se_bgeni', 'se_bmaski', 'se_bseti', 'se_bclri') and \
+            len(ops) == 2 and known(k[1]):
+        bit = 0x80000000 >> k[1]
+        if m == 'se_bgeni':
+            put(d, bit)
+        elif m == 'se_bmaski':
+            put(d, (1 << k[1]) - 1 if k[1] else 0xFFFFFFFF)
+        elif known(v[0]):
+            put(d, v[0] | bit if m == 'se_bseti' else v[0] & ~bit)
+        else:
+            put(d, None)
+    elif m in ('e_rlwinm', 'rlwinm') and len(ops) == 5 and known(v[1]):
+        put(d, rotl32(v[1], k[2]) & mask32(k[3], k[4]))
+    elif m in ('e_slwi', 'slwi', 'se_slwi') and len(ops) in (2, 3):
+        x, n = (v[0], k[1]) if len(ops) == 2 else (v[1], k[2])
+        put(d, (x << n) if known(x) and n is not None else None)
+    elif m in ('e_srwi', 'srwi', 'se_srwi') and len(ops) in (2, 3):
+        x, n = (v[0], k[1]) if len(ops) == 2 else (v[1], k[2])
+        put(d, (x >> n) if known(x) and n is not None else None)
+    elif m in ('e_lmw', 'lmw') and d is not None:
+        for n in range(d, 32):
+            regs.pop(n, None)
+    elif m.startswith('e_lmv'):
+        for n in VOLATILE_GPRS:
+            regs.pop(n, None)
+    elif m in ('e_stwu', 'stwu'):
+        pass
+    elif d is not None and not NO_GPR_WRITE.match(m):
+        put(d, None)
+    return (regs, stack), None
+
+
+def meet(a, b):
+    return ({n: x for n, x in a[0].items() if b[0].get(n) == x},
+            {n: x for n, x in a[1].items() if b[1].get(n) == x})
+
+
+def function_accesses(insns):
+    """The loads and stores of one function, with the addresses that
+    constant propagation over its branches finds (None when unknown,
+    ('sp', offset) on the stack)."""
+    if not insns:
+        return []
+    at = {i.addr: n for n, i in enumerate(insns)}
+    state = [None] * len(insns)
+    state[0] = ({1: ('sp', 0)}, {})
+    work = [0]
+    while work:
+        n = work.pop()
+        i = insns[n]
+        out, _ = step(state[n], i)
+        succ = []
+        m = i.mnemonic
+        if i.target is not None and m not in CALLS:
+            if i.target in at:
+                succ.append(at[i.target])
+            if m not in UNCONDITIONAL:
+                succ.append(n + 1)
+        elif m not in RETURNS and m not in UNCONDITIONAL:
+            succ.append(n + 1)
+        for s in succ:
+            if s >= len(insns):
+                continue
+            if state[s] is None:
+                state[s] = out
+                work.append(s)
+            else:
+                merged = meet(state[s], out)
+                if merged != state[s]:
+                    state[s] = merged
+                    work.append(s)
+    accs = []
+    for n, i in enumerate(insns):
+        if state[n] is not None:
+            _, acc = step(state[n], i)
+            if acc:
+                accs.append(acc)
+    return accs
+
+
+class RegAccess:
+    """A load or store of a peripheral register: the register (or the first
+    and last of the ones a wide access spans), the byte offset in it, the
+    registers it covers, bytes, read or write, the address and the
+    instruction."""
+    __slots__ = ('name', 'off', 'covered', 'width', 'store', 'addr', 'insn')
+
+    def kind(self):
+        return 'w' if self.store else 'r'
+
+
+def register_accesses(img, regmap):
+    """{function: [RegAccess]} for the loads and stores of device registers
+    (constant addresses outside the image's sections), and {function:
+    [Access]} for those whose address is not a constant."""
+    found, unknown = defaultdict(list), defaultdict(list)
+    for func, insns in img.functions().items():
+        for a in function_accesses(insns):
+            if a.addr is None:
+                unknown[func].append(a)
+                continue
+            if not isinstance(a.addr, int) or img.section_at(a.addr):
+                continue          # the stack, or the image's own data
+            names = []
+            for k in range(a.width):
+                hit = regmap.lookup(a.addr + k) if regmap else None
+                if hit and hit[0] not in names:
+                    names.append(hit[0])
+            if not names:
+                names = [hx(a.addr)]     # in no module of the header
+            first = regmap.lookup(a.addr) if regmap else None
+            ra = RegAccess()
+            ra.covered = names
+            ra.name = names[0] if len(names) == 1 or not regmap else \
+                f'{names[0]}..{names[-1].split(".", 1)[-1]}'
+            ra.off = first[1] if first and len(names) == 1 else 0
+            ra.width, ra.store, ra.addr, ra.insn = (a.width, a.store, a.addr,
+                                                    a.insn)
+            found[func].append(ra)
+    return found, unknown
+
+
+def access_text(kinds):
+    """'writes 32 bits, reads 8 bits at +3 (2x)' for a Counter of
+    (offset, bytes, 'r'|'w')."""
+    parts = []
+    for (off, width, d), n in sorted(kinds.items(),
+                                     key=lambda kv: (kv[0][2], kv[0][:2])):
+        parts.append(f'{"writes" if d == "w" else "reads"} {width * 8} bits'
+                     + (f' at +{off}' if off else '') +
+                     (f' ({n}x)' if n > 1 else ''))
+    return ', '.join(parts)
+
+
+def register_summary(found):
+    """{register: Counter((offset, bytes, 'r'|'w'))} over all functions."""
+    regs = defaultdict(Counter)
+    for accs in found.values():
+        for ra in accs:
+            regs[ra.name][(ra.off, ra.width, ra.kind())] += 1
+    return regs
+
+
+def access_clusters(accs_a, accs_b, regmap):
+    """Groups the accesses of one function in two images by overlapping
+    bytes: [(name, Counter for a, Counter for b)], each Counter of
+    (offset from the group's first byte, bytes, 'r'|'w')."""
+    ivs = sorted([(ra.addr, ra.addr + ra.width, 0, ra) for ra in accs_a] +
+                 [(ra.addr, ra.addr + ra.width, 1, ra) for ra in accs_b],
+                 key=lambda t: (t[0], -t[1]))
+    groups = []
+    for lo, hi, side, ra in ivs:
+        if groups and lo < groups[-1][1]:
+            groups[-1][1] = max(groups[-1][1], hi)
+            groups[-1][2].append((side, ra))
+        else:
+            groups.append([lo, hi, [(side, ra)]])
+    out = []
+    for lo, hi, items in groups:
+        names = []
+        for _, ra in sorted(items, key=lambda t: t[1].addr):
+            for n in ra.covered:
+                if n not in names:
+                    names.append(n)
+        name = names[0] if len(names) == 1 else \
+            f'{names[0]}..{names[-1].split(".", 1)[-1]}'
+        base = lo
+        if len(names) == 1 and regmap:
+            hit = regmap.lookup(lo)
+            base = lo - (hit[1] if hit else 0)
+        c = (Counter(), Counter())
+        for side, ra in items:
+            c[side][(ra.addr - base, ra.width, ra.kind())] += 1
+        out.append((name, c[0], c[1]))
+    return out
+
+
+def cmd_registers(args, tools):
+    r = Report(args.quiet)
+    regmap = RegisterMap(args.header, tools) if args.header else None
+    imgs = [Image(p, tools, label) for p, label in
+            zip(args.elfs, args.labels)]
+    data = []
+    for img in imgs:
+        found, unknown = register_accesses(img, regmap)
+        data.append((img, found, unknown))
+        regs = register_summary(found)
+        covered = {n for accs in found.values() for ra in accs
+                   for n in ra.covered}
+        modules = sorted({re.split(r'[.+]', n)[0] for n in covered})
+        r.heading(f'{img.label}: {len(covered)} registers in {len(modules)} '
+                  f'modules')
+        if args.list:
+            for reg in sorted(regs):
+                print(f'  {reg:32} {access_text(regs[reg])}')
+        else:
+            for mod in modules:
+                names = sorted(n for n in covered
+                               if re.split(r'[.+]', n)[0] == mod)
+                text = ', '.join(n.split('.', 1)[-1] for n in names)
+                print(f'  {mod:12} {len(names):3}  {text[:96]}' +
+                      ('...' if len(text) > 96 else ''))
+        nunk = sum(len(a) for a in unknown.values())
+        if nunk:
+            funcs = sorted(unknown, key=lambda f: -len(unknown[f]))
+            r.note('unresolved', f'{img.label}: {nunk} load(s)/store(s) '
+                                 'through addresses that are not constants '
+                                 f'(pointers), in {", ".join(funcs[:8])}'
+                                 + (', ...' if len(funcs) > 8 else ''))
+    if len(data) == 2:
+        (a, fa, ua), (b, fb, ub) = data
+        A, B = a.label, b.label
+        everywhere = [{n for accs in found.values() for ra in accs
+                       for n in ra.covered} for found in (fa, fb)]
+        r.section('register accesses by function')
+        for func in sorted(set(fa) | set(fb)):
+            if args.function and func not in args.function:
+                continue
+            if func not in a.functions() or func not in b.functions():
+                # Inlined in the other image, or only one image has it.
+                side = 0 if func in a.functions() else 1
+                only, other = (A, B) if side == 0 else (B, A)
+                regs = sorted({n for ra in (fa, fb)[side].get(func, [])
+                               for n in ra.covered})
+                missing = [n for n in regs if n not in everywhere[1 - side]]
+                if missing:
+                    r.error('registers', f'{func} (only in {only}) accesses '
+                                         f'{", ".join(missing)}, which '
+                                         f'{other} never accesses')
+                if len(missing) < len(regs):
+                    r.note('registers', f'{func} (only in {only}) accesses '
+                                        f'{", ".join(n for n in regs if n not in missing)}'
+                                        f', which {other} accesses elsewhere')
+                continue
+            bad = n = 0
+            for name, ka, kb in access_clusters(fa.get(func, []),
+                                                fb.get(func, []), regmap):
+                n += 1
+                if ka == kb:
+                    continue
+                bad += 1
+                if not ka or not kb:
+                    r.error('registers', f'{func}: {name}: {A if ka else B} '
+                                         f'{access_text(ka or kb)}; '
+                                         f'{B if ka else A} does not access '
+                                         'it')
+                elif set(ka) != set(kb):
+                    r.warning('registers', f'{func}: {name}: {A} '
+                                           f'{access_text(ka)}; {B} '
+                                           f'{access_text(kb)}')
+                else:
+                    r.note('registers', f'{func}: {name}: {A} '
+                                        f'{access_text(ka)}; {B} '
+                                        f'{access_text(kb)}')
+            if n and not bad:
+                total = len(fa.get(func, []))
+                r.ok('registers', f'{func}: {total} access(es) to {n} '
+                                  'register(s) match')
+    if args.json:
+        out = {'example': args.name or os.path.splitext(
+                   os.path.basename(args.elfs[0]))[0],
+               'images': {}, 'counts': dict(r.counts)}
+        for img, found, unknown in data:
+            regs = defaultdict(set)
+            for accs in found.values():
+                for ra in accs:
+                    for n in ra.covered:
+                        regs[n].add(ra.kind())
+            out['images'][img.label] = {
+                'registers': {n: ''.join(sorted(k)) for n, k in regs.items()},
+                'unresolved': sum(len(x) for x in unknown.values())}
+        with open(args.json, 'w') as f:
+            json.dump(out, f, indent=1, sort_keys=True)
+    return r.summary(args.werror)
+
+
+def cmd_coverage(args, tools):
+    """Sums up the registers JSON files of many examples."""
+    r = Report(args.quiet)
+    runs = []
+    for path in args.json:
+        with open(path) as f:
+            runs.append(json.load(f))
+    labels = sorted({lab for run in runs for lab in run['images']})
+    by_reg = defaultdict(lambda: defaultdict(set))   # reg -> label -> examples
+    for run in runs:
+        for lab, img in run['images'].items():
+            for reg in img['registers']:
+                by_reg[reg][lab].add(run['example'])
+    modules = defaultdict(set)
+    for reg in by_reg:
+        modules['(no module)' if reg.startswith('0x') else
+                re.split(r'[.+]', reg)[0]].add(reg)
+    r.heading(f'{len(runs)} examples: {len(by_reg)} registers in '
+              f'{len(modules)} modules (addresses outside every module of '
+              'the header under "(no module)")')
+    print(f'  {"module":14} {"registers":>9}  {"examples":>8}  registers')
+    for mod in sorted(modules, key=lambda m: (-len(modules[m]), m)):
+        regs = sorted(modules[mod])
+        exs = set().union(*(e for reg in regs for e in by_reg[reg].values()))
+        text = ', '.join(n.split('.', 1)[-1] for n in regs)
+        print(f'  {mod:14} {len(regs):>9}  {len(exs):>8}  {text[:70]}' +
+              ('...' if len(text) > 70 else ''))
+    for lab in labels:
+        only = sorted(reg for reg, seen in by_reg.items()
+                      if set(seen) == {lab})
+        if only and len(labels) > 1:
+            r.warning('coverage', f'only {lab} images access '
+                                  f'{len(only)} register(s): '
+                                  f'{", ".join(only[:12])}' +
+                      (', ...' if len(only) > 12 else ''))
+    r.heading('examples')
+    print(f'  {"example":36} {"registers":>9}  {"errors":>6}  '
+          f'{"warnings":>8}')
+    for run in sorted(runs, key=lambda x: x['example'].lower()):
+        n = max(len(img['registers']) for img in run['images'].values())
+        c = run['counts']
+        print(f'  {run["example"]:36} {n:>9}  {c.get("error", 0):>6}  '
+              f'{c.get("warning", 0):>8}')
+    return r.summary(args.werror)
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     p = argparse.ArgumentParser(
@@ -1844,10 +2491,39 @@ def main():
     s.add_argument('--top', type=int, default=40,
                    help='mnemonics to list (default: 40)')
 
+    s = sub.add_parser('registers', help='list or compare the peripheral '
+                                         'register accesses of images')
+    s.add_argument('elfs', nargs='+', metavar='ELF',
+                   help='one image to list, or a GCC and an LLVM image to '
+                        'compare')
+    s.add_argument('--header', help='device header with the module '
+                                    'instances, e.g. MPC5744P.h')
+    s.add_argument('--labels', default='gcc,llvm',
+                   type=lambda t: t.split(','), help='names of the images')
+    s.add_argument('--function', action='append',
+                   help='only this function')
+    s.add_argument('--list', action='store_true',
+                   help='list every register with its accesses')
+    s.add_argument('--json', metavar='FILE',
+                   help='write the registers each image accesses')
+    s.add_argument('--name', help='example name in --json (default: the '
+                                  'first image file name)')
+
+    s = sub.add_parser('coverage', help='sum up the registers --json files '
+                                        'of many examples')
+    s.add_argument('json', nargs='+', metavar='JSON')
+
     args = p.parse_args()
     tools = Tools(args.llvm_bin, args.mcpu, args.mattr)
+    if args.cmd == 'registers':
+        if len(args.elfs) > 2:
+            p.error('registers takes one or two images')
+        if len(args.elfs) == 1 and args.labels == ['gcc', 'llvm']:
+            args.labels = [os.path.basename(args.elfs[0])]
     return {'smoke': cmd_smoke, 'startup': cmd_startup,
-            'opcodes': cmd_opcodes}[args.cmd](args, tools)
+            'opcodes': cmd_opcodes,
+            'registers': cmd_registers,
+            'coverage': cmd_coverage}[args.cmd](args, tools)
 
 
 if __name__ == '__main__':
