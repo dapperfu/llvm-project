@@ -406,6 +406,20 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
       !(Subtarget.hasFRSQRTES() && Subtarget.hasFRES()))
     setOperationAction(ISD::FSQRT, MVT::f32, Expand);
 
+  // EFPU2 has single-precision square root, minimum and maximum (e200z4 RM
+  // efssqrt, efsmin, efsmax). efsmin and efsmax return the non-NaN operand
+  // and order -0.0 below +0.0, as minnum/maxnum and minimumnum/maximumnum
+  // do; special values otherwise follow the embedded floating-point rules,
+  // as for the other efs* instructions.
+  if (Subtarget.hasEFPU2()) {
+    setOperationAction(ISD::FSQRT, MVT::f32, Legal);
+    setOperationAction(ISD::STRICT_FSQRT, MVT::f32, Legal);
+    setOperationAction(ISD::FMINNUM, MVT::f32, Legal);
+    setOperationAction(ISD::FMAXNUM, MVT::f32, Legal);
+    setOperationAction(ISD::FMINIMUMNUM, MVT::f32, Legal);
+    setOperationAction(ISD::FMAXIMUMNUM, MVT::f32, Legal);
+  }
+
   if (Subtarget.hasFCPSGN()) {
     setOperationAction(ISD::FCOPYSIGN, MVT::f64, Legal);
     setOperationAction(ISD::FCOPYSIGN, MVT::f32, Legal);

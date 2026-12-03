@@ -857,12 +857,17 @@ def EVFSNMSUB      : EVXForm_1<651, (outs sperc:$RT),
 // half-precision conversions share their extended opcode with the integer
 // conversions and have 0b00100 in the rA field.
 let DecoderNamespace = "SPE", Predicates = [HasSPE, HasEFPU2] in {
+let isCommutable = 1 in {
 def EFSMAX         : EFXForm_1<688, (outs spe4rc:$RT), (ins spe4rc:$RA, spe4rc:$RB),
-                               "efsmax $RT, $RA, $RB", IIC_FPSGeneral, []>;
+                               "efsmax $RT, $RA, $RB", IIC_FPSGeneral,
+                               [(set f32:$RT, (fmaxnum f32:$RA, f32:$RB))]>;
 def EFSMIN         : EFXForm_1<689, (outs spe4rc:$RT), (ins spe4rc:$RA, spe4rc:$RB),
-                               "efsmin $RT, $RA, $RB", IIC_FPSGeneral, []>;
+                               "efsmin $RT, $RA, $RB", IIC_FPSGeneral,
+                               [(set f32:$RT, (fminnum f32:$RA, f32:$RB))]>;
+}
 def EFSSQRT        : EFXForm_2<711, (outs spe4rc:$RT), (ins spe4rc:$RA),
-                               "efssqrt $RT, $RA", IIC_FPSqrtS, []>;
+                               "efssqrt $RT, $RA", IIC_FPSqrtS,
+                               [(set f32:$RT, (any_fsqrt f32:$RA))]>;
 let RA = 4 in {
 def EFSCFH         : EFXForm_1<721, (outs spe4rc:$RT), (ins gprc:$RB),
                                "efscfh $RT, $RB", IIC_FPSGeneral, []>;
@@ -906,6 +911,11 @@ def EVFSMULE       : EVXForm_1<686, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB)
 def EVFSMULO       : EVXForm_1<687, (outs sperc:$RT), (ins sperc:$RA, sperc:$RB),
                                "evfsmulo $RT, $RA, $RB", IIC_VecComplex, []>;
 } // Predicates = [HasSPE, HasEFPU2]
+
+let Predicates = [HasSPE, HasEFPU2] in {
+def : Pat<(f32 (fmaximumnum f32:$a, f32:$b)), (EFSMAX $a, $b)>;
+def : Pat<(f32 (fminimumnum f32:$a, f32:$b)), (EFSMIN $a, $b)>;
+}
 
 let Predicates = [HasSPE] in {
 def SELECT_CC_SPE4 : PPCCustomInserterPseudo<(outs spe4rc:$dst),
