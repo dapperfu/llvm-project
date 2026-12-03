@@ -57,6 +57,7 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
 | AN4802 | `AN4802.pdf` (MPC57xx e200zx Core Differences, Rev. 0, 10/2013) | Per-core SPE 1.1, SPE2, LSP and FPU options (Table 3) |
 | AN4175 | `AN4175.pdf` (MPC5674F to MPC5676R Migration Guide, Rev. 1, 12/2012) | e200z760 has SPE2, e200z759 has SPE 1.1 (sec. 4) |
 | MPC5674F DS | `MPC5674F_DS.pdf` (data sheet) | e200z760 SPE2 (features, p. 1) |
+| SPE2PIM | `228988733-Freescale-Signal-Processing-Extension-2-ISA-Reference-Manual.pdf` (SPE2PIM Rev. 1.0-2, 08/2013) | C intrinsics of SPE 1.1, SPE2 and EFP2 (ch. 3): RTL and assembler operands ("Maps to"); no opcodes |
 
 ### Reference gaps
 
@@ -91,7 +92,8 @@ Consequences for the processor records: `-mcpu=e200z7` cites the e200z760 RM,
 whose SPE is SPE 2.1, while e200z759n3 has SPE 1.1, so SPE2 needs its own
 feature (NXP GCC uses `-mspe2`) or separate CPU names. The SPE in
 `-mcpu=e200z4` (`FeatureEFPU2` implies `FeatureSPE`) is that of e200z446n3; the
-MPC57xx e200z4 variants have 32-bit GPRs and no SPE.
+MPC57xx e200z4 variants have 32-bit GPRs and no SPE. M7 models SPE 1.1 for
+all of them; SPE 2.1 is not modelled.
 
 Manuals in `reference/` that cover SPE 1.1 and EFPU2:
 
@@ -111,23 +113,27 @@ Manuals in `reference/` that cover SPE 1.1 and EFPU2:
 - AN4802 Rev. 0 (10/2013), AN4175 Rev. 1 (12/2012) and the MPC5674F data sheet
   (all added): the core-to-SPE-version table above.
 
+**SPE2PIM**, "Enhanced Signal Processing Extension and Embedded
+Floating-Point Version 2 Auxiliary Processing Units Programming Interface
+Manual", Rev. 1.0-2, 08/2013 (NXP), is now in `reference/` as
+`228988733-Freescale-Signal-Processing-Extension-2-ISA-Reference-Manual.pdf`
+(1,110 pp; NXP lists it behind an account login). It is the C interface:
+for each `__ev_*` intrinsic of SPE 1.1, SPE2 and EFP2 it gives the RTL and
+the instruction it maps to with its assembler operands, but no opcodes. Z7RM
+ch. 6 has only mnemonic tables (Tables 6-3 to 6-13) and timing, so no
+document in `reference/` gives the SPE2 binary encodings. The NXP binutils
+SPE2 opcode table cites an earlier "SPE2PIM Rev. 2 08/2011"; that revision
+or another NXP source with encodings is still needed.
+
 Needed, not in `reference/`:
 
-1. **SPE2PIM**, "Enhanced Signal Processing Extension and Embedded
-   Floating-Point Version 2 Auxiliary Processing Units Programming Interface
-   Manual", Rev. 1.0-2, 08/2013 (NXP). Required for SPE2: Z7RM ch. 6 gives
-   only the SPE 2.1 programming model, mnemonic tables (Tables 6-3 to 6-13)
-   and timing, with no encodings or operation pseudocode. NXP lists it on the
-   MPC5674F and other MPC56xx product pages behind an account login (about
-   24 MB); `nxp.com/docs/en/reference-manual/SPE2PIM.pdf` returns 404. The NXP
-   binutils SPE2 opcode table cites "SPE2PIM Rev. 2 08/2011" and NXP GCC's
-   SPE2 intrinsics cite Rev. 1.0-2 08/2013; the 2013 revision is the one to
-   use. It also covers EFPU2 and the C intrinsics.
+1. **SPE2 encodings** (see above).
 2. **SPE PIM**, the SPE APU Programming Interface Manual (Freescale SPEPIM
    Rev. 0, 2004, or ST PM0045 Rev. 3, 09/2013, 315 pp, public on st.com).
    Needed only for C-level SPE support: the `__ev64_opaque__` type, the
    `__ev_*` intrinsics and `spe.h`, which clang does not have today. Not
-   needed for the MC layer or code generation.
+   needed for the MC layer or code generation. SPE2PIM also lists the SPE 1.1
+   intrinsics, so it may be enough.
 
 Not available or out of scope:
 
@@ -349,6 +355,31 @@ Using it:
 3. Put a C library (headers, `libc.a`, `crt0.o`, ...) in
    `build-e200/lib/clang-runtimes/<variant>/{include,lib}`.
 
+### M7: SPE 1.1 and embedded floating point
+Sources: SPEPEM, the core RMs, EB689 and Power ISA 2.07B (see "SPE and SPE2
+references").
+1. Done: audit of the SPE instructions against SPEPEM Table B-1 and the SPE
+   opcode tables of Z4RM and Z759CRM (172 rows, identical). Fixed
+   `evfscfui` (opcode 0x290, was 650, the `evfsnmadd` opcode) and the
+   `evfsctuf`/`evfsctuiz` mnemonics.
+2. Done: features.
+   - `spfp`: single-precision embedded floating point only, no `efd*`
+     (Z3RM 5.10.4; Z6RM 3.6.4). Double is soft-float.
+   - `efp-madd`: `efsmadd`, `efsmsub`, `efsnmadd`, `efsnmsub` and their
+     `evfs*` forms (EB689 Table 2).
+   - `efpu2` implies both and adds 23 instructions (Z4RM Tables 6-16 and
+     6-17; the Z759CRM and Z7RM ch. 5 tables are identical).
+   - e200z3: `spfp`, `efp-madd`; e200z6: `spfp` (EB689 gives the
+     multiply-add only to the e200z6 parts with VLE); e200z4 and e200z7:
+     `efpu2`. The assembler rejects `efd*` on all of them.
+3. Done: the 31 new instructions in the VLE shared table (Power ISA 2.07B
+   Book VLE 7.4). Encodings match NXP GNU `as -me200z4` byte for byte.
+4. Not started: code generation with the EFPU2 instructions (`efssqrt` for
+   `fsqrt`, `efsmax`/`efsmin`, `efsmadd` for `fma`). The RMs do not say
+   whether the multiply-add rounds the product, and min/max NaN handling
+   differs from `fmaxnum`.
+5. Not started: C intrinsics (`__ev_*`, `spe.h`), from SPE2PIM ch. 3.
+
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
   operand range errors, relocations (`llvm-readobj -r`), section flags.
@@ -388,6 +419,7 @@ Using it:
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
 | M6 Toolchain without GCC | done (see Open items) |
+| M7 SPE 1.1 and embedded FP | MC layer and features done; codegen and intrinsics open |
 
 ## Open items
 
