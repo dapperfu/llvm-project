@@ -477,9 +477,9 @@ static void getPPCMultilibFlags(const Driver &D, const llvm::Triple &Triple,
   std::string CPU = getCPUName(D, Args, Triple);
   if (!CPU.empty())
     Result.push_back("-mcpu=" + CPU);
-  Result.push_back(
-      Args.hasFlag(options::OPT_mvle, options::OPT_mno_vle, false) ? "-mvle"
-                                                                   : "-mno-vle");
+  Result.push_back(Args.hasFlag(options::OPT_mvle, options::OPT_mno_vle, false)
+                       ? "-mvle"
+                       : "-mno-vle");
   Result.push_back(ppc::getPPCFloatABI(D, Triple, Args) == ppc::FloatABI::Soft
                        ? "-msoft-float"
                        : "-mhard-float");
