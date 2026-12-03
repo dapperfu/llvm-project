@@ -673,7 +673,16 @@ EndStmt:
                                 Type))
     Error(loc, "changed section type for " + SectionName + ", expected: 0x" +
                    utohexstr(Section->getType()));
-  if ((extraFlags || Size || !TypeName.empty()) && Section->getFlags() != Flags)
+  // SHF_PPC_VLE marks PowerPC sections that hold VLE code (VLEPIM Rev. 1,
+  // 2.2.2). The ELF streamer adds it to a section that receives VLE
+  // instructions, as GNU as does, so a directive may add or omit it.
+  unsigned FlagsToCompare = Section->getFlags();
+  if (getContext().getTargetTriple().getArch() == Triple::ppc) {
+    Section->setFlags(FlagsToCompare | (Flags & ELF::SHF_PPC_VLE));
+    FlagsToCompare = Section->getFlags();
+    Flags |= FlagsToCompare & ELF::SHF_PPC_VLE;
+  }
+  if ((extraFlags || Size || !TypeName.empty()) && FlagsToCompare != Flags)
     Error(loc, "changed section flags for " + SectionName + ", expected: 0x" +
                    utohexstr(Section->getFlags()));
   if ((extraFlags || Size || !TypeName.empty()) &&
