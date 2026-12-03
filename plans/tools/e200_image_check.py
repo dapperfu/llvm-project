@@ -33,7 +33,7 @@ an LLVM-linked image of the same program.
       Book E instructions, mnemonics by count, and each common function.
       The padding after each sized function is counted apart.
 
-  registers ELF [ELF] [--header DEVICE.h] [--list] [--json FILE]
+  registers ELF [ELF] [--header DEVICE.h] [--rules FILE] [--list] [--json FILE]
       The peripheral registers each function reads and writes, and how
       wide: constant propagation over each function (e_lis/e_or2i, e_add16i,
       ... and the stack slots of -O0 code) finds the address of every load
@@ -45,7 +45,9 @@ an LLVM-linked image of the same program.
       register only one image accesses is an error; a different width or
       offset (a byte store where the other reads and writes the 32-bit
       register, as GCC and clang do for an 8-bit volatile bit-field) is a
-      warning.
+      warning. --rules FILE checks every access against the access sizes a
+      device manual allows (mpc5744p_access_rules.tsv: the MPC5744P
+      registers that take only 32-bit accesses, and the LINFlexD buffers).
 
   coverage JSON...
       Sums up the registers --json files of many examples: the registers and
@@ -76,6 +78,7 @@ profile checks only BOOT_ID and the reset vector, at --reset-vector-offset.
 import argparse
 import bisect
 import difflib
+import fnmatch
 import json
 import os
 import re
@@ -2272,9 +2275,72 @@ def access_clusters(accs_a, accs_b, regmap):
     return out
 
 
+RULE_TOKEN = re.compile(r'^([rw]?)(\d+)(?:\+(\d+))?$')
+
+
+def load_rules(path):
+    """[(pattern, [(direction or None, bits, offset or None)], level,
+    reference)] from a rules file (see mpc5744p_access_rules.tsv)."""
+    rules = []
+    with open(path) as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip('\n')
+            if not line.strip() or line.lstrip().startswith('#'):
+                continue
+            parts = line.split('\t')
+            if len(parts) != 4 or parts[2] not in ('error', 'warning',
+                                                   'note'):
+                sys.exit(f'error: {path}:{n}: expected REGISTER, ALLOWED, '
+                         'error|warning|note and REFERENCE separated by '
+                         'tabs')
+            toks = []
+            for t in parts[1].split():
+                m = RULE_TOKEN.match(t)
+                if not m:
+                    sys.exit(f'error: {path}:{n}: bad access {t!r}')
+                toks.append((m.group(1) or None, int(m.group(2)),
+                             int(m.group(3)) if m.group(3) else None))
+            # fnmatch reads [...] as a character class; the names use it
+            # for array indices.
+            pat = re.sub(r'[][]', lambda c: f'[{c.group(0)}]', parts[0])
+            rules.append((pat, toks, parts[2], parts[3], parts[0]))
+    return rules
+
+
+def check_rules(img, found, rules, r):
+    """Reports the accesses of an image that a rule does not allow."""
+    bad = defaultdict(lambda: (Counter(), set()))
+    checked = 0
+    for func, accs in found.items():
+        for ra in accs:
+            for n in ra.covered:
+                for idx, (pat, toks, _, _, _) in enumerate(rules):
+                    if not fnmatch.fnmatchcase(n, pat):
+                        continue
+                    checked += 1
+                    ok = len(ra.covered) == 1 and any(
+                        (d is None or d == ra.kind()) and bits == ra.width * 8
+                        and (o is None or o == ra.off) for d, bits, o in toks)
+                    if not ok:
+                        kinds, funcs = bad[(n, idx)]
+                        kinds[(ra.off if len(ra.covered) == 1 else 0,
+                               ra.width, ra.kind())] += 1
+                        funcs.add(func)
+                    break
+    for (n, idx), (kinds, funcs) in sorted(bad.items()):
+        _, _, level, ref, _ = rules[idx]
+        {'error': r.error, 'warning': r.warning, 'note': r.note}[level](
+            'rules', f'{img.label}: {n}: {access_text(kinds)} in '
+                     f'{", ".join(sorted(funcs))}; {ref}')
+    if checked and not bad:
+        r.ok('rules', f'{img.label}: the {checked} access(es) that rules '
+                      'cover are allowed')
+
+
 def cmd_registers(args, tools):
     r = Report(args.quiet)
     regmap = RegisterMap(args.header, tools) if args.header else None
+    rules = load_rules(args.rules) if args.rules else []
     imgs = [Image(p, tools, label) for p, label in
             zip(args.elfs, args.labels)]
     data = []
@@ -2297,6 +2363,8 @@ def cmd_registers(args, tools):
                 text = ', '.join(n.split('.', 1)[-1] for n in names)
                 print(f'  {mod:12} {len(names):3}  {text[:96]}' +
                       ('...' if len(text) > 96 else ''))
+        if args.rules:
+            check_rules(img, found, rules, r)
         nunk = sum(len(a) for a in unknown.values())
         if nunk:
             funcs = sorted(unknown, key=lambda f: -len(unknown[f]))
@@ -2508,6 +2576,9 @@ def main():
                    help='write the registers each image accesses')
     s.add_argument('--name', help='example name in --json (default: the '
                                   'first image file name)')
+    s.add_argument('--rules', metavar='FILE',
+                   help='access-size rules to check each access against, '
+                        'e.g. mpc5744p_access_rules.tsv')
 
     s = sub.add_parser('coverage', help='sum up the registers --json files '
                                         'of many examples')
