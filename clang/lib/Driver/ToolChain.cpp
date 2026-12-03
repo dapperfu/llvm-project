@@ -48,6 +48,7 @@
 #include "llvm/Support/VirtualFileSystem.h"
 #include "llvm/TargetParser/AArch64TargetParser.h"
 #include "llvm/TargetParser/AMDGPUTargetParser.h"
+#include "llvm/TargetParser/PPCTargetParser.h"
 #include "llvm/TargetParser/RISCVISAInfo.h"
 #include "llvm/TargetParser/Triple.h"
 #include <cassert>
@@ -475,11 +476,18 @@ static void getPPCMultilibFlags(const Driver &D, const llvm::Triple &Triple,
                                 const llvm::opt::ArgList &Args,
                                 Multilib::flags_list &Result) {
   std::string CPU = getCPUName(D, Args, Triple);
-  if (!CPU.empty())
+  // A VLE-only core, such as the e200z4251n3, implies VLE without -mvle.
+  bool CPUHasVLE = false;
+  if (!CPU.empty()) {
     Result.push_back("-mcpu=" + CPU);
-  Result.push_back(Args.hasFlag(options::OPT_mvle, options::OPT_mno_vle, false)
-                       ? "-mvle"
-                       : "-mno-vle");
+    if (std::optional<llvm::StringMap<bool>> CPUFeatures =
+            llvm::PPC::getPPCDefaultTargetFeatures(Triple, CPU))
+      CPUHasVLE = CPUFeatures->lookup("vle");
+  }
+  Result.push_back(
+      Args.hasFlag(options::OPT_mvle, options::OPT_mno_vle, CPUHasVLE)
+          ? "-mvle"
+          : "-mno-vle");
   Result.push_back(ppc::getPPCFloatABI(D, Triple, Args) == ppc::FloatABI::Soft
                        ? "-msoft-float"
                        : "-mhard-float");

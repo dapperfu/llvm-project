@@ -6,6 +6,8 @@
 // RUN:   FileCheck %s --check-prefixes=Z3,HARD
 // RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z4 2>&1 | \
 // RUN:   FileCheck %s --check-prefixes=Z4,HARD
+// RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z4251n3 \
+// RUN:   2>&1 | FileCheck %s --check-prefixes=Z4251N3,HARD
 // RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z6 2>&1 | \
 // RUN:   FileCheck %s --check-prefixes=Z6,HARD
 // RUN: %clang -### -c --target=powerpc-unknown-eabi %s -mcpu=e200z7 2>&1 | \
@@ -14,6 +16,7 @@
 // Z1: "-target-cpu" "e200z1"
 // Z3: "-target-cpu" "e200z3"
 // Z4: "-target-cpu" "e200z4"
+// Z4251N3: "-target-cpu" "e200z4251n3"
 // Z6: "-target-cpu" "e200z6"
 // Z7: "-target-cpu" "e200z7"
 
