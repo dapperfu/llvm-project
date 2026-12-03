@@ -142,3 +142,56 @@ Symbols:
     Section: .data
     Value:   0x40000010
     Size:    0x4
+
+## A 16-bit D-form displacement is signed, as the printer shows it: with
+## lis 3, 0x4001, -16(3) is 0x4000fff0, not 0x4001fff0. The D8 form (e_lbzu)
+## is signed too.
+# RUN: yaml2obj --docnum=3 %s -o %tneg
+# RUN: llvm-objdump -d --no-show-raw-insn %tneg | FileCheck %s --check-prefix=NEG
+
+# NEG-LABEL: <vle_neg>:
+# NEG-NEXT:    1000: e_lis 3, 16385{{$}}
+# NEG-NEXT:    1004: e_lwz 4, -16(3) # 0x4000fff0 <tail>
+# NEG-NEXT:    1008: e_stw 4, -12(3) # 0x4000fff4 <tail+0x4>
+# NEG-NEXT:    100c: e_lbzu 5, -8(3) # 0x4000fff8 <tail+0x8>
+# NEG-LABEL: <booke_neg>:
+# NEG-NEXT:    2000: lis 3, 16385{{$}}
+# NEG-NEXT:    2004: lwz 4, -16(3) # 0x4000fff0 <tail>
+# NEG-NEXT:    2008: stw 4, -12(3) # 0x4000fff4 <tail+0x4>
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2MSB
+  Type:    ET_EXEC
+  Machine: EM_PPC
+Sections:
+  - Name:    .text
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR, SHF_PPC_VLE ]
+    Address: 0x1000
+    Content: 7068E0015083FFF05483FFF418A300F80004
+  - Name:    .booke
+    Type:    SHT_PROGBITS
+    Flags:   [ SHF_ALLOC, SHF_EXECINSTR ]
+    Address: 0x2000
+    Content: 3C6040018083FFF09083FFF44E800020
+  - Name:    .bss
+    Type:    SHT_NOBITS
+    Flags:   [ SHF_ALLOC, SHF_WRITE ]
+    Address: 0x4000FFF0
+    Size:    0x10
+Symbols:
+  - Name:    vle_neg
+    Type:    STT_FUNC
+    Section: .text
+    Value:   0x1000
+  - Name:    booke_neg
+    Type:    STT_FUNC
+    Section: .booke
+    Value:   0x2000
+  - Name:    tail
+    Type:    STT_OBJECT
+    Section: .bss
+    Value:   0x4000FFF0
+    Size:    0x10

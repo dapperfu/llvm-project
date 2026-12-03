@@ -701,6 +701,9 @@ public:
                              : std::nullopt;
 
     // memri, vlememd8 and vlememsd4 are (displacement, base register) pairs.
+    // The disassembler keeps the D form's 16-bit field as decoded, unsigned
+    // (dispRI has no decoder method), and the printer sign-extends it; D8 is
+    // already signed and SD4 is small and positive. All three fit in 16 bits.
     const MCInstrDesc &Desc = Info->get(Inst.getOpcode());
     ArrayRef<MCOperandInfo> Ops = Desc.operands();
     for (unsigned I = 0, E = std::min<unsigned>(Ops.size(),
@@ -713,7 +716,7 @@ public:
       if (!Disp.isImm() || !Base.isReg())
         return std::nullopt;
       if (std::optional<uint32_t> V = getGPRState(Base.getReg()))
-        return static_cast<uint32_t>(*V + Disp.getImm());
+        return static_cast<uint32_t>(*V + SignExtend64<16>(Disp.getImm()));
       return std::nullopt;
     }
     return std::nullopt;
