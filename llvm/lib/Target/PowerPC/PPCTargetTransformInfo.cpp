@@ -396,6 +396,18 @@ bool PPCTTIImpl::useColdCCForColdCall(Function &F) const {
   return ST->getCLOpts().enable_coldcc;
 }
 
+// A sqrt call that may set errno is partially inlined only when a sqrt
+// instruction exists and a compare can cheaply pick out the operands that need
+// the library call. With SPE, an IEEE compare is itself a soft-float library
+// call (LowerSETCC), and efssqrt returns -0.0 rather than a NaN for a negative
+// operand (e200z4 RM efssqrt), so keep the call. llvm.sqrt still selects
+// efssqrt.
+bool PPCTTIImpl::haveFastSqrt(Type *Ty) const {
+  if (ST->hasSPE())
+    return false;
+  return BaseT::haveFastSqrt(Ty);
+}
+
 bool PPCTTIImpl::enableAggressiveInterleaving(bool LoopHasReductions) const {
   // On the A2, always unroll aggressively.
   if (ST->getCPUDirective() == PPC::DIR_A2)
