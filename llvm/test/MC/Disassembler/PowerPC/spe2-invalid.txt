@@ -1,0 +1,14 @@
+# RUN: llvm-mc --disassemble -triple powerpc-unknown-eabi -mattr=+spe2 %s \
+# RUN:   2>&1 | FileCheck %s
+
+# The SPE2 decoders refuse these words. The disassembler then tries the
+# generic table, as for any word the SPE table rejects, so only the absence
+# of the SPE2 mnemonic is checked.
+
+# evlddu 1, 0(2): an update form with a zero displacement (SPE2PIM 3.2.2).
+# CHECK-NOT: evlddu
+0x10 0x22 0x03 0x41
+
+# evxtrd 1, 2, 3, 0: the offset is 1-7 (SPE2PIM p. 3-957).
+# CHECK-NOT: evxtrd
+0x10 0x22 0x1a 0x58

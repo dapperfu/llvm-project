@@ -388,6 +388,29 @@ static DecodeStatus decodeDispSPE2Operand(MCInst &Inst, uint64_t Imm,
   return MCDisassembler::Success;
 }
 
+// The SPE2 update forms: the displacement field holds the offset scaled
+// down by 1 << Shift, and 0 is illegal (SPE2PIM 3.2.2).
+template <unsigned Shift>
+static DecodeStatus decodeDispSPENZOperand(MCInst &Inst, uint64_t Imm,
+                                           int64_t Address,
+                                           const MCDisassembler *Decoder) {
+  uint64_t Disp = Imm & 0x1F;
+  if (Disp == 0)
+    return MCDisassembler::Fail;
+  Inst.addOperand(MCOperand::createImm(Disp << Shift));
+  return MCDisassembler::Success;
+}
+
+// An unsigned immediate that must not be 0 (SPE2 evxtrd, SPE2PIM p. 3-957).
+template <unsigned N>
+static DecodeStatus decodeUImmNZOperand(MCInst &Inst, uint64_t Imm,
+                                        int64_t Address,
+                                        const MCDisassembler *Decoder) {
+  if (Imm == 0)
+    return MCDisassembler::Fail;
+  return decodeUImmOperand<N>(Inst, Imm, Address, Decoder);
+}
+
 static DecodeStatus decodeVLESCI8Operand(MCInst &Inst, uint64_t Imm,
                                          int64_t Address,
                                          const MCDisassembler *Decoder) {

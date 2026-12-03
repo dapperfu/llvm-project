@@ -670,6 +670,21 @@ def spe2dis : Operand<iPTR> {   // SPE displacement where the imm is 2-aligned.
   let MIOperandInfo = (ops dispSPE2:$imm, ptr_rc_nor0:$reg);
   let OperandType = "OPERAND_MEMORY";
 }
+def spe1dis : Operand<iPTR> {   // SPE2 byte access: unscaled 5-bit displacement.
+  let PrintMethod = "printMemRegImm";
+  let MIOperandInfo = (ops dispSPE1:$imm, ptr_rc_nor0:$reg);
+  let OperandType = "OPERAND_MEMORY";
+}
+// The SPE2 update forms, whose displacement must not be 0.
+class SPEDisNZ<Operand disp> : Operand<iPTR> {
+  let PrintMethod = "printMemRegImm";
+  let MIOperandInfo = (ops disp:$imm, ptr_rc_nor0:$reg);
+  let OperandType = "OPERAND_MEMORY";
+}
+def spe1disnz : SPEDisNZ<dispSPE1NZ>;
+def spe2disnz : SPEDisNZ<dispSPE2NZ>;
+def spe4disnz : SPEDisNZ<dispSPE4NZ>;
+def spe8disnz : SPEDisNZ<dispSPE8NZ>;
 
 // A single-register address. This is used with the SjLj
 // pseudo-instructions which translates to LD/LWZ.  These instructions requires

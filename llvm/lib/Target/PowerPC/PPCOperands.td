@@ -158,6 +158,11 @@ defm u4imm : UnsignedImmediate<i32,
 defm u5imm : UnsignedImmediate<i32,
   [{ return isUInt<5>(Imm); }], NOOP_SDNodeXForm,
   "U5Imm", 5>;
+// The offset of SPE2 evxtrd, 1-7 (SPE2PIM p. 3-957).
+def U3ImmNZ : ImmediateAsmOperand<"isU3ImmNZ">;
+def u3imm_nz : UImmediateOp<i32, "U3ImmNZ", 3> {
+  let DecoderMethod = "decodeUImmNZOperand<3>";
+}
 defm u6imm : UnsignedImmediate<i32,
   [{ return isUInt<6>(Imm); }], NOOP_SDNodeXForm,
   "U6Imm", 6>;
@@ -384,6 +389,15 @@ def dispRIX16 : Operand<iPTR> {
   let EncoderMethod = "getDispRIX16Encoding";
   let DecoderMethod = "decodeDispRIX16Operand";
 }
+// Byte-sized SPE2 accesses: a 5-bit unscaled displacement (SPE2PIM 3.2.1.1).
+def PPCDispSPE1Operand : AsmOperandClass {
+ let Name = "DispSPE1"; let PredicateMethod = "isUImm<5>";
+ let RenderMethod = "addImmOperands";
+}
+def dispSPE1 : Operand<iPTR> {
+  let ParserMatchClass = PPCDispSPE1Operand;
+  let DecoderMethod = "decodeUImmOperand<5>";
+}
 def PPCDispSPE8Operand : AsmOperandClass {
  let Name = "DispSPE8"; let PredicateMethod = "isU8ImmX8";
  let RenderMethod = "addImmOperands";
@@ -411,6 +425,21 @@ def dispSPE2 : Operand<iPTR> {
   let DecoderMethod = "decodeDispSPE2Operand";
   let EncoderMethod = "getDispSPE2Encoding";
 }
+// The SPE2 update forms: a displacement of 0 is illegal (SPE2PIM 3.2.2).
+class PPCDispSPENZOperand<int scale, string pred> : AsmOperandClass {
+  let Name = "DispSPE"#scale#"NZ"; let PredicateMethod = pred;
+  let RenderMethod = "addImmOperands";
+}
+class DispSPENZ<int scale, int shift, string pred, string encoder>
+    : Operand<iPTR> {
+  let ParserMatchClass = PPCDispSPENZOperand<scale, pred>;
+  let DecoderMethod = "decodeDispSPENZOperand<"#shift#">";
+  let EncoderMethod = encoder;
+}
+def dispSPE1NZ : DispSPENZ<1, 0, "isU5ImmNZ", "">;
+def dispSPE2NZ : DispSPENZ<2, 1, "isU6ImmX2NZ", "getDispSPE2Encoding">;
+def dispSPE4NZ : DispSPENZ<4, 2, "isU7ImmX4NZ", "getDispSPE4Encoding">;
+def dispSPE8NZ : DispSPENZ<8, 3, "isU8ImmX8NZ", "getDispSPE8Encoding">;
 
 //===----------------------------------------------------------------------===//
 // TLS operands

@@ -82,7 +82,8 @@ def : ProcessorModel<"g5", G5Model,
 // efd* instructions (FeatureSPFP). The e200z3 and e200z6 have the SPE APU with
 // the single-precision floating-point APU; the e200z4 and e200z7 have SPE 1.1
 // with EFPU2. The e200z760n3 SPE is version 2.1 (e200z7 RM ch. 6), a superset
-// of SPE 1.1 that is not modelled here.
+// of SPE 1.1 (FeatureSPE2). The e200z759n3 has SPE 1.1 only (AN4175 sec. 4),
+// so code for it is built with -mattr=-spe2.
 // FeatureVLE is not implied: the cores also execute Book E pages.
 
 // e200z1 Power Architecture Core RM, Rev. 0: Table 3-1, 3.6, 3.9.1. No
@@ -112,13 +113,14 @@ def : ProcessorModel<"e200z6", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
                    FeatureMFTB, FeatureSPFP]>;
 // e200z7 Power Architecture Core RM (e200z760): 3.1, 3.5, 3.8, 3.9, 3.13.
-// Embedded floating-point unit (ch. 5), SPE (ch. 6), the enhanced
+// Embedded floating-point unit (ch. 5), SPE 2.1 (ch. 6), the enhanced
 // reservations, Debug Notify Halt (3.10.1) and Volatile Context Save/Restore
 // (3.14).
 def : ProcessorModel<"e200z7", NoSchedModel,
                   [DirectiveE200, FeatureBookE, FeatureISEL, FeatureMSYNC,
-                   FeatureMFTB, FeatureEFPU2, FeaturePartwordAtomic,
-                   FeatureDNH, FeatureVolatileContext]>;
+                   FeatureMFTB, FeatureEFPU2, FeatureSPE2,
+                   FeaturePartwordAtomic, FeatureDNH,
+                   FeatureVolatileContext]>;
 def : ProcessorModel<"e500", PPCE500Model,
                   [DirectiveE500,
                    FeatureICBT, FeatureBookE,

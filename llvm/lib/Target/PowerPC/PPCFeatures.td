@@ -107,6 +107,13 @@ def FeatureEFPMulAdd : SubtargetFeature<"efp-madd", "HasEFPMulAdd", "true",
 def FeatureEFPU2 : SubtargetFeature<"efpu2", "HasEFPU2", "true",
                                         "Enable Embedded Floating-Point APU 2 instructions",
                                         [FeatureSPFP, FeatureEFPMulAdd]>;
+// SPE2, the SPE 2.1 of the e200z760n3 (e200z7 RM ch. 6): the SPE 1.1
+// instructions plus the byte and doubleword forms, dot products, modify-form
+// loads and stores and the rest of SPE2PIM 3.7.1 (PPCInstrSPE2.td). NXP GCC
+// spells it -mspe2.
+def FeatureSPE2 : SubtargetFeature<"spe2", "HasSPE2", "true",
+                                   "Enable SPE2 instructions",
+                                   [FeatureSPE]>;
 def FeatureMFOCRF    : SubtargetFeature<"mfocrf","HasMFOCRF", "true",
                                         "Enable the MFOCRF instruction">;
 def FeatureFSqrt     : SubtargetFeature<"fsqrt","HasFSQRT", "true",
@@ -438,6 +445,8 @@ def HasEFPMulAdd : Predicate<"Subtarget->hasEFPMulAdd()">,
                    AssemblerPredicate<(all_of FeatureEFPMulAdd), "efp-madd">;
 def HasEFPU2 : Predicate<"Subtarget->hasEFPU2()">,
                AssemblerPredicate<(all_of FeatureEFPU2), "efpu2">;
+def HasSPE2 : Predicate<"Subtarget->hasSPE2()">,
+              AssemblerPredicate<(all_of FeatureSPE2), "spe2">;
 def HasVLE  : Predicate<"Subtarget->hasVLE()">,
               AssemblerPredicate<(all_of FeatureVLE), "vle">;
 def NotVLE  : Predicate<"!Subtarget->hasVLE()">;
