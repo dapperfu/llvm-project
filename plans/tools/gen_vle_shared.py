@@ -4,12 +4,14 @@ r"""Generate the rows of PPCVLESharedInstrs.def from VLEPEM Table B-3.
 Usage:
   pdftotext -layout reference/VLEPEM.pdf vlepem.txt
   # Table B-3 runs from "B.2 VLE Instruction Set Sorted by Opcode" to the end.
-  sed -n '/^B.2  *VLE Instruction Set Sorted by Opcode/,$p' vlepem.txt |
+  sed -n '/^B.2  *VLE Instruction Set Sorted by Opcode *$/,$p' vlepem.txt |
     grep -E '^\s*[A-Z0-9]+\s+[0-9A-F-]{4,8}\s' | grep -vE '\b(e|se)_' |
     sed -E 's/\s+/ /g; s/^ //' > b3_shared.txt
-  python3 gen_vle_shared.py b3_shared.txt
+  python3 gen_vle_shared.py b3_shared.txt plans/spe2-encodings.tsv
 
 Each input row is "Form Opcode [Mode] [Priv] Cat Mnemonic Description".
+The optional second input is the SPE2 table of probe_spe2_encodings.py; its
+mnemonics that no other row names are added at the end.
 """
 import sys
 
@@ -103,3 +105,24 @@ emit([('EVX', 0x10000000 | xo, bits(0, 5) | bits(21, 31) | 0x10000000 | xo,
      [('EVX', 0x10040000 | xo,
        bits(0, 5) | bits(11, 15) | bits(21, 31) | 0x10040000 | xo, mnem)
       for xo, mnem in EFP_HALF])
+
+# SPE2 (SPE 2.1, e200z7 RM ch. 6): the SPE2 instructions are primary opcode 4
+# EVX words, available in VLE as the other primary opcode 4 categories are
+# (Power ISA 2.07B Book VLE ch. 7). The encodings and fixed-bit masks are
+# those of plans/spe2-encodings.tsv (black-box probe of the NXP assembler).
+if len(sys.argv) > 2:
+    import re
+    named = set()
+    for _, _, _, mnem in rows:
+        named.add(re.sub(r'\[[^\]]*\]', '', mnem))
+    named |= {m for _, _, m in EXTRA} | {m for _, m in EFP_EXTRA + EFP_HALF}
+    spe2 = []
+    for line in open(sys.argv[2]):
+        f = line.rstrip('\n').split('\t')
+        if line.startswith(('#', 'mnemonic\t')) or f[0] in named:
+            continue
+        assert f[8] == 'ok', f
+        spe2.append(('EVX', int(f[4], 16), int(f[5], 16), f[0]))
+    sys.stdout.write('\n// SPE2: e200z7 RM ch. 6, encodings from plans/spe2-encodings.tsv\n'
+                     '// (Power ISA 2.07B Book VLE ch. 7).\n')
+    emit(sorted(spe2, key=lambda r: (r[1], r[3])))
