@@ -141,11 +141,14 @@ erratum.
 | 5 | SPEFSCR accessors in `<spe.h>` (`mfspr`/`mtspr` 512; bit n of Table 4-1 is mask `1 << (63 - n)` of the 32-bit value) | 3.1.1, 4.2.2.1 | step 4 | done (5f54f97d59bc) |
 | 6 | Intrinsics for the instructions LLVM already encodes, including the compare predicates and `__ev_select_*` | 2.2.4.2, 3.7, 3.8 | the SPE builtins and backend (d0470e384406, d97c7fb6b51a, ca91a2e6fa95) | done (300f89992252, 519a9a7e9f46) |
 | 7 | SPE2 instructions in the MC layer (777 mnemonics) with SPE2PIM syntax | 3.7.1 | encodings from black-box probes of NXP `as -mspe2` | done (4ee67db6b557; M7 of `plans/ppc-vle-e200.md`, 465304eca8b5) |
-| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | in progress: `FeatureSPE2` done (4ee67db6b557, on for `-mcpu=e200z7`); clang `spe2` and `-mspe2`, the builtins and `<spe.h>` to do |
+| 8 | `FeatureSPE2` for e200z760 and the SPE2-only intrinsics | 3.7.1; e200z760 RM ch. 6; AN4175 sec. 4 | step 7 | in progress: `FeatureSPE2` done (4ee67db6b557, on for `-mcpu=e200z7`); clang `spe2` and `-mspe2`/`-mno-spe2` done; the builtins and `<spe.h>` to do |
 | 9 | Library parts (4.3) | 4.3 | the C library, not LLVM | out of scope |
 
 `__SPE__` already conforms to 2.2.5: clang defines it as 1 when SPE is on
 (`clang/lib/Basic/Targets/PPC.cpp`), and `<spe.h>` does not define it.
+2.2.5 names no SPE2 macro, so clang defines none; `spe2` turns `spe` on,
+`-spe` turns `spe2` off, and the SPE2 intrinsics of `<spe.h>` will carry
+`__attribute__((target("spe2")))` as the EFPU2 ones carry `efpu2`.
 
 ### The C interface as built (steps 3-6)
 
