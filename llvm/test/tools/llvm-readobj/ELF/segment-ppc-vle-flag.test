@@ -1,0 +1,50 @@
+## PF_PPC_VLE marks PowerPC segments that hold VLE instructions (VLE
+## Programming Interface Manual, Rev. 1, section 2.2.2). llvm-readobj names it
+## for EM_PPC. GNU readelf prints only R, W and E in the Flg column, and so
+## does llvm-readelf.
+
+# RUN: yaml2obj %s -o %t-ppc
+# RUN: llvm-readobj -l %t-ppc | FileCheck %s --check-prefix=PPC
+# RUN: llvm-readobj -l --elf-output-style=JSON --pretty-print %t-ppc | \
+# RUN:   FileCheck %s --check-prefix=JSON
+# RUN: llvm-readelf -l %t-ppc | FileCheck %s --check-prefix=GNU
+
+# PPC:      ProgramHeader {
+# PPC:        VirtualAddress: 0x1000
+# PPC:        Flags [ (0x10000005)
+# PPC-NEXT:     PF_PPC_VLE (0x10000000)
+# PPC-NEXT:     PF_R (0x4)
+# PPC-NEXT:     PF_X (0x1)
+# PPC-NEXT:   ]
+# PPC:      ProgramHeader {
+# PPC:        VirtualAddress: 0x2000
+# PPC:        Flags [ (0x5)
+# PPC-NEXT:     PF_R (0x4)
+# PPC-NEXT:     PF_X (0x1)
+# PPC-NEXT:   ]
+
+# JSON:      "Flags": {
+# JSON-NEXT:   "Value": 268435461,
+# JSON-NEXT:   "Flags": [
+# JSON-NEXT:     {
+# JSON-NEXT:       "Name": "PF_PPC_VLE",
+# JSON-NEXT:       "Value": 268435456
+# JSON-NEXT:     },
+
+# GNU:      Type Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+# GNU-NEXT: LOAD 0x000000 0x00001000 0x00001000 0x00000 0x00000 R E 0x1
+# GNU-NEXT: LOAD 0x000000 0x00002000 0x00002000 0x00000 0x00000 R E 0x1
+
+--- !ELF
+FileHeader:
+  Class:   ELFCLASS32
+  Data:    ELFDATA2MSB
+  Type:    ET_EXEC
+  Machine: EM_PPC
+ProgramHeaders:
+  - Type:     PT_LOAD
+    Flags:    [ PF_R, PF_X, PF_PPC_VLE ]
+    VAddr:    0x1000
+  - Type:     PT_LOAD
+    Flags:    [ PF_R, PF_X ]
+    VAddr:    0x2000

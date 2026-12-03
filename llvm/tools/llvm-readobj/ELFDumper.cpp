@@ -1476,6 +1476,17 @@ constexpr EnumStringDef<unsigned, 2> ElfSegmentFlagsDefs[] = {
 };
 constexpr auto ElfSegmentFlags = BUILD_ENUM_STRINGS(ElfSegmentFlagsDefs);
 
+// PF_PPC_VLE marks segments of VLE code (VLE Programming Interface Manual,
+// Rev. 1, 2.2.2).
+constexpr EnumStringDef<unsigned, 2> ElfPPCSegmentFlagsDefs[] = {
+    ENUM_ENT_1(PF_X),
+    ENUM_ENT_1(PF_W),
+    ENUM_ENT_1(PF_R),
+    ENUM_ENT_1(PF_PPC_VLE),
+};
+constexpr auto ElfPPCSegmentFlags =
+    BUILD_ENUM_STRINGS(ElfPPCSegmentFlagsDefs);
+
 constexpr EnumStringDef<unsigned, 2> ElfHeaderMipsFlagsDefs[] = {
     ENUM_ENT(EF_MIPS_NOREORDER, "noreorder"),
     ENUM_ENT(EF_MIPS_PIC, "pic"),
@@ -8072,7 +8083,10 @@ template <class ELFT> void LLVMELFDumper<ELFT>::printProgramHeaders() {
     W.printHex("PhysicalAddress", Phdr.p_paddr);
     W.printNumber("FileSize", Phdr.p_filesz);
     W.printNumber("MemSize", Phdr.p_memsz);
-    W.printFlags("Flags", Phdr.p_flags, EnumStrings(ElfSegmentFlags));
+    W.printFlags("Flags", Phdr.p_flags,
+                 this->Obj.getHeader().e_machine == EM_PPC
+                     ? EnumStrings(ElfPPCSegmentFlags)
+                     : EnumStrings(ElfSegmentFlags));
     W.printNumber("Alignment", Phdr.p_align);
   }
 }
