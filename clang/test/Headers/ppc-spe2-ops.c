@@ -1,6 +1,7 @@
 // REQUIRES: powerpc-registered-target
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z7 -ffreestanding -O2 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z7 -ffreestanding -O2 -S -o - %s | FileCheck --check-prefix=ASM %s
+// RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z7 -ffreestanding -O0 -S -o /dev/null %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z7 -ffreestanding -fsyntax-only -Wall -Wextra -Werror -x c++ -std=c++17 %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -fsyntax-only -verify=macro -DNO_SPE2 -DNO_SPE2_MACRO %s
 // RUN: %clang_cc1 -triple powerpc-unknown-eabi -target-cpu e200z4 -ffreestanding -emit-llvm -o /dev/null -verify=func -DNO_SPE2 -DNO_SPE2_FUNC %s
@@ -75,6 +76,7 @@ void literals(__ev64_opaque__ *d) {
 // CHECK: call void @llvm.ppc.spe.evstdb(<2 x i32> %{{.*}}, ptr {{.*}}[[D]])
 // ASM-LABEL: memory:
 // ASM-DAG: evldb {{[0-9]+}}, 24({{[0-9]+}})
+// ASM-DAG: evldbx {{[0-9]+}}, {{[0-9]+}}, {{[0-9]+}}
 // ASM-DAG: evlbbsplatb {{[0-9]+}}, 5({{[0-9]+}})
 // ASM-DAG: evstdb {{[0-9]+}}, 16({{[0-9]+}})
 void memory(__ev64_opaque__ *p, int32_t n, uint8_t *b) {
