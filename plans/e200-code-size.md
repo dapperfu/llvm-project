@@ -124,6 +124,7 @@ At `-O0` the 16-bit pass alone takes clang from 36,648 to about 28,040 bytes,
    base, materialize `base+D` once so the displacements fit SD4, and CSE
    peripheral bases (a pre-RA MachineIR pass or an `isLegalAddressingMode`/
    `SelectAddressRegImm` change for VLE). This is where clang can beat GCC.
+   Done as `PPCVLEBaseSelect`; see "Base selection (cause 4)" below.
 4. `e_li` for 20-bit constants (plan M4 item 10).
 5. Sibling calls for 32-bit SVR4/EABI, non-PIC first (all VLE code is
    non-PIC). This is generic PowerPC work and could go upstream.
@@ -135,3 +136,96 @@ At `-O0` the 16-bit pass alone takes clang from 36,648 to about 28,040 bytes,
 Re-run `vle_size_compare.py` after each step; the estimates above are upper
 bounds where marked, and the tiers assume every listed form is legal at its
 position (for example `se_btsti` only when the `e_andi.` result is dead).
+
+## Base selection (cause 4): design and results
+
+### ISel or MachineIR
+
+Two places could choose the bases:
+
+- Instruction selection: `SelectAddressRegImm`, or `isLegalAddressingMode`
+  under `hasVLE()`. SelectionDAG sees one block at a time and splits each
+  address on its own, so it cannot count how many accesses would share a
+  base. Calling displacements above 60 illegal in `isLegalAddressingMode`
+  would also be wrong (`e_lwz` takes a 16-bit D), and ConstantHoisting,
+  CodeGenPrepare and LSR would then build a base even for a lone access,
+  4-8 bytes to save 2.
+- A MachineIR pass before register allocation sees every access of the
+  function after MachineCSE and MachineLICM, with final displacements. It can
+  count the accesses each base value brings into SD4 range, cost the base,
+  place it at the nearest common dominator, check for calls, and compare
+  constant bases by value.
+
+The DEVKIT MIR (`-Os`, before `PPCVLEPrepare`) settles it: 1,626 of the 1,628
+loads and stores whose displacement leaves SD4 have a constant base (705
+`lis`, 921 `lis`+`ori`). Instruction selection writes the same `lis` two ways
+(`LIS 65516` and `LIS -20` both build `0xFFEC0000`; 263 and 200 such `LIS`
+in the corpus), which MachineCSE compares by spelling, and ConstantHoisting
+builds a peripheral's `lis`+`ori` base after the accesses to the base address
+itself, which stay at `16384(lis)`. Neither shows up in a DAG.
+
+Choice: the pass `PPCVLEBaseSelect` (`llvm/lib/Target/PowerPC`), in
+`addPreRegAlloc` before `PPCVLEPrepare`, at `-O1` and above, only with VLE and
+only while `PPCVLESizeReduction` runs (`-ppc-vle-16bit-forms`); it saves
+nothing without the 16-bit forms. `-ppc-vle-sd4-bases=false` turns it off.
+
+### What the pass does
+
+Accesses are `lbz`, `lhz`, `lwz`, `stb`, `sth`, `stw` and the SPE word forms
+(`lha` too, for merging only). Each base register gets a value Root + Off:
+one group for all constants of the function, and one per register that other
+bases are built from by `addi`.
+
+1. An access outside SD4 moves to another base of its group from which it
+   fits and that dominates it. A constant base built later in the same block
+   (`lis`+`ori`, no call in between) moves up first.
+2. New bases: for each group, the base value that brings the most remaining
+   accesses into range (ties: `lis` plus a single bit, then the highest value)
+   is built at the nearest common dominator of those accesses, before the
+   first of them, and outside loops without calls. It is an `addi` (or `ori`)
+   from a dominating base of the group, or `lis`/`li`/`lis`+`ori`. It is built
+   only if 2 bytes per access exceed its cost: 4 bytes per instruction, plus 8
+   when a base that cannot be rematerialized would live across a call.
+   An `addi` of a single bit to a `lis` that has no other use becomes `ori`
+   (`e_lis` + `se_bseti`, as GCC does).
+3. The accesses of a constant base move to other constant bases that
+   dominate them, keeping those in SD4 that were, when that leaves the first
+   base without uses; its `lis`/`ori` are erased.
+
+### Results (DEVKIT corpus, 112 files)
+
+Measured on 2026-12-03 with `vle_size_compare.py report` on objects from
+`llc` of build-vlebase, built from the shared tree with
+`PPCVLESizeReduction` (uncommitted at the time). Clang objects come from the
+tool's clang command with `-emit-llvm`, then `llc -O2`
+`-filetype=obj -function-sections -data-sections -disable-tail-calls`; this
+gives the same objects as the tool's direct build (0 of 112 differ at
+`-Os`), and `-disable-tail-calls` keeps out another session's uncommitted
+sibling-call change, which did not compile 12 of the files. GCC as above.
+"No 16-bit pass" is `-ppc-vle-16bit-forms=false`, which also turns base
+selection off; the branch selector still picks BD8 branches there.
+
+| Level | no 16-bit pass | 16-bit pass | + base selection | change | GCC |
+| --- | --- | --- | --- | --- | --- |
+| `-Os` | 27,218 | 22,016 | 19,136 | -2,880 (-13.1%) | 21,240 |
+| `-Oz` | 26,716 | 21,270 | 18,516 | -2,754 (-12.9%) | (21,240 at `-Os`) |
+| `-O2` | 29,490 | 24,112 | 20,872 | -3,240 (-13.4%) | 22,784 |
+
+- 16-bit share at `-Os`: 44.5% before, 63.1% after (GCC 39.3%). Clang `-Os`
+  is now 9.9% below GCC `-Os`, `-Oz` 12.8% below, `-O2` 8.4% below GCC
+  `-O2`.
+- Where the `-Os` bytes went: 1,274 loads and stores became 16-bit
+  (`e_stw` 687 to 128, `e_lwz` 513 to 103, ...; -2,548), 112 `e_lis` and 48
+  `e_ori` were erased (-640), and 87 `e_add16i` bases were added (+348).
+- The tool's rebasing estimate falls from "up to 844" to 28 accesses. The
+  pass does better than that estimate because it also merges different
+  registers that hold one peripheral's base.
+- Addresses: per function, the multiset of effective addresses of every
+  load and store whose base resolves to a constant or an argument register
+  plus constants (2,646 accesses at `-Os`, 2,492 at `-Oz`, 2,962 at `-O2`) is
+  the same with and without the pass.
+
+Left over: `e_lis` constants fitting `e_li` (cause 5, now 69 pairs), bases
+for symbol@l accesses (64; small data, cause 8, is the better fix), and RX
+allocation for the new bases (tier 2 lists 280 instructions that would be
+16-bit with every GPR in RX).
