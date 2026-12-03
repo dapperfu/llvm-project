@@ -404,7 +404,25 @@ references").
    - NXP GCC 4.9 uses none of these instructions, even with `-ffast-math`.
 5. Done: `evaddiw` had its register and immediate operand classes swapped,
    and `evsel` printed a literal `crD` (SPEPEM Table B-1).
-6. Not started: C intrinsics (`__ev_*`, `spe.h`), from SPE2PIM ch. 3.
+6. C interface (SPE2PIM). The backend and builtins are done here; the
+   clang types, their conversion rules and `<spe.h>` are done by the SPE2PIM
+   session (plans/spe2pim.md).
+   - Done: the 64-bit SPE vector types (v2i32, v4i16, v8i8, v1i64, v2f32)
+     are legal in the 64-bit GPRs, with evldd/evstdd, evmerge* for words, and
+     the ATR-SPE calling convention: one 64-bit GPR per vector argument (r3 to
+     r10, then an 8-byte aligned stack doubleword), returned in r3, matching
+     Power.org Table 3-30. Other vector types keep their one-value-per-element
+     breakdown.
+   - Done: 203 `llvm.ppc.spe.*` intrinsics and `__builtin_spe_*` builtins for
+     the SPE2PIM 3.7.1/3.7.2 operations whose instructions LLVM has, generated
+     by `plans/tools/gen_spe_intrinsics.py`. The accumulator is the reserved
+     register SPEACC, defined or used by the 78 instructions SPEPEM Table 3-1
+     marks. Predicates read one bit of the evcmp CR field
+     (ch || cl || any || all).
+   - Done: clang passes 64-bit vectors to variadic functions like a long long
+     (ATR-SPE 3.2.4), including `va_arg`.
+   - Open: D-form selection for the intrinsic loads and stores (they use the
+     indexed forms); SPE2 (no encodings in `reference/`).
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
@@ -467,7 +485,7 @@ references").
 | M4 Codegen | in progress: items 1-7 done, 8-10 open |
 | M5 Scheduling | not started |
 | M6 Toolchain without GCC | done (see Open items) |
-| M7 SPE 1.1 and embedded FP | done except C intrinsics |
+| M7 SPE 1.1 and embedded FP | done; `<spe.h>` in the SPE2PIM session |
 
 ## Open items
 
