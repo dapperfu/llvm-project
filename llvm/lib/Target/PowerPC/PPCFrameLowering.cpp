@@ -1375,7 +1375,11 @@ void PPCFrameLowering::inlineStackProbe(MachineFunction &MF,
     // FIXME: We only support NegProbeSize materializable by DForm currently.
     // When HasBP && HasRedzone, we can use xform if we have an additional idle
     // register.
-    NegProbeSize = std::max(NegProbeSize, -((int64_t)1 << 15));
+    // In VLE code the D form is e_stwu with an 8-bit displacement, so probe
+    // at most every 128 bytes there.
+    NegProbeSize =
+        std::max(NegProbeSize,
+                 Subtarget.hasVLE() ? -((int64_t)1 << 7) : -((int64_t)1 << 15));
     assert(isInt<16>(NegProbeSize) &&
            "NegProbeSize should be materializable by DForm");
     Register CRReg = PPC::CR0;
