@@ -589,8 +589,8 @@ references").
   mnemonics of Z3RM Table 112 (its full listing, VLE included); the VLEPIM
   Table A-23 simplified mnemonics; for `-mcpu=e200z4251n3` (`mpc5744p`),
   the mnemonics of MPC5744P RM Tables 15-4 to 15-6, the MPU words of
-  15.9.3-15.9.5, and SPEPEM Table B-1 and Z4RM ch. 6 with only the `efs*`
-  rows decoding; and, with `--gnu`, all 32,768 16-bit VLE words against the
+  15.9.3-15.9.5, the decorated load and store words of Table 34-1, and
+  SPEPEM Table B-1 and Z4RM ch. 6 with only the `efs*` rows decoding; and, with `--gnu`, all 32,768 16-bit VLE words against the
   NXP GNU objdump. On 2026-12-03 it found `mcrxr`
   (in all six indexes), `dcbtls`, `dcbtstls`, `dcblc` (Z4RM, Z6RM, Z7RM)
   and `subo[.]`/`subco[.]` (VLEPIM Table A-2) missing; they are added, and
@@ -627,6 +627,12 @@ references").
     Z6RM Table 3-5: `evmwlsmi` for `evmwlumi` (the row says "Low Unsigned").
     Z3RM Table 112 lists `mfdcrx`/`mtdcrx`, which its Table 100 says are
     unsupported.
+  - EREF 2.0 (`dsn` page and both opcode tables): `dsn` extended opcode 473;
+    Power ISA 2.07B Book II 8.3 gives 483, as NXP GNU `as -many` encodes it.
+    LLVM uses 483.
+  - MPC5744P RM 34.1: the text gives the decorated syntax as `rT,rB,rA` and
+    `rS,rB,rA`; the 34.3 headings, Table 34-1, EREF and Power ISA 2.07B put
+    rA (decoration) before rB (address), which LLVM and NXP GNU as use.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
 
 ## Status
@@ -661,6 +667,14 @@ references").
     decodes `mpuwe`.
   - `vle-esc`: `e_sc [ELEV]` (Power ISA 2.07B Book VLE 4.3; listed in Table
     15-5, in none of the e200z1-z7 RMs).
+  - `decorated-storage`: `lbdx`, `lhdx`, `lwdx`, `stbdx`, `sthdx`, `stwdx`
+    and `dsn` (Power ISA 2.07B Book II ch. 8; EREF 2.0 4.6.1.2.9), and
+    `decorated-cache-bypass`: `l[bhw]dcbx`, `st[bhw]dcbx` (MPC5744P RM 34.1,
+    Table 34-1), for the Decorated Storage Memory Controller (ch. 34). Primary
+    opcode 31, so also in VLE code (Power ISA 2.07B Book VLE ch. 7). NXP GNU
+    `as -many` gives the same words. GCC's `vle_decorated.c` test uses
+    `lwdx` from inline asm. Found by the completeness review
+    (`plans/e200-completeness.md`, finding 4).
   The core also has EFPU2 (with multiply-add), `lbarx`/`lharx`/`stbcx.`/
   `sthcx.`, `e_dnh`/`se_dnh`, `wait`, isel, msync and `e_lmv*`/`e_stmv*`
   (Table 15-5 omits them, but the e200z4 RM 3.15 defines them for the
@@ -674,7 +688,8 @@ references").
   ones. Still not modelled:
   - LSP: no LSP APU reference manual is in `reference/` (see "Not available
     or out of scope").
-  - `e_dni`/`se_dni` (Table 15-5): no reference in `reference/` encodes them.
+  - `e_dni`/`se_dni` (Table 15-5) and `dsncb` (DMEMCTL0[DBYPDEC]): no
+    reference in `reference/` encodes them, and NXP GNU as rejects `dsncb`.
   - The core has no time base (Figure 15-1 has no TBL/TBU), but
     `llvm.readcyclecounter` still reads SPRs 268/269 as on the other cores.
   - `tlbre`/`tlbwe`/`tlbsync` and the other Book E MMU and cache-locking
