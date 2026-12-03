@@ -71,20 +71,17 @@ define <2 x i32> @ld_index(ptr %p, i32 %i) {
 define void @st(<4 x i16> %v, ptr %p) {
 ; CHECK-LABEL: st:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    li 5, 16
-; CHECK-NEXT:    evstddx 3, 4, 5
+; CHECK-NEXT:    evstdd 3, 16(4)
 ; CHECK-NEXT:    blr
 ;
 ; VLE-LABEL: st:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    e_li 5, 16
-; VLE-NEXT:    evstddx 3, 4, 5
+; VLE-NEXT:    evstdd 3, 16(4)
 ; VLE-NEXT:    se_blr
 ;
 ; E500-LABEL: st:
 ; E500:       # %bb.0:
-; E500-NEXT:    li 5, 16
-; E500-NEXT:    evstddx 3, 4, 5
+; E500-NEXT:    evstdd 3, 16(4)
 ; E500-NEXT:    blr
   %q = getelementptr i8, ptr %p, i32 16
   store <4 x i16> %v, ptr %q, align 8
@@ -536,12 +533,8 @@ define void @call_many(<2 x i32> %v) {
 ; CHECK-NEXT:    stw 0, 36(1)
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
 ; CHECK-NEXT:    .cfi_offset lr, 4
-; CHECK-NEXT:    li 4, 24
-; CHECK-NEXT:    li 5, 8
-; CHECK-NEXT:    li 6, 7
-; CHECK-NEXT:    evstddx 3, 1, 4
-; CHECK-NEXT:    evstddx 3, 1, 5
-; CHECK-NEXT:    stw 6, 16(1)
+; CHECK-NEXT:    li 4, 7
+; CHECK-NEXT:    stw 4, 16(1)
 ; CHECK-NEXT:    evor 4, 3, 3
 ; CHECK-NEXT:    evor 5, 3, 3
 ; CHECK-NEXT:    evor 6, 3, 3
@@ -549,6 +542,8 @@ define void @call_many(<2 x i32> %v) {
 ; CHECK-NEXT:    evor 8, 3, 3
 ; CHECK-NEXT:    evor 9, 3, 3
 ; CHECK-NEXT:    evor 10, 3, 3
+; CHECK-NEXT:    evstdd 3, 24(1)
+; CHECK-NEXT:    evstdd 3, 8(1)
 ; CHECK-NEXT:    bl many
 ; CHECK-NEXT:    lwz 0, 36(1)
 ; CHECK-NEXT:    addi 1, 1, 32
@@ -562,12 +557,8 @@ define void @call_many(<2 x i32> %v) {
 ; VLE-NEXT:    e_stw 0, 36(1)
 ; VLE-NEXT:    .cfi_def_cfa_offset 32
 ; VLE-NEXT:    .cfi_offset lr, 4
-; VLE-NEXT:    e_li 4, 24
-; VLE-NEXT:    e_li 5, 8
-; VLE-NEXT:    e_li 6, 7
-; VLE-NEXT:    evstddx 3, 1, 4
-; VLE-NEXT:    evstddx 3, 1, 5
-; VLE-NEXT:    e_stw 6, 16(1)
+; VLE-NEXT:    e_li 4, 7
+; VLE-NEXT:    e_stw 4, 16(1)
 ; VLE-NEXT:    evor 4, 3, 3
 ; VLE-NEXT:    evor 5, 3, 3
 ; VLE-NEXT:    evor 6, 3, 3
@@ -575,6 +566,8 @@ define void @call_many(<2 x i32> %v) {
 ; VLE-NEXT:    evor 8, 3, 3
 ; VLE-NEXT:    evor 9, 3, 3
 ; VLE-NEXT:    evor 10, 3, 3
+; VLE-NEXT:    evstdd 3, 24(1)
+; VLE-NEXT:    evstdd 3, 8(1)
 ; VLE-NEXT:    e_bl many
 ; VLE-NEXT:    e_lwz 0, 36(1)
 ; VLE-NEXT:    e_add16i 1, 1, 32
@@ -588,11 +581,8 @@ define void @call_many(<2 x i32> %v) {
 ; E500-NEXT:    stw 0, 36(1)
 ; E500-NEXT:    .cfi_def_cfa_offset 32
 ; E500-NEXT:    .cfi_offset lr, 4
-; E500-NEXT:    li 4, 24
-; E500-NEXT:    evstddx 3, 1, 4
-; E500-NEXT:    li 4, 8
-; E500-NEXT:    evstddx 3, 1, 4
-; E500-NEXT:    li 11, 7
+; E500-NEXT:    li 4, 7
+; E500-NEXT:    stw 4, 16(1)
 ; E500-NEXT:    evor 4, 3, 3
 ; E500-NEXT:    evor 5, 3, 3
 ; E500-NEXT:    evor 6, 3, 3
@@ -600,7 +590,8 @@ define void @call_many(<2 x i32> %v) {
 ; E500-NEXT:    evor 8, 3, 3
 ; E500-NEXT:    evor 9, 3, 3
 ; E500-NEXT:    evor 10, 3, 3
-; E500-NEXT:    stw 11, 16(1)
+; E500-NEXT:    evstdd 3, 24(1)
+; E500-NEXT:    evstdd 3, 8(1)
 ; E500-NEXT:    bl many
 ; E500-NEXT:    lwz 0, 36(1)
 ; E500-NEXT:    addi 1, 1, 32

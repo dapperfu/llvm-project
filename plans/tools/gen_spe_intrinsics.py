@@ -70,7 +70,8 @@ def load_instrs(path):
         if r.get('DecoderNamespace') != 'SPE' or r.get('isCodeGenOnly'):
             continue
         asm = r['AsmString'].split()[0] if r['AsmString'] else ''
-        cls = lambda a: a[0]['def'] if 'def' in a[0] else 'mem'
+        cls = lambda a: (a[0]['def'] if 'def' in a[0]
+                         else a[0]['operator']['def'])
         ins = [cls(a) for a in r['InOperandList']['args']]
         outs = [cls(a) for a in r['OutOperandList']['args']]
         preds = [p['def'] for p in r.get('Predicates', [])]
@@ -93,6 +94,16 @@ def operand(cls, val):
     if cls in ('gprc', 'spe4rc'):
         return f'(i32 (EXTRACT_SUBREG {val}, sub_32))'
     raise ValueError(cls)
+
+
+SCALE = {'SPEAddr2': 2, 'SPEAddr4': 4, 'SPEAddr8': 8}
+
+
+def spe_addr(ins):
+    """The address pattern of a D-form load or store: SPEAddr2/4/8."""
+    dis = [c for c in ins['ins'] if c.startswith('spe') and c.endswith('dis')]
+    return {'spe2dis': 'SPEAddr2', 'spe4dis': 'SPEAddr4',
+            'spe8dis': 'SPEAddr8'}[dis[0]]
 
 
 def classify(rows, instrs):
@@ -190,15 +201,22 @@ def gen(ops, instrs):
             pats.append(f'def : Pat<(v2i32 ({iname} {src})), ({I} {dst})>;')
         elif kind == 'load':
             X = instrs[mn + 'x']['name']
+            A = spe_addr(ins)
             sig = f'[{v}], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]'
-            pats.append(f'def : Pat<(v2i32 ({iname} ForceXForm:$src)), '
+            pats.append(f'let AddedComplexity = 10 in\n'
+                        f'def : Pat<(v2i32 ({iname} {A}:$src)), ({I} {A}:$src)>;\n'
+                        f'def : Pat<(v2i32 ({iname} ForceXForm:$src)), '
                         f'({X} ForceXForm:$src)>;')
             btype = 'V2ivC*'
             attrs = 'n'
         elif kind == 'store':
             X = instrs[mn + 'x']['name']
+            A = spe_addr(ins)
             sig = f'[], [{v}, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]'
-            pats.append(f'def : Pat<({iname} v2i32:$v, ForceXForm:$dst), '
+            pats.append(f'let AddedComplexity = 10 in\n'
+                        f'def : Pat<({iname} v2i32:$v, {A}:$dst), '
+                        f'({I} $v, {A}:$dst)>;\n'
+                        f'def : Pat<({iname} v2i32:$v, ForceXForm:$dst), '
                         f'({X} $v, ForceXForm:$dst)>;')
             btype = 'vV2iv*'
             attrs = 'n'
@@ -261,10 +279,11 @@ def gen_test(ops, instrs):
         elif kind == 'splat':
             params, call, decl, want = '', 'i32 -5', v, [mn]
         elif kind == 'load':
-            params, call, decl, want = 'ptr %p', 'ptr %p', v, [mn + 'x']
+            params, call, decl, want = 'ptr %p', 'ptr %q', v, \
+                [f'{mn} 3, {SCALE[spe_addr(instrs[mn])] * 3}(3)']
         elif kind == 'store':
-            params, call, decl, want = f'{v} %v, ptr %p', f'{v} %v, ptr %p', \
-                'void', [mn + 'x']
+            params, call, decl, want = f'{v} %v, ptr %p', f'{v} %v, ptr %q', \
+                'void', [f'{mn} 3, {SCALE[spe_addr(instrs[mn])] * 3}(4)']
         elif kind == 'pred':
             params = f'{v} %a, {v} %b'
             call, decl, want = f'i32 1, {v} %a, {v} %b', 'i32', [mn, 'isel']
@@ -278,6 +297,10 @@ def gen_test(ops, instrs):
         out.append(f'define {decl} @{name}({params}) {{')
         out.append(f'; CHECK-LABEL: {name}:')
         out += [f'; CHECK: {w}' for w in want]
+        if kind in ('load', 'store'):
+            # A displacement of three units fits the D form.
+            off = SCALE[spe_addr(instrs[mn])] * 3
+            out.append(f'  %q = getelementptr i8, ptr %p, i32 {off}')
         if decl == 'void':
             out.append(f'  call void {f}({call})')
             out.append('  ret void')

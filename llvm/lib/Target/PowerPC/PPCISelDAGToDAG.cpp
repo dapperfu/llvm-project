@@ -244,6 +244,35 @@ namespace {
 
     /// SelectForceXForm - Given the specified address, force it to be
     /// represented as an indexed [r+r] operation (an XForm instruction).
+    /// SelectSPEAddr - Match an address for an SPE D-form load or store, whose
+    /// 5-bit UIMM displacement is scaled by the access size (SPEPEM: EA =
+    /// (rA|0) + EXTZ(UIMM*Scale)). A frame-index base is left to the indexed
+    /// form: only evldd/evstdd have frame-index offset fix-ups.
+    bool SelectSPEAddr(SDValue N, SDValue &Disp, SDValue &Base,
+                       unsigned Scale) {
+      SDValue Ptr = N;
+      int64_t Off = 0;
+      if (CurDAG->isBaseWithConstantOffset(N)) {
+        Off = cast<ConstantSDNode>(N.getOperand(1))->getSExtValue();
+        Ptr = N.getOperand(0);
+      }
+      if (Off < 0 || Off > 31 * int64_t(Scale) || Off % Scale != 0 ||
+          isa<FrameIndexSDNode>(Ptr))
+        return false;
+      Disp = CurDAG->getTargetConstant(Off, SDLoc(N), N.getValueType());
+      Base = Ptr;
+      return true;
+    }
+    bool SelectSPEAddr2(SDValue N, SDValue &Disp, SDValue &Base) {
+      return SelectSPEAddr(N, Disp, Base, 2);
+    }
+    bool SelectSPEAddr4(SDValue N, SDValue &Disp, SDValue &Base) {
+      return SelectSPEAddr(N, Disp, Base, 4);
+    }
+    bool SelectSPEAddr8(SDValue N, SDValue &Disp, SDValue &Base) {
+      return SelectSPEAddr(N, Disp, Base, 8);
+    }
+
     bool SelectForceXForm(SDNode *Parent, SDValue N, SDValue &Disp,
                           SDValue &Base) {
       return PPCLowering->SelectForceXFormMode(N, Disp, Base, *CurDAG) ==

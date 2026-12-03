@@ -144,10 +144,9 @@ define <2 x double> @fadd_v2f64(<2 x double> %vf1, <2 x double> %vf2) #0 {
 ; SPE-NEXT:    evldd r4, 8(r1)
 ; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r8, r9, r10
-; SPE-NEXT:    li r9, 8
 ; SPE-NEXT:    evmergelo r5, r5, r6
 ; SPE-NEXT:    efdadd r4, r7, r4
-; SPE-NEXT:    evstddx r4, r3, r9
+; SPE-NEXT:    evstdd r4, 8(r3)
 ; SPE-NEXT:    efdadd r4, r5, r8
 ; SPE-NEXT:    evstdd r4, 0(r3)
 ; SPE-NEXT:    blr
@@ -270,10 +269,9 @@ define <2 x double> @fsub_v2f64(<2 x double> %vf1, <2 x double> %vf2) #0 {
 ; SPE-NEXT:    evldd r4, 8(r1)
 ; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r8, r9, r10
-; SPE-NEXT:    li r9, 8
 ; SPE-NEXT:    evmergelo r5, r5, r6
 ; SPE-NEXT:    efdsub r4, r7, r4
-; SPE-NEXT:    evstddx r4, r3, r9
+; SPE-NEXT:    evstdd r4, 8(r3)
 ; SPE-NEXT:    efdsub r4, r5, r8
 ; SPE-NEXT:    evstdd r4, 0(r3)
 ; SPE-NEXT:    blr
@@ -396,10 +394,9 @@ define <2 x double> @fmul_v2f64(<2 x double> %vf1, <2 x double> %vf2) #0 {
 ; SPE-NEXT:    evldd r4, 8(r1)
 ; SPE-NEXT:    evmergelo r7, r7, r8
 ; SPE-NEXT:    evmergelo r8, r9, r10
-; SPE-NEXT:    li r9, 8
 ; SPE-NEXT:    evmergelo r5, r5, r6
 ; SPE-NEXT:    efdmul r4, r7, r4
-; SPE-NEXT:    evstddx r4, r3, r9
+; SPE-NEXT:    evstdd r4, 8(r3)
 ; SPE-NEXT:    efdmul r4, r5, r8
 ; SPE-NEXT:    evstdd r4, 0(r3)
 ; SPE-NEXT:    blr
@@ -521,12 +518,11 @@ define <2 x double> @fdiv_v2f64(<2 x double> %vf1, <2 x double> %vf2) #0 {
 ; SPE:       # %bb.0:
 ; SPE-NEXT:    evldd r4, 8(r1)
 ; SPE-NEXT:    evmergelo r7, r7, r8
-; SPE-NEXT:    evmergelo r8, r9, r10
 ; SPE-NEXT:    evmergelo r5, r5, r6
 ; SPE-NEXT:    efddiv r4, r7, r4
-; SPE-NEXT:    li r7, 8
-; SPE-NEXT:    evstddx r4, r3, r7
-; SPE-NEXT:    efddiv r4, r5, r8
+; SPE-NEXT:    evmergelo r7, r9, r10
+; SPE-NEXT:    evstdd r4, 8(r3)
+; SPE-NEXT:    efddiv r4, r5, r7
 ; SPE-NEXT:    evstdd r4, 0(r3)
 ; SPE-NEXT:    blr
   %res = call <2 x double> @llvm.experimental.constrained.fdiv.v2f64(
@@ -808,10 +804,9 @@ define <2 x double> @fmadd_v2f64(<2 x double> %vf0, <2 x double> %vf1, <2 x doub
 ; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    mr r8, r29
 ; SPE-NEXT:    bl fma
-; SPE-NEXT:    li r5, 8
 ; SPE-NEXT:    evmergelo r3, r3, r4
-; SPE-NEXT:    evstddx r3, r30, r5
 ; SPE-NEXT:    evstdd r26, 0(r30)
+; SPE-NEXT:    evstdd r3, 8(r30)
 ; SPE-NEXT:    lwz r30, 72(r1) # 4-byte Folded Reload
 ; SPE-NEXT:    evldd r29, 40(r1) # 8-byte Folded Reload
 ; SPE-NEXT:    evldd r28, 32(r1) # 8-byte Folded Reload
@@ -1081,10 +1076,9 @@ define <2 x double> @fmsub_v2f64(<2 x double> %vf0, <2 x double> %vf1, <2 x doub
 ; SPE-NEXT:    mr r6, r28
 ; SPE-NEXT:    mr r8, r27
 ; SPE-NEXT:    bl fma
-; SPE-NEXT:    li r5, 8
 ; SPE-NEXT:    evmergelo r3, r3, r4
-; SPE-NEXT:    evstddx r3, r30, r5
 ; SPE-NEXT:    evstdd r26, 0(r30)
+; SPE-NEXT:    evstdd r3, 8(r30)
 ; SPE-NEXT:    lwz r30, 72(r1) # 4-byte Folded Reload
 ; SPE-NEXT:    evldd r29, 40(r1) # 8-byte Folded Reload
 ; SPE-NEXT:    evldd r28, 32(r1) # 8-byte Folded Reload
@@ -1351,11 +1345,10 @@ define <2 x double> @fnmadd_v2f64(<2 x double> %vf0, <2 x double> %vf1, <2 x dou
 ; SPE-NEXT:    mr r8, r29
 ; SPE-NEXT:    bl fma
 ; SPE-NEXT:    evmergelo r3, r3, r4
-; SPE-NEXT:    li r5, 8
+; SPE-NEXT:    efdneg r5, r26
 ; SPE-NEXT:    efdneg r3, r3
-; SPE-NEXT:    evstddx r3, r30, r5
-; SPE-NEXT:    efdneg r3, r26
-; SPE-NEXT:    evstdd r3, 0(r30)
+; SPE-NEXT:    evstdd r5, 0(r30)
+; SPE-NEXT:    evstdd r3, 8(r30)
 ; SPE-NEXT:    lwz r30, 72(r1) # 4-byte Folded Reload
 ; SPE-NEXT:    evldd r29, 40(r1) # 8-byte Folded Reload
 ; SPE-NEXT:    evldd r28, 32(r1) # 8-byte Folded Reload
@@ -1634,11 +1627,10 @@ define <2 x double> @fnmsub_v2f64(<2 x double> %vf0, <2 x double> %vf1, <2 x dou
 ; SPE-NEXT:    mr r8, r27
 ; SPE-NEXT:    bl fma
 ; SPE-NEXT:    evmergelo r3, r3, r4
-; SPE-NEXT:    li r5, 8
+; SPE-NEXT:    efdneg r5, r26
 ; SPE-NEXT:    efdneg r3, r3
-; SPE-NEXT:    evstddx r3, r30, r5
-; SPE-NEXT:    efdneg r3, r26
-; SPE-NEXT:    evstdd r3, 0(r30)
+; SPE-NEXT:    evstdd r5, 0(r30)
+; SPE-NEXT:    evstdd r3, 8(r30)
 ; SPE-NEXT:    lwz r30, 72(r1) # 4-byte Folded Reload
 ; SPE-NEXT:    evldd r29, 40(r1) # 8-byte Folded Reload
 ; SPE-NEXT:    evldd r28, 32(r1) # 8-byte Folded Reload
@@ -1816,23 +1808,22 @@ define <2 x double> @fsqrt_v2f64(<2 x double> %vf1) #0 {
 ; SPE-NEXT:    .cfi_offset r28, -48
 ; SPE-NEXT:    .cfi_offset r29, -40
 ; SPE-NEXT:    .cfi_offset r30, -8
-; SPE-NEXT:    evmergelo r4, r5, r6
+; SPE-NEXT:    evmergelo r4, r7, r8
 ; SPE-NEXT:    stw r30, 56(r1) # 4-byte Folded Spill
 ; SPE-NEXT:    mr r30, r3
 ; SPE-NEXT:    evmergehi r3, r4, r4
 ; SPE-NEXT:    evstdd r28, 16(r1) # 8-byte Folded Spill
 ; SPE-NEXT:    evstdd r29, 24(r1) # 8-byte Folded Spill
-; SPE-NEXT:    evmergelo r29, r7, r8
+; SPE-NEXT:    evmergelo r29, r5, r6
 ; SPE-NEXT:    bl sqrt
 ; SPE-NEXT:    evmergehi r5, r29, r29
 ; SPE-NEXT:    evmergelo r28, r3, r4
 ; SPE-NEXT:    mr r4, r29
 ; SPE-NEXT:    mr r3, r5
 ; SPE-NEXT:    bl sqrt
-; SPE-NEXT:    li r5, 8
 ; SPE-NEXT:    evmergelo r3, r3, r4
-; SPE-NEXT:    evstddx r3, r30, r5
-; SPE-NEXT:    evstdd r28, 0(r30)
+; SPE-NEXT:    evstdd r3, 0(r30)
+; SPE-NEXT:    evstdd r28, 8(r30)
 ; SPE-NEXT:    lwz r30, 56(r1) # 4-byte Folded Reload
 ; SPE-NEXT:    evldd r29, 24(r1) # 8-byte Folded Reload
 ; SPE-NEXT:    evldd r28, 16(r1) # 8-byte Folded Reload

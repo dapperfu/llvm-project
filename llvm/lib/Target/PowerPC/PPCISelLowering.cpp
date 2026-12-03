@@ -2593,10 +2593,14 @@ static bool provablyDisjointOr(SelectionDAG &DAG, const SDValue &N) {
 bool PPCTargetLowering::SelectAddressEVXRegReg(SDValue N, SDValue &Base,
                                                SDValue &Index,
                                                SelectionDAG &DAG) const {
+  // evldd/evstdd take a 5-bit displacement scaled by 8 (SPEPEM: EA = (rA|0) +
+  // EXTZ(UIMM*8)); a constant offset that fits stays in that form, and any
+  // other added offset uses the indexed form.
+  if (DAG.isBaseWithConstantOffset(N) &&
+      isShiftedUInt<5, 3>(cast<ConstantSDNode>(N.getOperand(1))->getSExtValue()))
+    return false;
   for (SDNode *U : N->users()) {
     if (MemSDNode *Memop = dyn_cast<MemSDNode>(U)) {
-      // evldd/evstdd and their vector uses take only a small scaled
-      // displacement, so an added offset uses the indexed form.
       if (Memop->getMemoryVT() == MVT::f64 ||
           isSPEVectorType(Memop->getMemoryVT())) {
           Base = N.getOperand(0);
