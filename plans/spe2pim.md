@@ -189,11 +189,11 @@ erratum.
   by a test (no SPE execution environment here). Nor are the SPE2
   instructions' results: their encodings come from the NXP assembler, and
   nothing here runs them.
-- All 1086 intrinsics compile at `-O2` for e200z7, as C and C++. At `-O0`
-  and `-O1` the 44 SPE 1.1 predicates (`__ev_all_*`, `__ev_any_*`,
-  `__ev_upper_*`, `__ev_lower_*`) crash instruction selection: their
-  patterns (d97c7fb6b51a) take a CR bit by `EXTRACT_SUBREG`, which needs
-  `crbits`, on only from `-O2`.
+- All 1086 intrinsics compile for e200z7 at `-O0`, `-O1` and `-O2`, in Book
+  E and VLE, as C and C++. The 44 SPE 1.1 predicates crashed instruction
+  selection below `-O2` (no `crbits`) until b1ba74a80512; the header tests
+  now compile at `-O0` too. Reg+reg addresses select the X forms
+  (`evlddx`, `evldbx`) since 233dc6bc784b.
 
 ### Decision: SPE2 encodings
 
