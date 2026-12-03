@@ -12998,6 +12998,7 @@ SDValue PPCTargetLowering::LowerUCMP(SDValue Op, SelectionDAG &DAG) const {
 //   rlwinm     LT, r, 29, 31, 31  (extract LT bit from CR7)
 //   rlwinm     GT, r, 30, 31, 31  (extract GT bit from CR7)
 //   subf       result, LT, GT     (GT - LT = -1/0/1)
+// VLE code uses CR0 instead of CR7, so the rotates are 1 and 2.
 SDValue PPCTargetLowering::LowerSCMP(SDValue Op, SelectionDAG &DAG) const {
   SDLoc DL(Op);
   SDValue LHS = Op.getOperand(0);
@@ -13021,36 +13022,45 @@ SDValue PPCTargetLowering::LowerSCMP(SDValue Op, SelectionDAG &DAG) const {
   unsigned CmpOpc = Is64BitCmp ? PPC::CMPD : PPC::CMPW;
   SDValue Cmp = SDValue(DAG.getMachineNode(CmpOpc, DL, MVT::i32, LHS, RHS), 0);
 
-  // Move comparison result to CR7 to have known bit positions
-  SDValue CR7Reg = DAG.getRegister(PPC::CR7, MVT::i32);
+  // Move comparison result to a fixed CR field to have known bit positions.
+  // That is CR7, except in VLE code: a compare whose second operand is a
+  // constant becomes e_cmpi, which names only CR0-CR3, or e_cmp16i, which
+  // names only CR0 (VLE Programming Environments Manual, Rev. 0, 2.3.1.1 and
+  // e_cmp in ch. 3), so VLE code uses CR0.
+  bool UseCR0 = Subtarget.hasVLE();
+  unsigned CRField = UseCR0 ? 0 : 7;
+  SDValue CRReg = DAG.getRegister(UseCR0 ? PPC::CR0 : PPC::CR7, MVT::i32);
   SDValue InGlue; // Null incoming glue
   SDValue CopyToReg =
-      DAG.getCopyToReg(DAG.getEntryNode(), DL, CR7Reg, Cmp, InGlue);
+      DAG.getCopyToReg(DAG.getEntryNode(), DL, CRReg, Cmp, InGlue);
   SDValue Glue = CopyToReg.getValue(1);
 
-  // Use MFOCRF to read CR7
+  // Use MFOCRF to read the CR field
   unsigned MFOCRFOpc = Use64BitOps ? PPC::MFOCRF8 : PPC::MFOCRF;
   EVT MFVT = Use64BitOps ? MVT::i64 : MVT::i32;
   SDValue MFOCRF =
-      SDValue(DAG.getMachineNode(MFOCRFOpc, DL, MFVT, CR7Reg, Glue), 0);
+      SDValue(DAG.getMachineNode(MFOCRFOpc, DL, MFVT, CRReg, Glue), 0);
 
-  // CR7 bits in the result (after MFOCRF):
-  // Bit 28: LT
-  // Bit 29: GT
-  // Bit 30: EQ
-  // Bit 31: SO
+  // Bits of CR field n in the result (after MFOCRF), 28-31 for CR7:
+  // Bit 4n:     LT
+  // Bit 4n + 1: GT
+  // Bit 4n + 2: EQ
+  // Bit 4n + 3: SO
 
   // Extract LT and GT bits using RLWINM
   unsigned RLWinmOpc = Use64BitOps ? PPC::RLWINM8 : PPC::RLWINM;
 
-  // Extract LT bit (Bit 28 -> Rotate Left 29 to move to bit 31, then mask)
-  SDValue LTOps[] = {MFOCRF, DAG.getTargetConstant(29, DL, MVT::i32),
+  // Extract LT bit (Bit 4n -> Rotate Left 4n + 1 to move to bit 31, then mask)
+  SDValue LTOps[] = {MFOCRF,
+                     DAG.getTargetConstant(4 * CRField + 1, DL, MVT::i32),
                      DAG.getTargetConstant(31, DL, MVT::i32),
                      DAG.getTargetConstant(31, DL, MVT::i32)};
   SDValue LTBit = SDValue(DAG.getMachineNode(RLWinmOpc, DL, MFVT, LTOps), 0);
 
-  // Extract GT bit (Bit 29 -> Rotate Left 30 to move to bit 31, then mask)
-  SDValue GTOps[] = {MFOCRF, DAG.getTargetConstant(30, DL, MVT::i32),
+  // Extract GT bit (Bit 4n + 1 -> Rotate Left 4n + 2 to move to bit 31, then
+  // mask)
+  SDValue GTOps[] = {MFOCRF,
+                     DAG.getTargetConstant(4 * CRField + 2, DL, MVT::i32),
                      DAG.getTargetConstant(31, DL, MVT::i32),
                      DAG.getTargetConstant(31, DL, MVT::i32)};
   SDValue GTBit = SDValue(DAG.getMachineNode(RLWinmOpc, DL, MFVT, GTOps), 0);
