@@ -2034,6 +2034,24 @@ def ICBT  : XForm_icbt<31, 22, (outs), (ins u4imm:$CT, (memrr $RA, $RB):$addr),
 def ICBTLS : XForm_icbt<31, 486, (outs), (ins u4imm:$CT, (memrr $RA, $RB):$addr),
                        "icbtls $CT, $addr", IIC_LdStLoad>, Requires<[HasICBT]>;
 
+// Data cache locking (Power ISA 2.07B Book III-E 6.11.2.3, Category:
+// Embedded.Cache Locking; EREF 2.0 dcbtls, dcbtstls, dcblc). The e200z4,
+// e200z6 and e200z7 RMs list them (e200z4 RM Table 3-2, e200z6 RM Table 4-3,
+// e200z7 RM Table 9-9), and they keep their encoding in VLE code (VLEPEM
+// Table B-3).
+def DCBLC    : XForm_icbt<31, 390, (outs),
+                          (ins u4imm:$CT, (memrr $RA, $RB):$addr),
+                          "dcblc $CT, $addr", IIC_LdStStore>,
+               Requires<[IsBookE]>;
+def DCBTLS   : XForm_icbt<31, 166, (outs),
+                          (ins u4imm:$CT, (memrr $RA, $RB):$addr),
+                          "dcbtls $CT, $addr", IIC_LdStLoad>,
+               Requires<[IsBookE]>;
+def DCBTSTLS : XForm_icbt<31, 134, (outs),
+                          (ins u4imm:$CT, (memrr $RA, $RB):$addr),
+                          "dcbtstls $CT, $addr", IIC_LdStLoad>,
+               Requires<[IsBookE]>;
+
 def : Pat<(int_ppc_dcbt xoaddr:$dst),
           (DCBT 0, xoaddr:$dst)>;
 def : Pat<(int_ppc_dcbtst xoaddr:$dst),
@@ -3058,6 +3076,14 @@ def MFCR : XFXForm_3<31, 19, (outs gprc:$RT), (ins),
 
 def MCRXRX : X_BF3<31, 576, (outs crrc:$BF), (ins),
                    "mcrxrx $BF", IIC_BrMCRX>, Requires<[IsISA3_0]>;
+
+// Move to CR from XER: copies XER[SO,OV,CA] into CR field BF and clears them
+// (Book E 1.0, mcrxr; Power ISA 2.07B Book I 3.3.17.1, Category: Embedded).
+// Every e200 core implements it (e200z4 RM Table 3-5 and the other e200 RMs'
+// instruction indexes).
+let Uses = [XER, CARRY], Defs = [XER, CARRY] in
+def MCRXR : X_BF3<31, 512, (outs crrc:$BF), (ins),
+                  "mcrxr $BF", IIC_BrMCRX>, Requires<[IsBookE]>;
 } // hasSideEffects = 0
 
 def : InstAlias<"mtcr $rA", (MTCRF 255, gprc:$rA)>;
@@ -3230,6 +3256,17 @@ def : InstAlias<"sub $rA, $rB, $rC", (SUBF gprc:$rA, gprc:$rC, gprc:$rB)>;
 def : InstAlias<"sub. $rA, $rB, $rC", (SUBF_rec gprc:$rA, gprc:$rC, gprc:$rB)>;
 def : InstAlias<"subc $rA, $rB, $rC", (SUBFC gprc:$rA, gprc:$rC, gprc:$rB)>;
 def : InstAlias<"subc. $rA, $rB, $rC", (SUBFC_rec gprc:$rA, gprc:$rC, gprc:$rB)>;
+// The overflow forms of sub and subc (VLEPIM Table A-2, sub[o][.] and
+// subc[o][.]). They are only accepted: subfo and subfco keep their own names
+// when printed.
+def : InstAlias<"subo $rA, $rB, $rC",
+                (SUBFO gprc:$rA, gprc:$rC, gprc:$rB), 0>;
+def : InstAlias<"subo. $rA, $rB, $rC",
+                (SUBFO_rec gprc:$rA, gprc:$rC, gprc:$rB), 0>;
+def : InstAlias<"subco $rA, $rB, $rC",
+                (SUBFCO gprc:$rA, gprc:$rC, gprc:$rB), 0>;
+def : InstAlias<"subco. $rA, $rB, $rC",
+                (SUBFCO_rec gprc:$rA, gprc:$rC, gprc:$rB), 0>;
 
 // A-Form instructions.  Most of the instructions executed in the FPU are of
 // this type.

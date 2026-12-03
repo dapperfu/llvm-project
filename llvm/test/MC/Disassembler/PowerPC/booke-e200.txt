@@ -1,0 +1,32 @@
+# mcrxr (Book E 1.0; Power ISA 2.07B Book I 3.3.17.1) and the data cache
+# locking instructions (Power ISA 2.07B Book III-E 6.11.2.3), listed in the
+# e200 RMs' instruction indexes, in Book E and in VLE code (VLEPEM Table B-3).
+
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z4 %s | \
+# RUN:   FileCheck %s
+# RUN: llvm-mc --disassemble -triple=powerpc-unknown-eabi -mcpu=e200z7 \
+# RUN:   -mattr=+vle %s | FileCheck %s
+
+# CHECK: mcrxr 2
+0x7d 0x00 0x04 0x00
+
+# CHECK: mcrxr 7
+0x7f 0x80 0x04 0x00
+
+# CHECK: dcbtls 0, 4, 5
+0x7c 0x04 0x29 0x4c
+
+# CHECK: dcbtls 2, 0, 31
+0x7c 0x40 0xf9 0x4c
+
+# CHECK: dcbtstls 0, 4, 5
+0x7c 0x04 0x29 0x0c
+
+# CHECK: dcbtstls 2, 0, 31
+0x7c 0x40 0xf9 0x0c
+
+# CHECK: dcblc 0, 4, 5
+0x7c 0x04 0x2b 0x0c
+
+# CHECK: dcblc 2, 0, 31
+0x7c 0x40 0xfb 0x0c
