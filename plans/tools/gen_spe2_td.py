@@ -28,7 +28,9 @@ are sperc for vector operands, crrc for CR fields and GPRs for addresses.
 Loads and stores take the forms LLVM uses for SPE 1.1: D-form
 "rD, d(rA)" with the displacement scaled by the access size (update forms,
 "u", refuse 0, SPE2PIM 3.2.2), X-form "rD, rA, rB" (memrr), and the modify
-forms "rD, rA, rB" of SPE2PIM 3.2.3, which write rA back.
+forms "rD, rA, rB" of SPE2PIM 3.2.3, which write rA back. In the modify
+forms rA is a 64-bit register other than r0 (mode, offset and length in
+a0:31, index in a32:63) and rB a 32-bit GPR.
 """
 import collections
 import re
@@ -233,11 +235,13 @@ def main():
             ins.append('(memrr $RA, $RB):$addr')
             asm = [a for a in asm if a not in ('$RA', '$RB')] + ['$addr']
         if ls and ls[1] in ('upd', 'mx'):
+            # The modify forms use all 64 bits of rA: mode, offset and length
+            # in a0:31, the index in a32:63; rA = 0 is illegal (3.2.3).
             outs.append('%s:$ea_res' % ('ptr_rc_nor0' if ls[1] == 'upd'
-                                        else 'gprc_nor0'))
+                                        else 'sperc_nor0'))
             constraint = '$RA = $ea_res'
             if ls[1] == 'mx':
-                ins = ['gprc_nor0:$RA' if i == 'gprc:$RA' else i for i in ins]
+                ins = ['sperc_nor0:$RA' if i == 'gprc:$RA' else i for i in ins]
         if m in ('evlvsl', 'evlvsr'):
             ins = ['(memrr $RA, $RB):$addr']
             asm = ['$RT', '$addr']
