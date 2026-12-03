@@ -374,6 +374,9 @@ static (see Testing).
    of the gap is instruction count (7,077 against 6,608 at `-Os`): bases
    outside SD4 (VLE-aware base selection), `e_lis` constants (item 10) and
    small data (item 9); see `plans/e200-code-size.md`.
+   Base selection is done (`PPCVLEBaseSelect`, before register allocation):
+   `-Os` 19,136 (0.90 of GCC), `-Oz` 18,516, `-O2` 20,872 (0.92); see
+   "Base selection (cause 4)" in `plans/e200-code-size.md`.
 9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
    and stores [Power.org 32-bit ABI 4.13.6]. Not started: LLVM has no PPC32
    small-data codegen yet.
