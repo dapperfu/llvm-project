@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the rows of PPCVLESharedInstrs.def from VLEPEM Table B-3.
+r"""Generate the rows of PPCVLESharedInstrs.def from VLEPEM Table B-3.
 
 Usage:
   pdftotext -layout reference/VLEPEM.pdf vlepem.txt
@@ -59,7 +59,20 @@ for line in open(sys.argv[1]):
     # 11 of mfocrf and mtocrf.
     rows.append((form, opc, mask(form, op, mnem) | opc, mnem))
 
-out = sys.stdout
-for form, opc, m, mnem in rows:
-    assert opc & ~m == 0, (form, hex(opc), mnem)
-    out.write(f'PPC_VLE_SHARED({form}, 0x{opc:08X}, 0x{m:08X}, "{mnem}")\n')
+# Rows that VLEPEM Rev. 0 lacks: the byte and halfword reservations of the
+# e200z4 and e200z7 (Z4RM 3.14, Z7RM 3.13). Power ISA 2.07B Book VLE, 6.1: "lbarx,
+# lharx, lwarx, stbcx., sthcx., and stwcx., are available while executing in
+# VLE mode"; its Appendix A gives the opcodes.
+EXTRA = [('X', 0x7C000068, 'lbarx'), ('X', 0x7C0000E8, 'lharx'),
+         ('X', 0x7C00056D, 'stbcx.'), ('X', 0x7C0005AD, 'sthcx.')]
+
+def emit(rows):
+    for form, opc, m, mnem in rows:
+        assert opc & ~m == 0, (form, hex(opc), mnem)
+        sys.stdout.write(
+            f'PPC_VLE_SHARED({form}, 0x{opc:08X}, 0x{m:08X}, "{mnem}")\n')
+
+emit(rows)
+sys.stdout.write('\n// Power ISA 2.07B Book VLE additions (6.1, Appendix A).\n')
+emit([(form, opc, mask(form, opc >> 26, mnem) | opc, mnem)
+      for form, opc, mnem in EXTRA])
