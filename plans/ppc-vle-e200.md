@@ -91,14 +91,38 @@ by polyomino.org.uk), `PPCEABI.pdf` and `PowerISA_V2.07B.pdf`.
 5. **e200z6 is modelled without VLE.** `E200Z6_RM.pdf` (Rev. 0, 2004/2006)
    never mentions VLE. `-mcpu=e200z6 -mvle` is accepted, because features are
    orthogonal, but it is not backed by the manual.
-6. **Codegen** follows the microMIPS model in the Mips backend:
-   - ISel patterns for VLE instructions are predicated `HasVLE`.
-   - Book E instructions that have no VLE encoding get `NotVLE` where a VLE
-     pattern replaces them.
-   - C++ that builds opcodes directly (frame lowering, branch handling,
-     spills) goes through subtarget-aware opcode helpers.
-   - A late size-reduction pass rewrites 32-bit `e_` forms to 16-bit `se_`
-     forms when the operands fit.
+6. **Codegen keeps Book E instructions until a late conversion pass.** The
+   PPC backend builds Book E opcodes in C++ throughout ISel, lowering, frame
+   lowering, spilling and its peepholes (about 2,900 `PPC::` opcode
+   references). Parallel VLE ISel patterns, as in the microMIPS model, would
+   have to touch most of that code. Instead:
+   - ISel, register allocation and the post-RA passes run on Book E
+     instructions, so their opcode-based logic (branch analysis, stack-slot
+     recognition, peepholes) keeps working.
+   - A pre-RA pass, `PPCVLEPrepare`, rewrites the Book E instructions that
+     have no single VLE equivalent while virtual registers exist. Examples:
+     a compare immediate that only `e_cmp16i`/`e_cmpl16i` (CR0) can hold, an
+     `addic`/`subfic`/`twi` immediate outside SCI8, and the two-operand
+     `e_or2i`/`e_or2is`/`e_and2i.`/`e_and2is.`/`e_add2is`/`e_mull2i` forms,
+     tied so the register allocator can avoid a copy.
+   - A late pass, `PPCVLEConversion`, runs after atomic expansion and before
+     branch selection. It rewrites every remaining Book E instruction to its
+     VLE equivalent, either by an opcode change or by an expansion that needs
+     no scratch register. It reports an error for an instruction it cannot
+     convert.
+   - Code with VLE-specific limits is VLE-aware: the 8-bit `e_stwu`
+     displacement in the prologue, CR0-CR3 for compare and branch fields, no
+     conditional branches to LR or CTR (early return, if-conversion) and no
+     absolute branches.
+   - A size-reduction pass then rewrites `e_` forms to `se_` forms where the
+     operands fit, and branch selection picks the BD8, BD15 or BD24 form.
+   - The asm printer applies the asm parser's VLE check to every
+     instruction, so a missed case is an error, not Book E code in a VLE
+     section.
+
+   Other backends use late table-driven rewrites in the same way: the X86
+   EVEX-to-VEX compression, `Thumb2SizeReduction` and
+   `MicroMipsSizeReduction`.
 
 ## Milestones
 
@@ -169,19 +193,35 @@ Each milestone lands as a series of atomic commits with lit tests.
    llvm-objdump section-based mode selection.
 
 ### M4: VLE code generation
-- ISel patterns for VLE arithmetic, logical, compare, load/store, rotate and
-  branch instructions. Map immediates to `e_add16i`, `e_add2i.`, `e_li` and
-  `e_lis`, `e_or2i`, and SCI8 by range.
-- Branch constraints:
-  - CR field restricted to CR0-CR3 for `e_bc` and to CR0 for `se_bc`
-    [VLEPEM 2.3.2].
-  - No CTR-plus-condition branches (BO32 Table 2-5).
-  - A branch selector for the BD8 → BD15 → BD24 ranges.
-- Frame lowering, prologue/epilogue, spills and reloads use `e_stw`/`e_lwz`,
-  `e_stmw`/`e_lmw`, `se_mflr`/`se_mtlr` and `se_blr`.
-- 32→16-bit size reduction pass (`se_` forms) [VLEPEM 2.2.1, register limits].
-- Small data: `R_PPC_VLE_SDA21` on `e_add16i` and EMB SDA21 on loads/stores,
-  pending the EABI reference [VLEPIM 2.2.3 note].
+Design: architecture decision 6. There is no VLE execution environment here
+(GDB's psim has no VLE and there is no qemu-ppc with VLE), so validation is
+static (see Testing).
+1. Restrict CR allocation to CR0-CR3 under VLE: BF32 and BI32 name CR0-CR3
+   [VLEPEM 2.3.2, Table A-1].
+2. Asm printer check: every emitted instruction is VLE or shared Book E
+   [VLEPEM 2.2.1, Table B-3].
+3. `PPCVLEConversion` (late): loads and stores to D/D8 forms, immediates to
+   `e_add16i`/`e_li`/`e_lis`/SCI8, rotates to `e_rlwinm`/`e_rlwimi`, CR
+   logical to `e_cr*`, branches to `e_b`/`e_bc` and `se_blr`/`se_bctr`.
+   Primary opcode 31 instructions stay [VLEPEM 2.2.1, 2.4, 2.5, ch. 3].
+4. `PPCVLEPrepare` (pre-RA): the cases listed in decision 6.
+5. Frame lowering: `e_stwu` holds an 8-bit displacement [VLEPEM D8 form], so
+   larger frames use `stwux` with the size in r0. Stack realignment without
+   `subfic`.
+6. Branches:
+   - The only branches to LR and CTR are the unconditional `se_blr[l]` and
+     `se_bctr[l]` [VLEPEM Table B-3], and BO32 has no CTR-plus-condition
+     encodings [VLEPEM 2.3.2, Table 2-5]. Disable early return and
+     predication of returns and indirect branches under VLE.
+   - No absolute calls (`e_b` has no AA bit).
+   - Branch selection for BD15 and BD24 [VLEPEM `e_bc` and `e_b` pages].
+7. Pseudo expansions in the asm printer (PIC base, tail calls, TLS) under
+   VLE.
+8. 32-to-16-bit size reduction to `se_` forms [VLEPEM 2.2.1, register limits
+   in Table A-1].
+9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
+   and stores [Power.org 32-bit ABI 4.13.6]. Not started: LLVM has no PPC32
+   small-data codegen yet.
 
 ### M5: e200 scheduling models
 - Pipeline and latency models from each RM's "Instruction Pipeline and
@@ -198,7 +238,12 @@ Each milestone lands as a series of atomic commits with lit tests.
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
   operand range errors, relocations (`llvm-readobj -r`), section flags.
 - `llvm/test/MC/Disassembler/PowerPC/`: VLE decode tables.
-- `llvm/test/CodeGen/PowerPC/vle/`: ISel and frame lowering.
+- `llvm/test/CodeGen/PowerPC/vle/`: conversion, frame lowering and branch
+  selection.
+- Codegen sweep: compile the 32-bit `llvm/test/CodeGen/PowerPC` inputs with
+  `-mtriple=powerpc-unknown-eabi -mcpu=e200z4 -mattr=+vle`. The asm printer
+  check fails on any non-VLE instruction. The output is then reassembled with
+  `llvm-mc` and with the NXP GNU `as -mvle` as an independent oracle.
 - `clang/test/Driver/`, `clang/test/Preprocessor/`: e200 CPUs, `-mvle`,
   macros.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
@@ -211,7 +256,7 @@ Each milestone lands as a series of atomic commits with lit tests.
 | M1 ELF/binary format | done (apuinfo emission moves to M3 item 8) |
 | M2 Features/cores/clang | done |
 | M3 MC layer | done |
-| M4 Codegen | not started |
+| M4 Codegen | in progress |
 | M5 Scheduling | not started |
 | M6 lld | not started |
 
