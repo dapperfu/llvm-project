@@ -169,9 +169,12 @@ void elf::addReservedSymbols(Ctx &ctx) {
     if (ctx.symtab->find("__gnu_local_gp"))
       ctx.sym.mipsLocalGp = addAbsolute("__gnu_local_gp");
   } else if (ctx.arg.emachine == EM_PPC) {
-    // glibc *crt1.o has a undefined reference to _SDA_BASE_. Since we don't
-    // support Small Data Area, define it arbitrarily as 0.
-    addOptionalRegular(ctx, "_SDA_BASE_", nullptr, 0, STV_HIDDEN);
+    // The small data area bases, defined in finalizeSections from the small
+    // data sections, or 0 without them. glibc *crt1.o refers to _SDA_BASE_.
+    ctx.sym.ppc32SdaBase =
+        addOptionalRegular(ctx, "_SDA_BASE_", nullptr, 0, STV_HIDDEN);
+    ctx.sym.ppc32Sda2Base =
+        addOptionalRegular(ctx, "_SDA2_BASE_", nullptr, 0, STV_HIDDEN);
   } else if (ctx.arg.emachine == EM_PPC64) {
     addPPC64SaveRestore(ctx);
   }
@@ -777,6 +780,14 @@ unsigned elf::getSectionRank(Ctx &ctx, OutputSection &osec) {
       rank |= 1;
   }
 
+  if (ctx.arg.emachine == EM_PPC) {
+    // .sdata and .sbss are addressed from one base, _SDA_BASE_, so keep them
+    // next to each other, as GNU ld does.
+    StringRef name = osec.name;
+    if (name == ".sdata" || (osec.type == SHT_NOBITS && name != ".sbss"))
+      rank |= 1;
+  }
+
   return rank;
 }
 
@@ -901,6 +912,22 @@ template <class ELFT> void Writer<ELFT>::setReservedSymbolSections() {
       ctx.sym.end1->section = last->lastSec;
     if (ctx.sym.end2)
       ctx.sym.end2->section = last->lastSec;
+  }
+
+  // The 32-bit PowerPC small data area bases lie 32 KB into their areas, so
+  // 64 KB of small data is in reach of a signed 16-bit offset (PowerPC EABI,
+  // "Special Sections"; Power Architecture 32-bit ABI Supplement 1.0
+  // Embedded, 4.8).
+  if (ctx.arg.emachine == EM_PPC) {
+    for (auto [sym, reg] : {std::pair(ctx.sym.ppc32SdaBase, 13u),
+                            std::pair(ctx.sym.ppc32Sda2Base, 2u)}) {
+      if (!sym)
+        continue;
+      if (OutputSection *sec = getPPC32SmallDataSection(ctx, reg)) {
+        sym->section = sec;
+        sym->value = 0x8000;
+      }
+    }
   }
 
   if (ctx.sym.bss) {

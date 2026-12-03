@@ -274,6 +274,7 @@ void riscvFinalizeRelax(int passes);
 void mergeRISCVAttributesSections(Ctx &);
 void mergeHexagonAttributesSections(Ctx &);
 void mergePPC32APUInfoSections(Ctx &);
+OutputSection *getPPC32SmallDataSection(Ctx &, unsigned reg);
 void addArmInputSectionMappingSymbols(Ctx &);
 void addArmSyntheticSectionMappingSymbol(Defined *);
 void sortArmMappingSymbols(Ctx &);
