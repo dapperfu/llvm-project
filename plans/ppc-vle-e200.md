@@ -562,6 +562,16 @@ references").
     ld's segment flags (Open items); GCC 4.9 keeps small variables in plain
     `.sbss`/`.sdata` or COMMON, where `--gc-sections` cannot drop the
     unused ones; and the float compares (Open items).
+    `registers` names every load and store of a device register from the
+    example's `MPC5744P.h` (clang's record layouts give the offsets) and
+    compares the two images function by function. On 2026-12-03 the 20
+    examples exercised 391 registers in 30 module instances (of SIUL2,
+    MC_ME, MC_CGM, PLLDIG, INTC, SWT, eDMA, DMAMUX, AIPS, SMPU, PIT, eTimer,
+    FlexPWM, SGEN, ADC, FlexCAN, LINFlexD, DSPI, FCCU, C55FMC, MEMU, XBIC,
+    XBAR, WKPU and PRAMC), plus UTEST and code flash and the SIUL2
+    register protection area, which the header has no module for. No
+    register was accessed by only one toolchain; every difference was a
+    bit-field access width (Open items).
     The first run also corrected the checker: llvm-objdump decodes
     `e_lmv*`/`e_stmv*` only for an e200z4/z7 `--mcpu`, adjacent 4-byte
     RCHW and reset vector regions count as one, the r1/r2/r13 scan follows
@@ -651,3 +661,19 @@ references").
   #153238: `efscmp*` treats NaNs and infinities as normalized numbers when
   invalid exceptions are disabled [SPEPEM p. 5-53, `efscmplt`]. NXP GCC
   uses `efscmp*` in both cases.
+- Found by the board check, not changed here (GNU-only behaviour; Power.org
+  32-bit ABI 3.1.2.4 gives bit-field layout, not access width): clang
+  reads and writes a volatile bit-field through its declared container
+  (`vuint32_t`, `vuint16_t`, `vuint8_t`), as NXP GCC does with
+  `-fstrict-volatile-bitfields`. NXP GCC 4.9 by default, and S32DS does not
+  change it, narrows a field that fills an aligned byte or halfword of a
+  32-bit register to a byte or halfword access, and reads a field of an
+  8- or 16-bit register with the aligned 32-bit word around it. In 15 of
+  the 20 DEVKIT examples this gives different accesses: `LINFlexD.BDRL.B.DATA0
+  = c` is a byte store with GCC and a 32-bit read-modify-write with clang
+  (12 examples), likewise LINFlexD `BDRM` and SGEN `CTRL`; ADC `CDR` and
+  FlexCAN `MB.CS` timestamp reads are 16-bit with GCC and 32-bit with
+  clang; eDMA `TCD.CITER`/`CSR` and SIUL2 `GPDO` reads are 32-bit with GCC
+  and 16-/8-bit with clang. `-ffine-grained-bitfield-accesses` does not
+  reproduce GCC: it splits every bit-field run into byte and halfword
+  accesses (MSCR, PLLDIG, UARTSR, ...).
