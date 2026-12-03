@@ -2352,24 +2352,170 @@ let TargetPrefix = "ppc" in {
 let TargetPrefix = "ppc" in {
 def int_ppc_spe_brinc : ClangBuiltin<"__builtin_spe_brinc">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty], [IntrNoMem]>;
+def int_ppc_spe_circinc : ClangBuiltin<"__builtin_spe_circinc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evabs : ClangBuiltin<"__builtin_spe_evabs">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsb : ClangBuiltin<"__builtin_spe_evabsb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsbs : ClangBuiltin<"__builtin_spe_evabsbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsd : ClangBuiltin<"__builtin_spe_evabsd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifsb : ClangBuiltin<"__builtin_spe_evabsdifsb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifsh : ClangBuiltin<"__builtin_spe_evabsdifsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifsw : ClangBuiltin<"__builtin_spe_evabsdifsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifub : ClangBuiltin<"__builtin_spe_evabsdifub">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifuh : ClangBuiltin<"__builtin_spe_evabsdifuh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsdifuw : ClangBuiltin<"__builtin_spe_evabsdifuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsds : ClangBuiltin<"__builtin_spe_evabsds">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabsh : ClangBuiltin<"__builtin_spe_evabsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabshs : ClangBuiltin<"__builtin_spe_evabshs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evabss : ClangBuiltin<"__builtin_spe_evabss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evadd2subf2h : ClangBuiltin<"__builtin_spe_evadd2subf2h">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evadd2subf2hss : ClangBuiltin<"__builtin_spe_evadd2subf2hss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddb : ClangBuiltin<"__builtin_spe_evaddb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddbss : ClangBuiltin<"__builtin_spe_evaddbss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddbus : ClangBuiltin<"__builtin_spe_evaddbus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddd : ClangBuiltin<"__builtin_spe_evaddd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evadddss : ClangBuiltin<"__builtin_spe_evadddss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evadddus : ClangBuiltin<"__builtin_spe_evadddus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddh : ClangBuiltin<"__builtin_spe_evaddh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhhisw : ClangBuiltin<"__builtin_spe_evaddhhisw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhhiuw : ClangBuiltin<"__builtin_spe_evaddhhiuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhlosw : ClangBuiltin<"__builtin_spe_evaddhlosw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhlouw : ClangBuiltin<"__builtin_spe_evaddhlouw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhss : ClangBuiltin<"__builtin_spe_evaddhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhus : ClangBuiltin<"__builtin_spe_evaddhus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhx : ClangBuiltin<"__builtin_spe_evaddhx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhxss : ClangBuiltin<"__builtin_spe_evaddhxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddhxus : ClangBuiltin<"__builtin_spe_evaddhxus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddib : ClangBuiltin<"__builtin_spe_evaddib">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evaddih : ClangBuiltin<"__builtin_spe_evaddih">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evaddiw : ClangBuiltin<"__builtin_spe_evaddiw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evaddsmiaa : ClangBuiltin<"__builtin_spe_evaddsmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evaddsmiaaw : ClangBuiltin<"__builtin_spe_evaddsmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evaddssiaa : ClangBuiltin<"__builtin_spe_evaddssiaa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evaddssiaaw : ClangBuiltin<"__builtin_spe_evaddssiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evaddsubfh : ClangBuiltin<"__builtin_spe_evaddsubfh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfhss : ClangBuiltin<"__builtin_spe_evaddsubfhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfhx : ClangBuiltin<"__builtin_spe_evaddsubfhx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfhxss : ClangBuiltin<"__builtin_spe_evaddsubfhxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfw : ClangBuiltin<"__builtin_spe_evaddsubfw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfwss : ClangBuiltin<"__builtin_spe_evaddsubfwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfwx : ClangBuiltin<"__builtin_spe_evaddsubfwx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddsubfwxss : ClangBuiltin<"__builtin_spe_evaddsubfwxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evaddumiaaw : ClangBuiltin<"__builtin_spe_evaddumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evaddusiaa : ClangBuiltin<"__builtin_spe_evaddusiaa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evaddusiaaw : ClangBuiltin<"__builtin_spe_evaddusiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evaddw : ClangBuiltin<"__builtin_spe_evaddw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwegsf : ClangBuiltin<"__builtin_spe_evaddwegsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwegsi : ClangBuiltin<"__builtin_spe_evaddwegsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwogsf : ClangBuiltin<"__builtin_spe_evaddwogsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwogsi : ClangBuiltin<"__builtin_spe_evaddwogsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwss : ClangBuiltin<"__builtin_spe_evaddwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwus : ClangBuiltin<"__builtin_spe_evaddwus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwx : ClangBuiltin<"__builtin_spe_evaddwx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwxss : ClangBuiltin<"__builtin_spe_evaddwxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evaddwxus : ClangBuiltin<"__builtin_spe_evaddwxus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evand : ClangBuiltin<"__builtin_spe_evand">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evandc : ClangBuiltin<"__builtin_spe_evandc">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgbs : ClangBuiltin<"__builtin_spe_evavgbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgbsr : ClangBuiltin<"__builtin_spe_evavgbsr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgbu : ClangBuiltin<"__builtin_spe_evavgbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgbur : ClangBuiltin<"__builtin_spe_evavgbur">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgds : ClangBuiltin<"__builtin_spe_evavgds">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgdsr : ClangBuiltin<"__builtin_spe_evavgdsr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgdu : ClangBuiltin<"__builtin_spe_evavgdu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgdur : ClangBuiltin<"__builtin_spe_evavgdur">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavghs : ClangBuiltin<"__builtin_spe_evavghs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavghsr : ClangBuiltin<"__builtin_spe_evavghsr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavghu : ClangBuiltin<"__builtin_spe_evavghu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavghur : ClangBuiltin<"__builtin_spe_evavghur">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgws : ClangBuiltin<"__builtin_spe_evavgws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgwsr : ClangBuiltin<"__builtin_spe_evavgwsr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgwu : ClangBuiltin<"__builtin_spe_evavgwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evavgwur : ClangBuiltin<"__builtin_spe_evavgwur">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evclrbe : ClangBuiltin<"__builtin_spe_evclrbe">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evclrbo : ClangBuiltin<"__builtin_spe_evclrbo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evclrh : ClangBuiltin<"__builtin_spe_evclrh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evcmpeq : ClangBuiltin<"__builtin_spe_evcmpeq">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
 def int_ppc_spe_evcmpgts : ClangBuiltin<"__builtin_spe_evcmpgts">,
@@ -2380,19 +2526,475 @@ def int_ppc_spe_evcmplts : ClangBuiltin<"__builtin_spe_evcmplts">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
 def int_ppc_spe_evcmpltu : ClangBuiltin<"__builtin_spe_evcmpltu">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evcntlsh : ClangBuiltin<"__builtin_spe_evcntlsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evcntlsw : ClangBuiltin<"__builtin_spe_evcntlsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evcntlzh : ClangBuiltin<"__builtin_spe_evcntlzh">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evcntlzw : ClangBuiltin<"__builtin_spe_evcntlzw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdiff2his : ClangBuiltin<"__builtin_spe_evdiff2his">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdiff2hisa : ClangBuiltin<"__builtin_spe_evdiff2hisa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdiff2hisaaw : ClangBuiltin<"__builtin_spe_evdiff2hisaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdivs : ClangBuiltin<"__builtin_spe_evdivs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdivu : ClangBuiltin<"__builtin_spe_evdivu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evdivws : ClangBuiltin<"__builtin_spe_evdivws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdivwsf : ClangBuiltin<"__builtin_spe_evdivwsf">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evdivwu : ClangBuiltin<"__builtin_spe_evdivwu">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdivwuf : ClangBuiltin<"__builtin_spe_evdivwuf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlveb : ClangBuiltin<"__builtin_spe_evdlveb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlveh : ClangBuiltin<"__builtin_spe_evdlveh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlveob : ClangBuiltin<"__builtin_spe_evdlveob">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlveoh : ClangBuiltin<"__builtin_spe_evdlveoh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlvob : ClangBuiltin<"__builtin_spe_evdlvob">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlvoeb : ClangBuiltin<"__builtin_spe_evdlvoeb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlvoeh : ClangBuiltin<"__builtin_spe_evdlvoeh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdlvoh : ClangBuiltin<"__builtin_spe_evdlvoh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgasmf : ClangBuiltin<"__builtin_spe_evdotp4hgasmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgasmfa : ClangBuiltin<"__builtin_spe_evdotp4hgasmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasmfaa : ClangBuiltin<"__builtin_spe_evdotp4hgasmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasmfaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgasmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasmi : ClangBuiltin<"__builtin_spe_evdotp4hgasmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgasmia : ClangBuiltin<"__builtin_spe_evdotp4hgasmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasmiaa : ClangBuiltin<"__builtin_spe_evdotp4hgasmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasmiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgasmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasumi : ClangBuiltin<"__builtin_spe_evdotp4hgasumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgasumia : ClangBuiltin<"__builtin_spe_evdotp4hgasumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasumiaa : ClangBuiltin<"__builtin_spe_evdotp4hgasumiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgasumiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgasumiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgaumi : ClangBuiltin<"__builtin_spe_evdotp4hgaumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgaumia : ClangBuiltin<"__builtin_spe_evdotp4hgaumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgaumiaa : ClangBuiltin<"__builtin_spe_evdotp4hgaumiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgaumiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgaumiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmf : ClangBuiltin<"__builtin_spe_evdotp4hgssmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgssmfa : ClangBuiltin<"__builtin_spe_evdotp4hgssmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmfaa : ClangBuiltin<"__builtin_spe_evdotp4hgssmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmfaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgssmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmi : ClangBuiltin<"__builtin_spe_evdotp4hgssmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hgssmia : ClangBuiltin<"__builtin_spe_evdotp4hgssmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmiaa : ClangBuiltin<"__builtin_spe_evdotp4hgssmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hgssmiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hgssmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmf : ClangBuiltin<"__builtin_spe_evdotp4hxgasmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hxgasmfa : ClangBuiltin<"__builtin_spe_evdotp4hxgasmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmfaa : ClangBuiltin<"__builtin_spe_evdotp4hxgasmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmfaa3 : ClangBuiltin<"__builtin_spe_evdotp4hxgasmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmi : ClangBuiltin<"__builtin_spe_evdotp4hxgasmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hxgasmia : ClangBuiltin<"__builtin_spe_evdotp4hxgasmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmiaa : ClangBuiltin<"__builtin_spe_evdotp4hxgasmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgasmiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hxgasmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmf : ClangBuiltin<"__builtin_spe_evdotp4hxgssmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hxgssmfa : ClangBuiltin<"__builtin_spe_evdotp4hxgssmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmfaa : ClangBuiltin<"__builtin_spe_evdotp4hxgssmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmfaa3 : ClangBuiltin<"__builtin_spe_evdotp4hxgssmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmi : ClangBuiltin<"__builtin_spe_evdotp4hxgssmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotp4hxgssmia : ClangBuiltin<"__builtin_spe_evdotp4hxgssmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmiaa : ClangBuiltin<"__builtin_spe_evdotp4hxgssmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotp4hxgssmiaa3 : ClangBuiltin<"__builtin_spe_evdotp4hxgssmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasmi : ClangBuiltin<"__builtin_spe_evdotpbasmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpbasmia : ClangBuiltin<"__builtin_spe_evdotpbasmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasmiaaw : ClangBuiltin<"__builtin_spe_evdotpbasmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasmiaaw3 : ClangBuiltin<"__builtin_spe_evdotpbasmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasumi : ClangBuiltin<"__builtin_spe_evdotpbasumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpbasumia : ClangBuiltin<"__builtin_spe_evdotpbasumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasumiaaw : ClangBuiltin<"__builtin_spe_evdotpbasumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbasumiaaw3 : ClangBuiltin<"__builtin_spe_evdotpbasumiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbaumi : ClangBuiltin<"__builtin_spe_evdotpbaumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpbaumia : ClangBuiltin<"__builtin_spe_evdotpbaumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbaumiaaw : ClangBuiltin<"__builtin_spe_evdotpbaumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpbaumiaaw3 : ClangBuiltin<"__builtin_spe_evdotpbaumiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasmi : ClangBuiltin<"__builtin_spe_evdotphasmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphasmia : ClangBuiltin<"__builtin_spe_evdotphasmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasmiaaw : ClangBuiltin<"__builtin_spe_evdotphasmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasmiaaw3 : ClangBuiltin<"__builtin_spe_evdotphasmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassf : ClangBuiltin<"__builtin_spe_evdotphassf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphassfa : ClangBuiltin<"__builtin_spe_evdotphassfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassfaaw : ClangBuiltin<"__builtin_spe_evdotphassfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassfaaw3 : ClangBuiltin<"__builtin_spe_evdotphassfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassfr : ClangBuiltin<"__builtin_spe_evdotphassfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphassfra : ClangBuiltin<"__builtin_spe_evdotphassfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassfraaw : ClangBuiltin<"__builtin_spe_evdotphassfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassfraaw3 : ClangBuiltin<"__builtin_spe_evdotphassfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassi : ClangBuiltin<"__builtin_spe_evdotphassi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphassia : ClangBuiltin<"__builtin_spe_evdotphassia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassiaaw : ClangBuiltin<"__builtin_spe_evdotphassiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphassiaaw3 : ClangBuiltin<"__builtin_spe_evdotphassiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasumi : ClangBuiltin<"__builtin_spe_evdotphasumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphasumia : ClangBuiltin<"__builtin_spe_evdotphasumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasumiaaw : ClangBuiltin<"__builtin_spe_evdotphasumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasumiaaw3 : ClangBuiltin<"__builtin_spe_evdotphasumiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasusi : ClangBuiltin<"__builtin_spe_evdotphasusi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphasusia : ClangBuiltin<"__builtin_spe_evdotphasusia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasusiaaw : ClangBuiltin<"__builtin_spe_evdotphasusiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphasusiaaw3 : ClangBuiltin<"__builtin_spe_evdotphasusiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphaumi : ClangBuiltin<"__builtin_spe_evdotphaumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphaumia : ClangBuiltin<"__builtin_spe_evdotphaumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphaumiaaw : ClangBuiltin<"__builtin_spe_evdotphaumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphaumiaaw3 : ClangBuiltin<"__builtin_spe_evdotphaumiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphausi : ClangBuiltin<"__builtin_spe_evdotphausi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphausia : ClangBuiltin<"__builtin_spe_evdotphausia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphausiaaw : ClangBuiltin<"__builtin_spe_evdotphausiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphausiaaw3 : ClangBuiltin<"__builtin_spe_evdotphausiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcsmi : ClangBuiltin<"__builtin_spe_evdotphihcsmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphihcsmia : ClangBuiltin<"__builtin_spe_evdotphihcsmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcsmiaaw : ClangBuiltin<"__builtin_spe_evdotphihcsmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcsmiaaw3 : ClangBuiltin<"__builtin_spe_evdotphihcsmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssf : ClangBuiltin<"__builtin_spe_evdotphihcssf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphihcssfa : ClangBuiltin<"__builtin_spe_evdotphihcssfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssfaaw : ClangBuiltin<"__builtin_spe_evdotphihcssfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssfaaw3 : ClangBuiltin<"__builtin_spe_evdotphihcssfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssfr : ClangBuiltin<"__builtin_spe_evdotphihcssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphihcssfra : ClangBuiltin<"__builtin_spe_evdotphihcssfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssfraaw : ClangBuiltin<"__builtin_spe_evdotphihcssfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssfraaw3 : ClangBuiltin<"__builtin_spe_evdotphihcssfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssi : ClangBuiltin<"__builtin_spe_evdotphihcssi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphihcssia : ClangBuiltin<"__builtin_spe_evdotphihcssia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssiaaw : ClangBuiltin<"__builtin_spe_evdotphihcssiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphihcssiaaw3 : ClangBuiltin<"__builtin_spe_evdotphihcssiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphssmi : ClangBuiltin<"__builtin_spe_evdotphssmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphssmia : ClangBuiltin<"__builtin_spe_evdotphssmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphssmiaaw : ClangBuiltin<"__builtin_spe_evdotphssmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphssmiaaw3 : ClangBuiltin<"__builtin_spe_evdotphssmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssf : ClangBuiltin<"__builtin_spe_evdotphsssf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphsssfa : ClangBuiltin<"__builtin_spe_evdotphsssfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssfaaw : ClangBuiltin<"__builtin_spe_evdotphsssfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssfaaw3 : ClangBuiltin<"__builtin_spe_evdotphsssfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssfr : ClangBuiltin<"__builtin_spe_evdotphsssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotphsssfra : ClangBuiltin<"__builtin_spe_evdotphsssfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssfraaw : ClangBuiltin<"__builtin_spe_evdotphsssfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssfraaw3 : ClangBuiltin<"__builtin_spe_evdotphsssfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssiaaw : ClangBuiltin<"__builtin_spe_evdotphsssiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotphsssiaaw3 : ClangBuiltin<"__builtin_spe_evdotphsssiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcsmi : ClangBuiltin<"__builtin_spe_evdotplohcsmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotplohcsmia : ClangBuiltin<"__builtin_spe_evdotplohcsmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcsmiaaw : ClangBuiltin<"__builtin_spe_evdotplohcsmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcsmiaaw3 : ClangBuiltin<"__builtin_spe_evdotplohcsmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssf : ClangBuiltin<"__builtin_spe_evdotplohcssf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotplohcssfa : ClangBuiltin<"__builtin_spe_evdotplohcssfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssfaaw : ClangBuiltin<"__builtin_spe_evdotplohcssfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssfaaw3 : ClangBuiltin<"__builtin_spe_evdotplohcssfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssfr : ClangBuiltin<"__builtin_spe_evdotplohcssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotplohcssfra : ClangBuiltin<"__builtin_spe_evdotplohcssfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssfraaw : ClangBuiltin<"__builtin_spe_evdotplohcssfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssfraaw3 : ClangBuiltin<"__builtin_spe_evdotplohcssfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssi : ClangBuiltin<"__builtin_spe_evdotplohcssi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotplohcssia : ClangBuiltin<"__builtin_spe_evdotplohcssia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssiaaw : ClangBuiltin<"__builtin_spe_evdotplohcssiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotplohcssiaaw3 : ClangBuiltin<"__builtin_spe_evdotplohcssiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasmi : ClangBuiltin<"__builtin_spe_evdotpwasmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwasmia : ClangBuiltin<"__builtin_spe_evdotpwasmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasmiaa : ClangBuiltin<"__builtin_spe_evdotpwasmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasmiaa3 : ClangBuiltin<"__builtin_spe_evdotpwasmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwassi : ClangBuiltin<"__builtin_spe_evdotpwassi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwassia : ClangBuiltin<"__builtin_spe_evdotpwassia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwassiaa : ClangBuiltin<"__builtin_spe_evdotpwassiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwassiaa3 : ClangBuiltin<"__builtin_spe_evdotpwassiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasumi : ClangBuiltin<"__builtin_spe_evdotpwasumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwasumia : ClangBuiltin<"__builtin_spe_evdotpwasumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasumiaa : ClangBuiltin<"__builtin_spe_evdotpwasumiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasumiaa3 : ClangBuiltin<"__builtin_spe_evdotpwasumiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasusi : ClangBuiltin<"__builtin_spe_evdotpwasusi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwasusia : ClangBuiltin<"__builtin_spe_evdotpwasusia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasusiaa : ClangBuiltin<"__builtin_spe_evdotpwasusiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwasusiaa3 : ClangBuiltin<"__builtin_spe_evdotpwasusiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwaumi : ClangBuiltin<"__builtin_spe_evdotpwaumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwaumia : ClangBuiltin<"__builtin_spe_evdotpwaumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwaumiaa : ClangBuiltin<"__builtin_spe_evdotpwaumiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwaumiaa3 : ClangBuiltin<"__builtin_spe_evdotpwaumiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwausi : ClangBuiltin<"__builtin_spe_evdotpwausi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwausia : ClangBuiltin<"__builtin_spe_evdotpwausia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwausiaa : ClangBuiltin<"__builtin_spe_evdotpwausiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwausiaa3 : ClangBuiltin<"__builtin_spe_evdotpwausiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcsmi : ClangBuiltin<"__builtin_spe_evdotpwcsmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwcsmia : ClangBuiltin<"__builtin_spe_evdotpwcsmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcsmiaaw : ClangBuiltin<"__builtin_spe_evdotpwcsmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcsmiaaw3 : ClangBuiltin<"__builtin_spe_evdotpwcsmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssf : ClangBuiltin<"__builtin_spe_evdotpwcssf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwcssfa : ClangBuiltin<"__builtin_spe_evdotpwcssfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssfaaw : ClangBuiltin<"__builtin_spe_evdotpwcssfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssfaaw3 : ClangBuiltin<"__builtin_spe_evdotpwcssfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssfr : ClangBuiltin<"__builtin_spe_evdotpwcssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwcssfra : ClangBuiltin<"__builtin_spe_evdotpwcssfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssfraaw : ClangBuiltin<"__builtin_spe_evdotpwcssfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssfraaw3 : ClangBuiltin<"__builtin_spe_evdotpwcssfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssi : ClangBuiltin<"__builtin_spe_evdotpwcssi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwcssia : ClangBuiltin<"__builtin_spe_evdotpwcssia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssiaaw : ClangBuiltin<"__builtin_spe_evdotpwcssiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwcssiaaw3 : ClangBuiltin<"__builtin_spe_evdotpwcssiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmf : ClangBuiltin<"__builtin_spe_evdotpwgasmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwgasmfa : ClangBuiltin<"__builtin_spe_evdotpwgasmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmfaa : ClangBuiltin<"__builtin_spe_evdotpwgasmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmfaa3 : ClangBuiltin<"__builtin_spe_evdotpwgasmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmfr : ClangBuiltin<"__builtin_spe_evdotpwgasmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwgasmfra : ClangBuiltin<"__builtin_spe_evdotpwgasmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmfraa : ClangBuiltin<"__builtin_spe_evdotpwgasmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgasmfraa3 : ClangBuiltin<"__builtin_spe_evdotpwgasmfraa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmf : ClangBuiltin<"__builtin_spe_evdotpwgssmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwgssmfa : ClangBuiltin<"__builtin_spe_evdotpwgssmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmfaa : ClangBuiltin<"__builtin_spe_evdotpwgssmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmfaa3 : ClangBuiltin<"__builtin_spe_evdotpwgssmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmfr : ClangBuiltin<"__builtin_spe_evdotpwgssmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwgssmfra : ClangBuiltin<"__builtin_spe_evdotpwgssmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmfraa : ClangBuiltin<"__builtin_spe_evdotpwgssmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwgssmfraa3 : ClangBuiltin<"__builtin_spe_evdotpwgssmfraa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwssmi : ClangBuiltin<"__builtin_spe_evdotpwssmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwssmia : ClangBuiltin<"__builtin_spe_evdotpwssmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwssmiaa : ClangBuiltin<"__builtin_spe_evdotpwssmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwssmiaa3 : ClangBuiltin<"__builtin_spe_evdotpwssmiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwsssiaa : ClangBuiltin<"__builtin_spe_evdotpwsssiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwsssiaa3 : ClangBuiltin<"__builtin_spe_evdotpwsssiaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmf : ClangBuiltin<"__builtin_spe_evdotpwxgasmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwxgasmfa : ClangBuiltin<"__builtin_spe_evdotpwxgasmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmfaa : ClangBuiltin<"__builtin_spe_evdotpwxgasmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmfaa3 : ClangBuiltin<"__builtin_spe_evdotpwxgasmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmfr : ClangBuiltin<"__builtin_spe_evdotpwxgasmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwxgasmfra : ClangBuiltin<"__builtin_spe_evdotpwxgasmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmfraa : ClangBuiltin<"__builtin_spe_evdotpwxgasmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgasmfraa3 : ClangBuiltin<"__builtin_spe_evdotpwxgasmfraa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmf : ClangBuiltin<"__builtin_spe_evdotpwxgssmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwxgssmfa : ClangBuiltin<"__builtin_spe_evdotpwxgssmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmfaa : ClangBuiltin<"__builtin_spe_evdotpwxgssmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmfaa3 : ClangBuiltin<"__builtin_spe_evdotpwxgssmfaa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmfr : ClangBuiltin<"__builtin_spe_evdotpwxgssmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evdotpwxgssmfra : ClangBuiltin<"__builtin_spe_evdotpwxgssmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmfraa : ClangBuiltin<"__builtin_spe_evdotpwxgssmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evdotpwxgssmfraa3 : ClangBuiltin<"__builtin_spe_evdotpwxgssmfraa3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_eveqv : ClangBuiltin<"__builtin_spe_eveqv">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evextsb : ClangBuiltin<"__builtin_spe_evextsb">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evextsbh : ClangBuiltin<"__builtin_spe_evextsbh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evextsh : ClangBuiltin<"__builtin_spe_evextsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evextsw : ClangBuiltin<"__builtin_spe_evextsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evextzb : ClangBuiltin<"__builtin_spe_evextzb">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evfsabs : ClangBuiltin<"__builtin_spe_evfsabs">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
@@ -2472,28 +3074,210 @@ def int_ppc_spe_evfststgt : ClangBuiltin<"__builtin_spe_evfststgt">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
 def int_ppc_spe_evfststlt : ClangBuiltin<"__builtin_spe_evfststlt">,
     DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evilveh : ClangBuiltin<"__builtin_spe_evilveh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilveoh : ClangBuiltin<"__builtin_spe_evilveoh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvhih : ClangBuiltin<"__builtin_spe_evilvhih">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvhiloh : ClangBuiltin<"__builtin_spe_evilvhiloh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvloh : ClangBuiltin<"__builtin_spe_evilvloh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvlohih : ClangBuiltin<"__builtin_spe_evilvlohih">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvoeh : ClangBuiltin<"__builtin_spe_evilvoeh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evilvoh : ClangBuiltin<"__builtin_spe_evilvoh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evinsb : ClangBuiltin<"__builtin_spe_evinsb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<2>>, ImmArg<ArgIndex<3>>]>;
+def int_ppc_spe_evinsh : ClangBuiltin<"__builtin_spe_evinsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<2>>, ImmArg<ArgIndex<3>>]>;
+def int_ppc_spe_evlbbsplatb : ClangBuiltin<"__builtin_spe_evlbbsplatb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlbbsplatbmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlbbsplatbu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evldb : ClangBuiltin<"__builtin_spe_evldb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evldbmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evldbu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evldd : ClangBuiltin<"__builtin_spe_evldd">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlddmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlddu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evldh : ClangBuiltin<"__builtin_spe_evldh">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evldhmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evldhu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evldw : ClangBuiltin<"__builtin_spe_evldw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evldwmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evldwu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlhhesplat : ClangBuiltin<"__builtin_spe_evlhhesplat">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlhhesplatmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlhhesplatu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlhhossplat : ClangBuiltin<"__builtin_spe_evlhhossplat">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlhhossplatmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlhhossplatu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlhhousplat : ClangBuiltin<"__builtin_spe_evlhhousplat">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlhhousplatmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlhhousplatu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlhhsplath : ClangBuiltin<"__builtin_spe_evlhhsplath">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlhhsplathmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlhhsplathu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlvsl : ClangBuiltin<"__builtin_spe_evlvsl">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evlvsr : ClangBuiltin<"__builtin_spe_evlvsr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evlwbe : ClangBuiltin<"__builtin_spe_evlwbe">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwbemx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwbeu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlwbos : ClangBuiltin<"__builtin_spe_evlwbos">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwbosmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwbosu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlwbou : ClangBuiltin<"__builtin_spe_evlwbou">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwboumx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwbouu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlwbsplatw : ClangBuiltin<"__builtin_spe_evlwbsplatw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwbsplatwmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwbsplatwu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlwhe : ClangBuiltin<"__builtin_spe_evlwhe">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwhemx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwheu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlwhos : ClangBuiltin<"__builtin_spe_evlwhos">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwhosmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwhosu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlwhou : ClangBuiltin<"__builtin_spe_evlwhou">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwhoumx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwhouu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlwhsplat : ClangBuiltin<"__builtin_spe_evlwhsplat">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwhsplatmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwhsplatu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evlwhsplatw : ClangBuiltin<"__builtin_spe_evlwhsplatw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwhsplatwmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwhsplatwu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evlwwsplat : ClangBuiltin<"__builtin_spe_evlwwsplat">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_ptr_ty], [IntrReadMem, IntrArgMemOnly]>;
+def int_ppc_spe_evlwwsplatmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrReadMem]>;
+def int_ppc_spe_evlwwsplatu : DefaultAttrsIntrinsic<[llvm_v2i32_ty, llvm_ptr_ty], [llvm_ptr_ty, llvm_i32_ty], [IntrReadMem, IntrArgMemOnly, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evmar : ClangBuiltin<"__builtin_spe_evmar">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmaxbpsh : ClangBuiltin<"__builtin_spe_evmaxbpsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxbpuh : ClangBuiltin<"__builtin_spe_evmaxbpuh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxbs : ClangBuiltin<"__builtin_spe_evmaxbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxbu : ClangBuiltin<"__builtin_spe_evmaxbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxds : ClangBuiltin<"__builtin_spe_evmaxds">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxdu : ClangBuiltin<"__builtin_spe_evmaxdu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxhpsw : ClangBuiltin<"__builtin_spe_evmaxhpsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxhpuw : ClangBuiltin<"__builtin_spe_evmaxhpuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxhs : ClangBuiltin<"__builtin_spe_evmaxhs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxhu : ClangBuiltin<"__builtin_spe_evmaxhu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxmagws : ClangBuiltin<"__builtin_spe_evmaxmagws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxwpsd : ClangBuiltin<"__builtin_spe_evmaxwpsd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxwpud : ClangBuiltin<"__builtin_spe_evmaxwpud">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxws : ClangBuiltin<"__builtin_spe_evmaxws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmaxwu : ClangBuiltin<"__builtin_spe_evmaxwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbesmi : ClangBuiltin<"__builtin_spe_evmbesmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbesmia : ClangBuiltin<"__builtin_spe_evmbesmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesmiaah : ClangBuiltin<"__builtin_spe_evmbesmiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesmianh : ClangBuiltin<"__builtin_spe_evmbesmianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbessiaah : ClangBuiltin<"__builtin_spe_evmbessiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbessianh : ClangBuiltin<"__builtin_spe_evmbessianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesumi : ClangBuiltin<"__builtin_spe_evmbesumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbesumia : ClangBuiltin<"__builtin_spe_evmbesumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesumiaah : ClangBuiltin<"__builtin_spe_evmbesumiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesumianh : ClangBuiltin<"__builtin_spe_evmbesumianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesusiaah : ClangBuiltin<"__builtin_spe_evmbesusiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbesusianh : ClangBuiltin<"__builtin_spe_evmbesusianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbeumi : ClangBuiltin<"__builtin_spe_evmbeumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbeumia : ClangBuiltin<"__builtin_spe_evmbeumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbeumiaah : ClangBuiltin<"__builtin_spe_evmbeumiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbeumianh : ClangBuiltin<"__builtin_spe_evmbeumianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbeusiaah : ClangBuiltin<"__builtin_spe_evmbeusiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbeusianh : ClangBuiltin<"__builtin_spe_evmbeusianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosmi : ClangBuiltin<"__builtin_spe_evmbosmi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbosmia : ClangBuiltin<"__builtin_spe_evmbosmia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosmiaah : ClangBuiltin<"__builtin_spe_evmbosmiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosmianh : ClangBuiltin<"__builtin_spe_evmbosmianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbossiaah : ClangBuiltin<"__builtin_spe_evmbossiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbossianh : ClangBuiltin<"__builtin_spe_evmbossianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosumi : ClangBuiltin<"__builtin_spe_evmbosumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmbosumia : ClangBuiltin<"__builtin_spe_evmbosumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosumiaah : ClangBuiltin<"__builtin_spe_evmbosumiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosumianh : ClangBuiltin<"__builtin_spe_evmbosumianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosusiaah : ClangBuiltin<"__builtin_spe_evmbosusiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbosusianh : ClangBuiltin<"__builtin_spe_evmbosusianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmboumi : ClangBuiltin<"__builtin_spe_evmboumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmboumia : ClangBuiltin<"__builtin_spe_evmboumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmboumiaah : ClangBuiltin<"__builtin_spe_evmboumiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmboumianh : ClangBuiltin<"__builtin_spe_evmboumianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbousiaah : ClangBuiltin<"__builtin_spe_evmbousiaah">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmbousianh : ClangBuiltin<"__builtin_spe_evmbousianh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmergehi : ClangBuiltin<"__builtin_spe_evmergehi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmergehilo : ClangBuiltin<"__builtin_spe_evmergehilo">,
@@ -2541,6 +3325,18 @@ def int_ppc_spe_evmhessfanw : ClangBuiltin<"__builtin_spe_evmhessfanw">,
 def int_ppc_spe_evmhessiaaw : ClangBuiltin<"__builtin_spe_evmhessiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmhessianw : ClangBuiltin<"__builtin_spe_evmhessianw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhesumi : ClangBuiltin<"__builtin_spe_evmhesumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhesumia : ClangBuiltin<"__builtin_spe_evmhesumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhesumiaaw : ClangBuiltin<"__builtin_spe_evmhesumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhesumianw : ClangBuiltin<"__builtin_spe_evmhesumianw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhesusiaaw : ClangBuiltin<"__builtin_spe_evmhesusiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhesusianw : ClangBuiltin<"__builtin_spe_evmhesusianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmheumi : ClangBuiltin<"__builtin_spe_evmheumi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
@@ -2594,6 +3390,18 @@ def int_ppc_spe_evmhossiaaw : ClangBuiltin<"__builtin_spe_evmhossiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmhossianw : ClangBuiltin<"__builtin_spe_evmhossianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhosumi : ClangBuiltin<"__builtin_spe_evmhosumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhosumia : ClangBuiltin<"__builtin_spe_evmhosumia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhosumiaaw : ClangBuiltin<"__builtin_spe_evmhosumiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhosumianw : ClangBuiltin<"__builtin_spe_evmhosumianw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhosusiaaw : ClangBuiltin<"__builtin_spe_evmhosusiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhosusianw : ClangBuiltin<"__builtin_spe_evmhosusianw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmhoumi : ClangBuiltin<"__builtin_spe_evmhoumi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmhoumia : ClangBuiltin<"__builtin_spe_evmhoumia">,
@@ -2606,8 +3414,64 @@ def int_ppc_spe_evmhousiaaw : ClangBuiltin<"__builtin_spe_evmhousiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmhousianw : ClangBuiltin<"__builtin_spe_evmhousianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmhssf : ClangBuiltin<"__builtin_spe_evmhssf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhssfr : ClangBuiltin<"__builtin_spe_evmhssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhssi : ClangBuiltin<"__builtin_spe_evmhssi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhsusi : ClangBuiltin<"__builtin_spe_evmhsusi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhumi : ClangBuiltin<"__builtin_spe_evmhumi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmhusi : ClangBuiltin<"__builtin_spe_evmhusi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminbpsh : ClangBuiltin<"__builtin_spe_evminbpsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminbpuh : ClangBuiltin<"__builtin_spe_evminbpuh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminbs : ClangBuiltin<"__builtin_spe_evminbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminbu : ClangBuiltin<"__builtin_spe_evminbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminds : ClangBuiltin<"__builtin_spe_evminds">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmindu : ClangBuiltin<"__builtin_spe_evmindu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminhpsw : ClangBuiltin<"__builtin_spe_evminhpsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminhpuw : ClangBuiltin<"__builtin_spe_evminhpuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminhs : ClangBuiltin<"__builtin_spe_evminhs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminhu : ClangBuiltin<"__builtin_spe_evminhu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminwpsd : ClangBuiltin<"__builtin_spe_evminwpsd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminwpud : ClangBuiltin<"__builtin_spe_evminwpud">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminws : ClangBuiltin<"__builtin_spe_evminws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evminwu : ClangBuiltin<"__builtin_spe_evminwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmra : ClangBuiltin<"__builtin_spe_evmra">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmf : ClangBuiltin<"__builtin_spe_evmwehgsmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmwehgsmfa : ClangBuiltin<"__builtin_spe_evmwehgsmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmfaa : ClangBuiltin<"__builtin_spe_evmwehgsmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmfan : ClangBuiltin<"__builtin_spe_evmwehgsmfan">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmfr : ClangBuiltin<"__builtin_spe_evmwehgsmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmwehgsmfra : ClangBuiltin<"__builtin_spe_evmwehgsmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmfraa : ClangBuiltin<"__builtin_spe_evmwehgsmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwehgsmfran : ClangBuiltin<"__builtin_spe_evmwehgsmfran">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwhsmf : ClangBuiltin<"__builtin_spe_evmwhsmf">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmwhsmfa : ClangBuiltin<"__builtin_spe_evmwhsmfa">,
@@ -2620,27 +3484,79 @@ def int_ppc_spe_evmwhssf : ClangBuiltin<"__builtin_spe_evmwhssf">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmwhssfa : ClangBuiltin<"__builtin_spe_evmwhssfa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfaaw : ClangBuiltin<"__builtin_spe_evmwhssfaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfaaw3 : ClangBuiltin<"__builtin_spe_evmwhssfaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfanw : ClangBuiltin<"__builtin_spe_evmwhssfanw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfanw3 : ClangBuiltin<"__builtin_spe_evmwhssfanw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfr : ClangBuiltin<"__builtin_spe_evmwhssfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmwhssfra : ClangBuiltin<"__builtin_spe_evmwhssfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfraaw : ClangBuiltin<"__builtin_spe_evmwhssfraaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfraaw3 : ClangBuiltin<"__builtin_spe_evmwhssfraaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfranw : ClangBuiltin<"__builtin_spe_evmwhssfranw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwhssfranw3 : ClangBuiltin<"__builtin_spe_evmwhssfranw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwhumi : ClangBuiltin<"__builtin_spe_evmwhumi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmwlsmiaaw : ClangBuiltin<"__builtin_spe_evmwlsmiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlsmiaaw3 : ClangBuiltin<"__builtin_spe_evmwlsmiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlsmianw : ClangBuiltin<"__builtin_spe_evmwlsmianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlsmianw3 : ClangBuiltin<"__builtin_spe_evmwlsmianw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlssiaaw : ClangBuiltin<"__builtin_spe_evmwlssiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlssiaaw3 : ClangBuiltin<"__builtin_spe_evmwlssiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlssianw : ClangBuiltin<"__builtin_spe_evmwlssianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlssianw3 : ClangBuiltin<"__builtin_spe_evmwlssianw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlumi : ClangBuiltin<"__builtin_spe_evmwlumi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmwlumia : ClangBuiltin<"__builtin_spe_evmwlumia">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlumiaaw : ClangBuiltin<"__builtin_spe_evmwlumiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlumiaaw3 : ClangBuiltin<"__builtin_spe_evmwlumiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlumianw : ClangBuiltin<"__builtin_spe_evmwlumianw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlumianw3 : ClangBuiltin<"__builtin_spe_evmwlumianw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlusiaaw : ClangBuiltin<"__builtin_spe_evmwlusiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlusiaaw3 : ClangBuiltin<"__builtin_spe_evmwlusiaaw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwlusianw : ClangBuiltin<"__builtin_spe_evmwlusianw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwlusianw3 : ClangBuiltin<"__builtin_spe_evmwlusianw3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmf : ClangBuiltin<"__builtin_spe_evmwohgsmf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmwohgsmfa : ClangBuiltin<"__builtin_spe_evmwohgsmfa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmfaa : ClangBuiltin<"__builtin_spe_evmwohgsmfaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmfan : ClangBuiltin<"__builtin_spe_evmwohgsmfan">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmfr : ClangBuiltin<"__builtin_spe_evmwohgsmfr">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evmwohgsmfra : ClangBuiltin<"__builtin_spe_evmwohgsmfra">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmfraa : ClangBuiltin<"__builtin_spe_evmwohgsmfraa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwohgsmfran : ClangBuiltin<"__builtin_spe_evmwohgsmfran">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwsmf : ClangBuiltin<"__builtin_spe_evmwsmf">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
@@ -2666,6 +3582,12 @@ def int_ppc_spe_evmwssfaa : ClangBuiltin<"__builtin_spe_evmwssfaa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwssfan : ClangBuiltin<"__builtin_spe_evmwssfan">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwssiaa : ClangBuiltin<"__builtin_spe_evmwssiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwssian : ClangBuiltin<"__builtin_spe_evmwssian">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwssiw : ClangBuiltin<"__builtin_spe_evmwssiw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwumi : ClangBuiltin<"__builtin_spe_evmwumi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evmwumia : ClangBuiltin<"__builtin_spe_evmwumia">,
@@ -2674,9 +3596,41 @@ def int_ppc_spe_evmwumiaa : ClangBuiltin<"__builtin_spe_evmwumiaa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evmwumian : ClangBuiltin<"__builtin_spe_evmwumian">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwusiaa : ClangBuiltin<"__builtin_spe_evmwusiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwusian : ClangBuiltin<"__builtin_spe_evmwusian">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evmwusiw : ClangBuiltin<"__builtin_spe_evmwusiw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evnand : ClangBuiltin<"__builtin_spe_evnand">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evneg : ClangBuiltin<"__builtin_spe_evneg">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegb : ClangBuiltin<"__builtin_spe_evnegb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegbo : ClangBuiltin<"__builtin_spe_evnegbo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegbos : ClangBuiltin<"__builtin_spe_evnegbos">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegbs : ClangBuiltin<"__builtin_spe_evnegbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegd : ClangBuiltin<"__builtin_spe_evnegd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegds : ClangBuiltin<"__builtin_spe_evnegds">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegh : ClangBuiltin<"__builtin_spe_evnegh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegho : ClangBuiltin<"__builtin_spe_evnegho">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evneghos : ClangBuiltin<"__builtin_spe_evneghos">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evneghs : ClangBuiltin<"__builtin_spe_evneghs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegs : ClangBuiltin<"__builtin_spe_evnegs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegwo : ClangBuiltin<"__builtin_spe_evnegwo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evnegwos : ClangBuiltin<"__builtin_spe_evnegwos">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evnor : ClangBuiltin<"__builtin_spe_evnor">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
@@ -2684,11 +3638,157 @@ def int_ppc_spe_evor : ClangBuiltin<"__builtin_spe_evor">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evorc : ClangBuiltin<"__builtin_spe_evorc">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evperm : ClangBuiltin<"__builtin_spe_evperm">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evperm2 : ClangBuiltin<"__builtin_spe_evperm2">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evperm3 : ClangBuiltin<"__builtin_spe_evperm3">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpksdshefrs : ClangBuiltin<"__builtin_spe_evpksdshefrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpksdswfrs : ClangBuiltin<"__builtin_spe_evpksdswfrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpksdsws : ClangBuiltin<"__builtin_spe_evpksdsws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkshsbs : ClangBuiltin<"__builtin_spe_evpkshsbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkshubs : ClangBuiltin<"__builtin_spe_evpkshubs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswgswfrs : ClangBuiltin<"__builtin_spe_evpkswgswfrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswshfrs : ClangBuiltin<"__builtin_spe_evpkswshfrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswshilvfrs : ClangBuiltin<"__builtin_spe_evpkswshilvfrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswshilvs : ClangBuiltin<"__builtin_spe_evpkswshilvs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswshs : ClangBuiltin<"__builtin_spe_evpkswshs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkswuhs : ClangBuiltin<"__builtin_spe_evpkswuhs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkuduws : ClangBuiltin<"__builtin_spe_evpkuduws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkuhubs : ClangBuiltin<"__builtin_spe_evpkuhubs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpkuwuhs : ClangBuiltin<"__builtin_spe_evpkuwuhs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evpopcntb : ClangBuiltin<"__builtin_spe_evpopcntb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrlb : ClangBuiltin<"__builtin_spe_evrlb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrlbi : ClangBuiltin<"__builtin_spe_evrlbi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evrlh : ClangBuiltin<"__builtin_spe_evrlh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrlhi : ClangBuiltin<"__builtin_spe_evrlhi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evrlw : ClangBuiltin<"__builtin_spe_evrlw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evrlwi : ClangBuiltin<"__builtin_spe_evrlwi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evrnddnw : ClangBuiltin<"__builtin_spe_evrnddnw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrnddnwss : ClangBuiltin<"__builtin_spe_evrnddnwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrnddnwus : ClangBuiltin<"__builtin_spe_evrnddnwus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrnddw : ClangBuiltin<"__builtin_spe_evrnddw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrnddwss : ClangBuiltin<"__builtin_spe_evrnddwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrnddwus : ClangBuiltin<"__builtin_spe_evrnddwus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhb : ClangBuiltin<"__builtin_spe_evrndhb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhbss : ClangBuiltin<"__builtin_spe_evrndhbss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhbus : ClangBuiltin<"__builtin_spe_evrndhbus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhnb : ClangBuiltin<"__builtin_spe_evrndhnb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhnbss : ClangBuiltin<"__builtin_spe_evrndhnbss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndhnbus : ClangBuiltin<"__builtin_spe_evrndhnbus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evrndw : ClangBuiltin<"__builtin_spe_evrndw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndwhss : ClangBuiltin<"__builtin_spe_evrndwhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndwhus : ClangBuiltin<"__builtin_spe_evrndwhus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndwnh : ClangBuiltin<"__builtin_spe_evrndwnh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndwnhss : ClangBuiltin<"__builtin_spe_evrndwnhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evrndwnhus : ClangBuiltin<"__builtin_spe_evrndwnhus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsad2sh : ClangBuiltin<"__builtin_spe_evsad2sh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsad2sha : ClangBuiltin<"__builtin_spe_evsad2sha">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad2shaaw : ClangBuiltin<"__builtin_spe_evsad2shaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad2uh : ClangBuiltin<"__builtin_spe_evsad2uh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsad2uha : ClangBuiltin<"__builtin_spe_evsad2uha">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad2uhaaw : ClangBuiltin<"__builtin_spe_evsad2uhaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad4sb : ClangBuiltin<"__builtin_spe_evsad4sb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsad4sba : ClangBuiltin<"__builtin_spe_evsad4sba">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad4sbaaw : ClangBuiltin<"__builtin_spe_evsad4sbaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad4ub : ClangBuiltin<"__builtin_spe_evsad4ub">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsad4uba : ClangBuiltin<"__builtin_spe_evsad4uba">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsad4ubaaw : ClangBuiltin<"__builtin_spe_evsad4ubaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsadsw : ClangBuiltin<"__builtin_spe_evsadsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsadswa : ClangBuiltin<"__builtin_spe_evsadswa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsadswaa : ClangBuiltin<"__builtin_spe_evsadswaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsaduw : ClangBuiltin<"__builtin_spe_evsaduw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsaduwa : ClangBuiltin<"__builtin_spe_evsaduwa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsaduwaa : ClangBuiltin<"__builtin_spe_evsaduwaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsatsbub : ClangBuiltin<"__builtin_spe_evsatsbub">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatsdsw : ClangBuiltin<"__builtin_spe_evsatsdsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatsduw : ClangBuiltin<"__builtin_spe_evsatsduw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatshsb : ClangBuiltin<"__builtin_spe_evsatshsb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatshub : ClangBuiltin<"__builtin_spe_evsatshub">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatshuh : ClangBuiltin<"__builtin_spe_evsatshuh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatswgsdf : ClangBuiltin<"__builtin_spe_evsatswgsdf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatswsh : ClangBuiltin<"__builtin_spe_evsatswsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatswuh : ClangBuiltin<"__builtin_spe_evsatswuh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatswuw : ClangBuiltin<"__builtin_spe_evsatswuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatubsb : ClangBuiltin<"__builtin_spe_evsatubsb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatuduw : ClangBuiltin<"__builtin_spe_evsatuduw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatuhsh : ClangBuiltin<"__builtin_spe_evsatuhsh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatuhub : ClangBuiltin<"__builtin_spe_evsatuhub">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatuwsw : ClangBuiltin<"__builtin_spe_evsatuwsw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsatuwuh : ClangBuiltin<"__builtin_spe_evsatuwuh">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evsel_eq : ClangBuiltin<"__builtin_spe_evsel_eq">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
@@ -2712,14 +3812,178 @@ def int_ppc_spe_evsel_lts : ClangBuiltin<"__builtin_spe_evsel_lts">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evsel_ltu : ClangBuiltin<"__builtin_spe_evsel_ltu">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evselbit : ClangBuiltin<"__builtin_spe_evselbit">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evselbitm0 : ClangBuiltin<"__builtin_spe_evselbitm0">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evselbitm1 : ClangBuiltin<"__builtin_spe_evselbitm1">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqb : ClangBuiltin<"__builtin_spe_evseteqb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqb_rc : ClangBuiltin<"__builtin_spe_evseteqb_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqh : ClangBuiltin<"__builtin_spe_evseteqh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqh_rc : ClangBuiltin<"__builtin_spe_evseteqh_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqw : ClangBuiltin<"__builtin_spe_evseteqw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evseteqw_rc : ClangBuiltin<"__builtin_spe_evseteqw_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtbs : ClangBuiltin<"__builtin_spe_evsetgtbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtbs_rc : ClangBuiltin<"__builtin_spe_evsetgtbs_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtbu : ClangBuiltin<"__builtin_spe_evsetgtbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtbu_rc : ClangBuiltin<"__builtin_spe_evsetgtbu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgths : ClangBuiltin<"__builtin_spe_evsetgths">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgths_rc : ClangBuiltin<"__builtin_spe_evsetgths_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgthu : ClangBuiltin<"__builtin_spe_evsetgthu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgthu_rc : ClangBuiltin<"__builtin_spe_evsetgthu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtws : ClangBuiltin<"__builtin_spe_evsetgtws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtws_rc : ClangBuiltin<"__builtin_spe_evsetgtws_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtwu : ClangBuiltin<"__builtin_spe_evsetgtwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetgtwu_rc : ClangBuiltin<"__builtin_spe_evsetgtwu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltbs : ClangBuiltin<"__builtin_spe_evsetltbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltbs_rc : ClangBuiltin<"__builtin_spe_evsetltbs_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltbu : ClangBuiltin<"__builtin_spe_evsetltbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltbu_rc : ClangBuiltin<"__builtin_spe_evsetltbu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetlths : ClangBuiltin<"__builtin_spe_evsetlths">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetlths_rc : ClangBuiltin<"__builtin_spe_evsetlths_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetlthu : ClangBuiltin<"__builtin_spe_evsetlthu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetlthu_rc : ClangBuiltin<"__builtin_spe_evsetlthu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltws : ClangBuiltin<"__builtin_spe_evsetltws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltws_rc : ClangBuiltin<"__builtin_spe_evsetltws_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltwu : ClangBuiltin<"__builtin_spe_evsetltwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsetltwu_rc : ClangBuiltin<"__builtin_spe_evsetltwu_rc">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsl : ClangBuiltin<"__builtin_spe_evsl">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evslb : ClangBuiltin<"__builtin_spe_evslb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evslbi : ClangBuiltin<"__builtin_spe_evslbi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evslh : ClangBuiltin<"__builtin_spe_evslh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evslhi : ClangBuiltin<"__builtin_spe_evslhi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsli : ClangBuiltin<"__builtin_spe_evsli">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsloi : ClangBuiltin<"__builtin_spe_evsloi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evslw : ClangBuiltin<"__builtin_spe_evslw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evslwi : ClangBuiltin<"__builtin_spe_evslwi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsplatb : ClangBuiltin<"__builtin_spe_evsplatb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evsplatfi : ClangBuiltin<"__builtin_spe_evsplatfi">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfia : ClangBuiltin<"__builtin_spe_evsplatfia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfib : ClangBuiltin<"__builtin_spe_evsplatfib">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfiba : ClangBuiltin<"__builtin_spe_evsplatfiba">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfibo : ClangBuiltin<"__builtin_spe_evsplatfibo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfiboa : ClangBuiltin<"__builtin_spe_evsplatfiboa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfid : ClangBuiltin<"__builtin_spe_evsplatfid">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfida : ClangBuiltin<"__builtin_spe_evsplatfida">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfih : ClangBuiltin<"__builtin_spe_evsplatfih">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfiha : ClangBuiltin<"__builtin_spe_evsplatfiha">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfiho : ClangBuiltin<"__builtin_spe_evsplatfiho">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfihoa : ClangBuiltin<"__builtin_spe_evsplatfihoa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfio : ClangBuiltin<"__builtin_spe_evsplatfio">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatfioa : ClangBuiltin<"__builtin_spe_evsplatfioa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplath : ClangBuiltin<"__builtin_spe_evsplath">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evsplati : ClangBuiltin<"__builtin_spe_evsplati">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatia : ClangBuiltin<"__builtin_spe_evsplatia">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatib : ClangBuiltin<"__builtin_spe_evsplatib">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatiba : ClangBuiltin<"__builtin_spe_evsplatiba">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatibe : ClangBuiltin<"__builtin_spe_evsplatibe">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatibea : ClangBuiltin<"__builtin_spe_evsplatibea">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatid : ClangBuiltin<"__builtin_spe_evsplatid">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatida : ClangBuiltin<"__builtin_spe_evsplatida">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatie : ClangBuiltin<"__builtin_spe_evsplatie">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatiea : ClangBuiltin<"__builtin_spe_evsplatiea">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatih : ClangBuiltin<"__builtin_spe_evsplatih">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatiha : ClangBuiltin<"__builtin_spe_evsplatiha">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatihe : ClangBuiltin<"__builtin_spe_evsplatihe">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsplatihea : ClangBuiltin<"__builtin_spe_evsplatihea">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<0>>]>;
+def int_ppc_spe_evsrbis : ClangBuiltin<"__builtin_spe_evsrbis">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrbiu : ClangBuiltin<"__builtin_spe_evsrbiu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrbs : ClangBuiltin<"__builtin_spe_evsrbs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsrbu : ClangBuiltin<"__builtin_spe_evsrbu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsrhis : ClangBuiltin<"__builtin_spe_evsrhis">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrhiu : ClangBuiltin<"__builtin_spe_evsrhiu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrhs : ClangBuiltin<"__builtin_spe_evsrhs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsrhu : ClangBuiltin<"__builtin_spe_evsrhu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsris : ClangBuiltin<"__builtin_spe_evsris">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsriu : ClangBuiltin<"__builtin_spe_evsriu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrois : ClangBuiltin<"__builtin_spe_evsrois">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsroiu : ClangBuiltin<"__builtin_spe_evsroiu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsrs : ClangBuiltin<"__builtin_spe_evsrs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsru : ClangBuiltin<"__builtin_spe_evsru">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evsrwis : ClangBuiltin<"__builtin_spe_evsrwis">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evsrwiu : ClangBuiltin<"__builtin_spe_evsrwiu">,
@@ -2728,33 +3992,233 @@ def int_ppc_spe_evsrws : ClangBuiltin<"__builtin_spe_evsrws">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evsrwu : ClangBuiltin<"__builtin_spe_evsrwu">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evstdb : ClangBuiltin<"__builtin_spe_evstdb">,
+    DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstdbmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstdbu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstdd : ClangBuiltin<"__builtin_spe_evstdd">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstddmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstddu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstdh : ClangBuiltin<"__builtin_spe_evstdh">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstdhmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstdhu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstdw : ClangBuiltin<"__builtin_spe_evstdw">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstdwmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstdwu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evsthb : ClangBuiltin<"__builtin_spe_evsthb">,
+    DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evsthbmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evsthbu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evstwb : ClangBuiltin<"__builtin_spe_evstwb">,
+    DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwbe : ClangBuiltin<"__builtin_spe_evstwbe">,
+    DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwbemx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwbeu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evstwbmx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwbo : ClangBuiltin<"__builtin_spe_evstwbo">,
+    DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwbomx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwbou : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evstwbu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstwhe : ClangBuiltin<"__builtin_spe_evstwhe">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwhemx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwheu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstwho : ClangBuiltin<"__builtin_spe_evstwho">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwhomx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwhou : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstwwe : ClangBuiltin<"__builtin_spe_evstwwe">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwwemx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwweu : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
 def int_ppc_spe_evstwwo : ClangBuiltin<"__builtin_spe_evstwwo">,
     DefaultAttrsIntrinsic<[], [llvm_v2i32_ty, llvm_ptr_ty], [IntrWriteMem, IntrArgMemOnly]>;
+def int_ppc_spe_evstwwomx : DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrWriteMem]>;
+def int_ppc_spe_evstwwou : DefaultAttrsIntrinsic<[llvm_ptr_ty], [llvm_v2i32_ty, llvm_ptr_ty, llvm_i32_ty], [IntrWriteMem, IntrArgMemOnly, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evsubf2add2h : ClangBuiltin<"__builtin_spe_evsubf2add2h">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubf2add2hss : ClangBuiltin<"__builtin_spe_evsubf2add2hss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddh : ClangBuiltin<"__builtin_spe_evsubfaddh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddhss : ClangBuiltin<"__builtin_spe_evsubfaddhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddhx : ClangBuiltin<"__builtin_spe_evsubfaddhx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddhxss : ClangBuiltin<"__builtin_spe_evsubfaddhxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddw : ClangBuiltin<"__builtin_spe_evsubfaddw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddwss : ClangBuiltin<"__builtin_spe_evsubfaddwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfaddwx : ClangBuiltin<"__builtin_spe_evsubfaddwx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfb : ClangBuiltin<"__builtin_spe_evsubfb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfbss : ClangBuiltin<"__builtin_spe_evsubfbss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfbus : ClangBuiltin<"__builtin_spe_evsubfbus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfd : ClangBuiltin<"__builtin_spe_evsubfd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfdss : ClangBuiltin<"__builtin_spe_evsubfdss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfdus : ClangBuiltin<"__builtin_spe_evsubfdus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfh : ClangBuiltin<"__builtin_spe_evsubfh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhhisw : ClangBuiltin<"__builtin_spe_evsubfhhisw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhhiuw : ClangBuiltin<"__builtin_spe_evsubfhhiuw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhlosw : ClangBuiltin<"__builtin_spe_evsubfhlosw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhlouw : ClangBuiltin<"__builtin_spe_evsubfhlouw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhss : ClangBuiltin<"__builtin_spe_evsubfhss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhus : ClangBuiltin<"__builtin_spe_evsubfhus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhx : ClangBuiltin<"__builtin_spe_evsubfhx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhxss : ClangBuiltin<"__builtin_spe_evsubfhxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfhxus : ClangBuiltin<"__builtin_spe_evsubfhxus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfsmiaa : ClangBuiltin<"__builtin_spe_evsubfsmiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evsubfsmiaaw : ClangBuiltin<"__builtin_spe_evsubfsmiaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsubfssiaa : ClangBuiltin<"__builtin_spe_evsubfssiaa">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evsubfssiaaw : ClangBuiltin<"__builtin_spe_evsubfssiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evsubfumiaaw : ClangBuiltin<"__builtin_spe_evsubfumiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsubfusiaa : ClangBuiltin<"__builtin_spe_evsubfusiaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evsubfusiaaw : ClangBuiltin<"__builtin_spe_evsubfusiaaw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
 def int_ppc_spe_evsubfw : ClangBuiltin<"__builtin_spe_evsubfw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwegsf : ClangBuiltin<"__builtin_spe_evsubfwegsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwegsi : ClangBuiltin<"__builtin_spe_evsubfwegsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwogsf : ClangBuiltin<"__builtin_spe_evsubfwogsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwogsi : ClangBuiltin<"__builtin_spe_evsubfwogsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwss : ClangBuiltin<"__builtin_spe_evsubfwss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwus : ClangBuiltin<"__builtin_spe_evsubfwus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwx : ClangBuiltin<"__builtin_spe_evsubfwx">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwxss : ClangBuiltin<"__builtin_spe_evsubfwxss">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubfwxus : ClangBuiltin<"__builtin_spe_evsubfwxus">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsubifb : ClangBuiltin<"__builtin_spe_evsubifb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsubifh : ClangBuiltin<"__builtin_spe_evsubifh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
 def int_ppc_spe_evsubifw : ClangBuiltin<"__builtin_spe_evsubifw">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>]>;
+def int_ppc_spe_evsum2his : ClangBuiltin<"__builtin_spe_evsum2his">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsum2hisa : ClangBuiltin<"__builtin_spe_evsum2hisa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum2hisaaw : ClangBuiltin<"__builtin_spe_evsum2hisaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum2hs : ClangBuiltin<"__builtin_spe_evsum2hs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsum2hsa : ClangBuiltin<"__builtin_spe_evsum2hsa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum2hsaaw : ClangBuiltin<"__builtin_spe_evsum2hsaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum2hu : ClangBuiltin<"__builtin_spe_evsum2hu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsum2hua : ClangBuiltin<"__builtin_spe_evsum2hua">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum2huaaw : ClangBuiltin<"__builtin_spe_evsum2huaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum4bs : ClangBuiltin<"__builtin_spe_evsum4bs">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsum4bsa : ClangBuiltin<"__builtin_spe_evsum4bsa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum4bsaaw : ClangBuiltin<"__builtin_spe_evsum4bsaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum4bu : ClangBuiltin<"__builtin_spe_evsum4bu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsum4bua : ClangBuiltin<"__builtin_spe_evsum4bua">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsum4buaaw : ClangBuiltin<"__builtin_spe_evsum4buaaw">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsumws : ClangBuiltin<"__builtin_spe_evsumws">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsumwsa : ClangBuiltin<"__builtin_spe_evsumwsa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsumwsaa : ClangBuiltin<"__builtin_spe_evsumwsaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsumwu : ClangBuiltin<"__builtin_spe_evsumwu">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evsumwua : ClangBuiltin<"__builtin_spe_evsumwua">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evsumwuaa : ClangBuiltin<"__builtin_spe_evsumwuaa">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrInaccessibleMemOnly]>;
+def int_ppc_spe_evswapbhilo : ClangBuiltin<"__builtin_spe_evswapbhilo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswapblohi : ClangBuiltin<"__builtin_spe_evswapblohi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswaphe : ClangBuiltin<"__builtin_spe_evswaphe">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswaphhi : ClangBuiltin<"__builtin_spe_evswaphhi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswaphhilo : ClangBuiltin<"__builtin_spe_evswaphhilo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswaphlo : ClangBuiltin<"__builtin_spe_evswaphlo">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswaphlohi : ClangBuiltin<"__builtin_spe_evswaphlohi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evswapho : ClangBuiltin<"__builtin_spe_evswapho">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhibsi : ClangBuiltin<"__builtin_spe_evunpkhibsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhibui : ClangBuiltin<"__builtin_spe_evunpkhibui">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhihf : ClangBuiltin<"__builtin_spe_evunpkhihf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhihsi : ClangBuiltin<"__builtin_spe_evunpkhihsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhihui : ClangBuiltin<"__builtin_spe_evunpkhihui">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpkhiwgsf : ClangBuiltin<"__builtin_spe_evunpkhiwgsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklobsi : ClangBuiltin<"__builtin_spe_evunpklobsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklobui : ClangBuiltin<"__builtin_spe_evunpklobui">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklohf : ClangBuiltin<"__builtin_spe_evunpklohf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklohsi : ClangBuiltin<"__builtin_spe_evunpklohsi">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklohui : ClangBuiltin<"__builtin_spe_evunpklohui">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evunpklowgsf : ClangBuiltin<"__builtin_spe_evunpklowgsf">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty], [IntrNoMem]>;
 def int_ppc_spe_evxor : ClangBuiltin<"__builtin_spe_evxor">,
     DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty], [IntrNoMem]>;
+def int_ppc_spe_evxtrb : ClangBuiltin<"__builtin_spe_evxtrb">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evxtrd : ClangBuiltin<"__builtin_spe_evxtrd">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_v2i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<2>>]>;
+def int_ppc_spe_evxtrh : ClangBuiltin<"__builtin_spe_evxtrh">,
+    DefaultAttrsIntrinsic<[llvm_v2i32_ty], [llvm_v2i32_ty, llvm_i32_ty, llvm_i32_ty], [IntrNoMem, ImmArg<ArgIndex<1>>, ImmArg<ArgIndex<2>>]>;
 }
 // END SPE intrinsics

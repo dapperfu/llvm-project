@@ -263,6 +263,9 @@ namespace {
       Base = Ptr;
       return true;
     }
+    bool SelectSPEAddr1(SDValue N, SDValue &Disp, SDValue &Base) {
+      return SelectSPEAddr(N, Disp, Base, 1);
+    }
     bool SelectSPEAddr2(SDValue N, SDValue &Disp, SDValue &Base) {
       return SelectSPEAddr(N, Disp, Base, 2);
     }
