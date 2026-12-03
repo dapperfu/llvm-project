@@ -59,12 +59,6 @@ BITS = {'r': 6, 'c': 4, 'i': 17, 'o': 12}
 CHECKS = [0b10110101101, 0b01001010011, 0b11111111111]
 
 
-# pim_forms names the prototype parameters a, b, c, d by position. SPE2PIM
-# names those of __ev_insb (p. 3-403, "d = __ev_insb (a,b,c,s)") and
-# __ev_insh (p. 3-404) a, b, c, s, so their "Maps to" operands d, b, s, c are
-# a GPR, a GPR and two literals.
-KIND_FIX = {'evinsb': 'rrii', 'evinsh': 'rrii'}
-
 # SPE 2.1 mnemonics of the e200z760 RM (ch. 6) that SPE2PIM does not map to
 # and the NXP assembler knows. The RM gives the operands in words: a CR field
 # for the compares (Table 6-6, as evcmpeq), rD, rA and rB for the others
@@ -198,8 +192,6 @@ def parse_field(f):
 def main():
     index, bindir = sys.argv[1], sys.argv[2]
     forms = pim_forms(index)
-    for m, k in KIND_FIX.items():
-        forms[m] = (k,) + forms[m][1:]
     forms.update(EXTRA)
     mnems = sorted(forms)
 
