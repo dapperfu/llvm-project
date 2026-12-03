@@ -90,16 +90,15 @@ example "p. 3-418"). The PDF page is about 18 higher in chapter 3.
 - **777 mnemonics are SPE2-only**: byte and doubleword forms, dot products,
   `evlddmx`-style modify loads and stores, and so on. They have no encoding
   source (see the decision below).
-- **Operand order**: two existing records disagree with SPE2PIM, and with
-  SPEPEM as well:
+- **Operand order**: the first run found two records that disagreed with
+  SPE2PIM, and with SPEPEM as well. Both are fixed in 97ac4e86e392, and the
+  check now reports no differences.
   - `evaddiw` (p. 3-55, `evaddiw d,a,b` with b the 5-bit literal). LLVM
-    swaps the operand classes, so `-ppc-asm-full-reg-names` prints
+    swapped the operand classes, so `-ppc-asm-full-reg-names` printed
     `evaddiw r14, 22, r19` for `evaddiw r14, r22, 19`.
-  - `evsel` (p. 3-779, `evsel e,c,d,x`). LLVM's asm string has a literal
-    `crD`, so `evsel r1, r2, r3, cr1` does not assemble and the disassembler
-    drops the CR field.
-
-  Both were reported to the SPE 1.1 session, which owns `PPCInstrSPE.td`.
+  - `evsel` (p. 3-779, `evsel e,c,d,x`). LLVM's asm string had a literal
+    `crD`, so `evsel r1, r2, r3, cr1` did not assemble and the disassembler
+    dropped the CR field.
 
 ## Manual errata
 
@@ -133,7 +132,7 @@ erratum.
 | # | Step | SPE2PIM basis | Needs | State |
 | --- | --- | --- | --- | --- |
 | 1 | Machine-readable index and syntax check | 3.7, 3.8 | — | done |
-| 2 | Fix `evaddiw` and `evsel` syntax | p. 3-55, p. 3-779 (and SPEPEM) | SPE 1.1 session | reported |
+| 2 | Fix `evaddiw` and `evsel` syntax | p. 3-55, p. 3-779 (and SPEPEM) | — | done (97ac4e86e392) |
 | 3 | clang: the `__ev64_*__` types, 8-byte alignment and `sizeof`, and the `__ev64_opaque__` conversion rules | 2.2.1-2.2.3, 2.2.4.1 | Sema support for the opaque conversions; `-flax-vector-conversions` alone does not give them | not started |
 | 4 | `<spe.h>` with the data-manipulation intrinsics | 2.2.5, 4.1 | step 3 | not started |
 | 5 | SPEFSCR accessors in `<spe.h>` (`mfspr`/`mtspr` 512; bit n of Table 4-1 is mask `1 << (63 - n)` of the 32-bit value) | 3.1.1, 4.2.2.1 | step 4 | not started |
