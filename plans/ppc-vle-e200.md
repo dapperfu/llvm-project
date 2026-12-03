@@ -421,8 +421,10 @@ references").
      (ch || cl || any || all).
    - Done: clang passes 64-bit vectors to variadic functions like a long long
      (ATR-SPE 3.2.4), including `va_arg`.
-   - Open: D-form selection for the intrinsic loads and stores (they use the
-     indexed forms); SPE2 (no encodings in `reference/`).
+   - Done: constant offsets that fit the 5-bit UIMM scaled by the access size
+     use the D-form loads and stores (evldd 24(r3), evlhhesplat 6(r3)); other
+     offsets use the indexed forms.
+   - Open: SPE2 (no encodings in `reference/`).
 
 ## Testing
 - `llvm/test/MC/PowerPC/vle/`: encoding round-trip for every instruction,
