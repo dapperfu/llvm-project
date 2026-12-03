@@ -3,7 +3,7 @@
 # clang/ld.lld and, when NXP GCC is there, with GCC, then check the images
 # with e200_image_check.py:
 #   smoke    each image: ELF, boot header, startup registers, decode for the
-#            e200z4, the linker map, and the Intel HEX and S-record files the
+#            e200z4251n3 (the MPC5744P core), the linker map, and the Intel HEX and S-record files the
 #            build wrote (make flash programs the ELF itself)
 #   startup  the GCC image against the LLVM image, through both maps
 #   opcodes  16-bit/32-bit VLE and mnemonic counts, per function
@@ -40,7 +40,7 @@ BUILD=$(cd "${BUILD_DIR:-$ROOT/build-e200}" && pwd) || exit 1
 GCC_BIN=${GCC_BIN:-$ROOT/S32DS/build_tools/powerpc-eabivle-4_9/bin}
 export VLE_EWL_DIR=${VLE_EWL_DIR:-$ROOT/S32DS/build_tools/e200_ewl2}
 CHECK=(python3 "$HERE/e200_image_check.py" --llvm-bin "$BUILD/bin"
-       --mcpu=e200z4 ${CHECK_ARGS:-})
+       --mcpu=e200z4251n3 ${CHECK_ARGS:-})
 REGIONS=(--flash flash_rchw=0x00FA0000:4 --flash cpu0_reset_vec=0x00FA0004:4
          --flash m_text=0x01000000:2048K --ram m_data=0x40000000:384K
          --ram local_dmem=0x50800000:64K)
