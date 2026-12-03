@@ -23,6 +23,11 @@ TableGen record, so aliases do not matter) with the table's mnemonic:
   z3-full     e200z3 RM Table 112, the full instruction listing (mnemonics)
   simplified  the VLEPIM Table A-23 simplified mnemonics against the
               instructions they stand for
+  mpc5744p    the e200z4251n3 of the MPC5744P (-mcpu=e200z4251n3): every
+              mnemonic of MPC5744P RM Tables 15-4, 15-5 and 15-6 is known, the
+              mpure/mpuwe/mpusync words of 15.9.3-15.9.5 decode, and of SPEPEM
+              Table B-1 and e200z4 RM ch. 6 only the scalar single-precision
+              efs* rows decode (no SPE APU, 32-bit GPRs)
   gnu16       (needs --gnu) every 16-bit VLE word decoded by llvm-objdump and
               by the NXP GNU objdump, as a differential oracle only
 
@@ -45,6 +50,7 @@ PDF = {
     'Z1RM': 'e200z1RM', 'Z3RM': 'um0434-e200z3-powerpc-core-reference-manual-stmicroelectronics',
     'Z4RM': 'e200Z4', 'Z6RM': 'E200Z6_RM', 'Z759CRM': 'e200z759CRM', 'Z7RM': 'e200z760RM',
     'VLEPEM': 'VLEPEM', 'VLEPIM': 'VLEPIM', 'SPEPEM': 'SPEPEM',
+    'MPC5744PRM': 'MPC5744PRM-cankao',
 }
 
 # (manual, first heading, end heading, -mcpu, -mattr) of each Book E index.
@@ -103,6 +109,10 @@ KNOWN = {
         'evmwhusiaaw': 'SPEPEM opcode tables only, no instruction page, in no e200 RM',
         'evmwhusianw': 'SPEPEM opcode tables only, no instruction page, in no e200 RM',
         'evrndw': 'SPEPEM Table B-1 shows UIMM in the rB field; the page says rD,rA',
+    },
+    'mpc5744p': {
+        'e_dni': 'Debug Notify Interrupt: no reference in reference/ encodes it',
+        'se_dni': 'Debug Notify Interrupt: no reference in reference/ encodes it',
     },
     'z3-full': {
         'mfdcrx': 'Table 112 lists it, Table 100 says unsupported',
@@ -327,16 +337,21 @@ def spe_word(toks):
 
 
 def check_table(args, rec, rep, name, rows, cpu, attrs, known):
+    """rows: (mnemonic, word) or (mnemonic, word, implemented); a row the
+    manual marks as not implemented must not decode."""
     def one(r):
-        mn, w = r
+        mn, w, impl = (r + (True,))[:3]
         if w is None:
             return (mn, False, 'table row not parsed')
         op, txt = decode(args, w, 4, cpu, attrs)
+        if not impl:
+            return (mn, op is None, '%08x decodes as %s (%s), but the table says not implemented'
+                    % (w, op, txt))
         return (mn, rec.get(op) == mn, '%08x decodes as %s (%s)' % (w, op, txt))
     rep.check(name, pmap(one, rows), known)
 
 
-def check_spepem(args, rec, rep):
+def spepem_rows(args):
     t = text(args, 'SPEPEM').split('\n')
     i = next(k for k, l in enumerate(t) if k > 10000 and 'Table B-1. Instructions (Binary) by Mnemonic' in l)
     j = next(k for k, l in enumerate(t) if k > i and 'Table B-2.' in l)
@@ -347,7 +362,12 @@ def check_spepem(args, rec, rep):
             # Footnote markers: "UIMM1" or "UIMM 1" (at most one space).
             mid = re.sub(r'UIMM ?[1-3](?=\s{2})', 'UIMM', m.group(3))
             rows.append((m.group(1), spe_word(mid.split())))
-    check_table(args, rec, rep, 'spepem Table B-1', rows, 'e500', '', KNOWN['spepem'])
+    return rows
+
+
+def check_spepem(args, rec, rep):
+    check_table(args, rec, rep, 'spepem Table B-1', spepem_rows(args), 'e500', '',
+                KNOWN['spepem'])
 
 
 def core_table_rows(t, start, end):
@@ -357,7 +377,9 @@ def core_table_rows(t, start, end):
     for l in lines[i:j]:
         m = re.match(r'^\s*([a-z][a-z0-9.]*)\s+4\s+(.*)$', l)
         if m and m.group(1) != 'evsel':
-            yield m.group(1), spe_word(m.group(2).split())
+            # efscfd: "optional, not implemented" (e200z4 RM Table 6-17).
+            yield m.group(1), spe_word(m.group(2).split()), 'not implemented' not in l and \
+                'optional, not' not in l
 
 
 def check_efpu_spe(args, rec, rep):
@@ -577,9 +599,59 @@ def check_gnu16(args, rec, rep):
     rep.check('gnu16 differential', rows, known)
 
 
+# --- mpc5744p ------------------------------------------------------------------
+def check_mpc5744p(args, rec, rep):
+    if not os.path.exists(os.path.join(args.ref, PDF['MPC5744PRM'] + '.pdf')):
+        print('mpc5744p                 skipped: reference/%s.pdf is missing' % PDF['MPC5744PRM'])
+        return
+    cpu = 'e200z4251n3'
+    t = text(args, 'MPC5744PRM').split('\n')
+    # Tables 15-4 and 15-5 (instruction timing by mnemonic) and 15-6 (EFPU),
+    # after the table of contents.
+    i = next(k for k, l in enumerate(t) if k > 30000 and
+             'Table 15-4. Instruction timing by mnemonic' in l)
+    j = next(k for k, l in enumerate(t) if k > i and 'Table 15-7. LSP simple' in l)
+    mns = []
+    for l in t[i:j]:
+        m = re.match(r'^\s+([a-z][a-z0-9_]*)(\[\.\]|\.)?(?:\s+\(except\b.*|\s{2,}\S.*)$', l)
+        if m and m.group(1) not in ('integer', 'loads', 'stores'):
+            base, rc = m.group(1), m.group(2)
+            for mn in ([base, base + '.'] if rc == '[.]' else [base + (rc or '')]):
+                if mn not in mns:
+                    mns.append(mn)
+    rep.check('mpc5744p Tables 15-4..15-6', accepted(args, mns, cpu, ''), KNOWN['mpc5744p'])
+
+    # 15.9.3-15.9.5: primary opcode 31, bit 6 = 1, bits 7-20 reserved, XO.
+    rows = []
+    for mn in ('mpure', 'mpuwe', 'mpusync'):
+        k = max(k for k, l in enumerate(t) if re.search(r'Instruction \(%s\)$' % mn, l))
+        f = next(re.match(r'^\s*31\s+1\s+///\s+([01]{10})\s+/\s*$', l) for l in t[k:k + 20]
+                 if re.match(r'^\s*31\s+1\s+///\s+([01]{10})\s+/\s*$', l))
+        rows.append((mn, (31 << 26) | (1 << 25) | (int(f.group(1), 2) << 1)))
+    check_table(args, rec, rep, 'mpc5744p MPU 15.9', rows, cpu, '', {})
+
+    # No SPE APU: of the SPE and EFPU2 opcode tables only the scalar
+    # single-precision rows decode.
+    z4 = text(args, 'Z4RM')
+    k = z4.rfind('Table 6-15. Opcode Space Division')
+    for name, rows in (('SPEPEM Table B-1', spepem_rows(args)),
+                       ('e200z4 RM ch. 6 EFPU2', list(core_table_rows(
+                           z4[k - 10:], 'Table 6-15. Opcode Space Division', 'Chapter 7')))):
+        def one(r):
+            mn, w = r[:2]
+            if w is None:
+                return (mn, False, 'table row not parsed')
+            op, txt = decode(args, w, 4, cpu)
+            if mn.startswith('efs') and mn != 'efscfd':
+                return (mn, rec.get(op) == mn, '%08x decodes as %s (%s)' % (w, op, txt))
+            return (mn, op is None, '%08x decodes as %s (%s), but the core has no %s' %
+                    (w, op, txt, 'efd*' if mn.startswith('efd') else 'SPE APU'))
+        rep.check('mpc5744p %s' % name, pmap(one, rows), KNOWN['spepem'])
+
+
 CHECKS = {'booke': check_booke, 'vlepem': check_vlepem, 'spepem': check_spepem,
           'efpu-spe': check_efpu_spe, 'z3-full': check_z3_full, 'simplified': check_simplified,
-          'gnu16': check_gnu16}
+          'mpc5744p': check_mpc5744p, 'gnu16': check_gnu16}
 
 
 def main():
