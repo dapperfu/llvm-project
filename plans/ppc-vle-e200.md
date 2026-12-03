@@ -44,22 +44,23 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
 | Z6RM | `E200Z6_RM.pdf` | e200z6 instruction set and pipeline |
 | Z7RM | `e200z760RM.pdf`, `e200z759CRM.pdf` | e200z7 instruction set and pipeline |
 | Z0RM | `E200Z0.pdf` | Cross-check only (e200z0 is VLE-only; not a deliverable) |
+| PPCEABI | `PPCEABI.pdf` (PowerPC Embedded ABI v1.0, 1995) | `R_PPC_EMB_*` relocations (Table 4-2), small-data sections and registers (ch. 3, 4) |
+| E500ABI | `E500ABIUG.pdf` (e500 ABI User's Guide Rev. 1.0, 2003) | Calling sequence, SPE register usage, stack frame, apuinfo base format |
+| PA32EABI | `Power-Arch-32-bit-ABI-supp-1.0-Embedded.pdf` (Power.org, 2011) | Successor of the e500 ABI: small data areas (4.8), relocations (4.13.6) incl. `R_PPC_VLE_ADDR20` (233) and the EMB SPE relocations |
+| ISA207 | `PowerISA_V2.07B.pdf` | Book VLE of the Power ISA (the last ISA to include it); cross-check for VLEPEM |
 
 ### Reference gaps
 
 These documents are cited by the manuals above but are not in `reference/`:
 
-- **e200z2 core reference manual.** e200z2 is dropped until it is provided.
-- **PowerPC e500 Application Binary Interface (e500 ABI).** VLEPIM 1.1 and 2
-  defer to it for the calling sequence, register usage, stack frame and
-  `.PPC.EMB.apuinfo` base format. LLVM's existing 32-bit SVR4 + SPE lowering is
-  used until it is provided.
-- **PowerPC Embedded ABI (EABI, 1995).** It defines the `R_PPC_EMB_*`
-  relocations (VLEPIM 2.2.3 names `R_PPC_EMB_SDA21` for `e_lwz`/`e_stw`) and
-  the `.PPC.EMB.sdata0/sdata2` sections. Without it, `R_PPC_EMB_*` numbers
-  cannot be cited.
-- **PowerPC VLE APU Definition v1.01** (cited by Z1RM 1.1). VLEPEM supersedes
-  it for encodings.
+- **e200z2 core reference manual.** NXP publishes no standalone e200z2 core
+  manual (its list covers z0, z1, z3, z4, z6 and z7); e200z2 stays dropped.
+- **PowerPC VLE APU Definition v1.01** (cited by Z1RM 1.1). No public copy was
+  found. VLEPEM and Power ISA 2.07B Book VLE supersede it for encodings.
+
+Sources added on 2026-12-02: `E500ABIUG.pdf` (third-party mirror of the
+Freescale document), `Power-Arch-32-bit-ABI-supp-1.0-Embedded.pdf` (copy hosted
+by polyomino.org.uk), `PPCEABI.pdf` and `PowerISA_V2.07B.pdf`.
 
 ## Architecture decisions
 
