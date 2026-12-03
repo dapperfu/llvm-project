@@ -11,6 +11,7 @@
 #include "ToolChains/Arch/AArch64.h"
 #include "ToolChains/Arch/AMDGPU.h"
 #include "ToolChains/Arch/ARM.h"
+#include "ToolChains/Arch/PPC.h"
 #include "ToolChains/Arch/RISCV.h"
 #include "ToolChains/Clang.h"
 #include "ToolChains/Flang.h"
@@ -461,6 +462,23 @@ static void getRISCVMultilibFlags(const Driver &D, const llvm::Triple &Triple,
   }
 }
 
+// The CPU, VLE and the float ABI decide which code a PowerPC runtime library
+// variant may hold: VLE and Book E code cannot share a section, and e200 cores
+// differ in their instruction sets and floating-point units.
+static void getPPCMultilibFlags(const Driver &D, const llvm::Triple &Triple,
+                                const llvm::opt::ArgList &Args,
+                                Multilib::flags_list &Result) {
+  std::string CPU = getCPUName(D, Args, Triple);
+  if (!CPU.empty())
+    Result.push_back("-mcpu=" + CPU);
+  Result.push_back(
+      Args.hasFlag(options::OPT_mvle, options::OPT_mno_vle, false) ? "-mvle"
+                                                                   : "-mno-vle");
+  Result.push_back(ppc::getPPCFloatABI(D, Triple, Args) == ppc::FloatABI::Soft
+                       ? "-msoft-float"
+                       : "-mhard-float");
+}
+
 Multilib::flags_list
 ToolChain::getMultilibFlags(const llvm::opt::ArgList &Args) const {
   using namespace clang::options;
@@ -499,6 +517,12 @@ ToolChain::getMultilibFlags(const llvm::opt::ArgList &Args) const {
   case llvm::Triple::riscv64be:
     getRISCVMultilibFlags(D, Triple, Args, Result,
                           getSanitizerArgs(Args).hasShadowCallStack());
+    break;
+  case llvm::Triple::ppc:
+  case llvm::Triple::ppcle:
+  case llvm::Triple::ppc64:
+  case llvm::Triple::ppc64le:
+    getPPCMultilibFlags(D, Triple, Args, Result);
     break;
   default:
     break;
