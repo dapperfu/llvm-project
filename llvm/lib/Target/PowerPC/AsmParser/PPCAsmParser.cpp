@@ -1700,14 +1700,20 @@ bool PPCAsmParser::parseInstruction(ParseInstructionInfo &Info, StringRef Name,
                                     SMLoc NameLoc, OperandVector &Operands) {
   // The first operand is the token for the instruction name.
   // If the next character is a '+' or '-', we need to add it to the
-  // instruction name, to match what TableGen is doing.
+  // instruction name, to match what TableGen is doing. Only a sign written
+  // right after the mnemonic is a branch hint ("beq+"); after a space it
+  // starts an operand, as in "e_stmvgprw -8(1)".
+  auto IsHintSuffix = [&] {
+    return getTok().getLoc().getPointer() ==
+           NameLoc.getPointer() + Name.size();
+  };
   std::string NewOpcode;
-  if (parseOptionalToken(AsmToken::Plus)) {
+  if (IsHintSuffix() && parseOptionalToken(AsmToken::Plus)) {
     NewOpcode = std::string(Name);
     NewOpcode += '+';
     Name = NewOpcode;
   }
-  if (parseOptionalToken(AsmToken::Minus)) {
+  if (IsHintSuffix() && parseOptionalToken(AsmToken::Minus)) {
     NewOpcode = std::string(Name);
     NewOpcode += '-';
     Name = NewOpcode;
