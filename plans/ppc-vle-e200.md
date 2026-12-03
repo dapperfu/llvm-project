@@ -56,6 +56,7 @@ Branch: `ppc-e200-vle-claude` (from `main` @ 24b1941da3f6).
 | EB689 | `EB689.pdf` (Engineering Bulletin, Rev. 0, 2/2008) | `efsmadd`/`evfsmadd` family on e200z3/z6 VLE parts |
 | AN4802 | `AN4802.pdf` (MPC57xx e200zx Core Differences, Rev. 0, 10/2013) | Per-core SPE 1.1, SPE2, LSP and FPU options (Table 3) |
 | AN4175 | `AN4175.pdf` (MPC5674F to MPC5676R Migration Guide, Rev. 1, 12/2012) | e200z760 has SPE2, e200z759 has SPE 1.1 (sec. 4) |
+| MPC5744PRM | `MPC5744PRM-cankao.pdf` (MPC5744PRM Rev. 6.1 set: RM Rev. 6, 06/2016, and Addendum Rev. 2, 10/2017; `539505274-MPC5744PRM-cankao.pdf` has the same text) | e200z4251n3/e200z424 core (14.2, 14.3), core MPU and `mpure`/`mpuwe`/`mpusync` (15.9), register access sizes |
 | MPC5674F DS | `MPC5674F_DS.pdf` (data sheet) | e200z760 SPE2 (features, p. 1) |
 | SPE2PIM | `228988733-Freescale-Signal-Processing-Extension-2-ISA-Reference-Manual.pdf` (SPE2PIM Rev. 1.0-2, 08/2013, 1,110 pp, sha1 2332c9e3de8dc66a42a9307949492fa0f4b6c344) | C interface: `__ev64_*__` types (2.2.1), alignment (2.2.2), operators (2.2.3, 2.2.4), `<spe.h>` and `__SPE__` (2.2.5); per-intrinsic RTL and "Maps to" assembler forms of SPE 1.1, SPE2 (3.7.1) and EFP2 (3.7.2); prototypes (3.8); SPEFSCR and ACC (3.1); no opcodes. Index: `plans/spe2pim-index.tsv` |
 
@@ -578,6 +579,42 @@ references").
     the startup across its labels (`sram_loop`, `bss_Init_end`, ...), and
     `e_subi rX, rX, 1` after an address pair compares by the symbol it
     adjusts.
+- Instruction-set audit (`plans/tools/e200_isa_audit.py [--gnu DIR]`, LLVM
+  tools and `reference/` only; the GNU comparison is optional): decodes every
+  row of the Book E instruction indexes of Z1RM, Z3RM, Z4RM, Z6RM, Z759CRM
+  and Z7RM for that core and re-assembles it; VLEPEM Table B-2 in VLE mode;
+  SPEPEM Table B-1; the EFPU2 and SPE 1.1 opcode tables of Z4RM ch. 6,
+  Z759CRM Tables 5-16, 5-17, 6-8 to 6-10 and Z7RM Tables 5-16, 5-17; the
+  mnemonics of Z3RM Table 112 (its full listing, VLE included); the VLEPIM
+  Table A-23 simplified mnemonics; and, with `--gnu`, all 32,768 16-bit VLE
+  words against the NXP GNU objdump. On 2026-12-03 it found `mcrxr`
+  (in all six indexes), `dcbtls`, `dcbtstls`, `dcblc` (Z4RM, Z6RM, Z7RM)
+  and `subo[.]`/`subco[.]` (VLEPIM Table A-2) missing; they are added, and
+  the run now has no unexpected row. The rows it accepts, with the reason
+  for each: floating-point, string and `mfapidi`/`mfdcrx`/`mtdcrx` rows
+  (unsupported, "Unsupported Instructions" of each RM); `cmp*` (printed as
+  `cmpw*`), `msync` (printed as `sync`) and `mbar 0` (printed as `eieio`);
+  errors in the manuals (below). A random 32-bit VLE sample (96,000 words)
+  against GNU objdump differed only where GNU prints `e_bdnz`/`e_bdz`, knows
+  SPE2/LSP/`efd*` or the MPU instructions, ignores reserved bits, or
+  rejects `lbarx`, `e_dnh`, the MCSRR context forms and the 64-bit and
+  external-PID rows.
+- Errors found in the manuals during the audit (the code follows the other
+  source in each case):
+  - VLEPEM Table B-2/B-3: the `efs*` rows carry the `efd*` opcodes; nine
+    `evmwh*aaw`/`*anw` rows are in no other manual, and `evmwhusiaaw`/
+    `evmwhusianw` are in SPEPEM's opcode tables only, with no instruction
+    page and in no e200 RM.
+  - VLEPIM Table A-23: `twlge` is `tw 12` (Table A-19 gives `lge` = 5);
+    `subo` maps to `subf` (Table A-2: `subfo`); `e_slwi`/`e_srwi` are listed
+    as `e_rlwinm` forms, but VLEPEM defines them as X-form instructions,
+    which LLVM uses.
+  - SPEPEM Table B-1: `evrndw` shows UIMM in the rB field (the page has
+    `rD,rA`).
+  - Z6RM Table 3-9: `dcbtlst` for `dcbtls`. Z3RM Tables 106 and 112 and
+    Z6RM Table 3-5: `evmwlsmi` for `evmwlumi` (the row says "Low Unsigned").
+    Z3RM Table 112 lists `mfdcrx`/`mtdcrx`, which its Table 100 says are
+    unsupported.
 - Build directory: `build-e200` (Release + assertions, targets PowerPC;X86).
 
 ## Status
@@ -595,6 +632,33 @@ references").
 
 ## Open items
 
+- The MPC57xx e200z4 cores are not modelled. The DEVKIT-MPC5744P has an
+  e200z4251n3 (rev. 2.0 silicon; e200z4201n3 on rev. 1.0, AN4802 Table 3)
+  and an e200z424 checker core. MPC5744P RM 14.2-14.3 and 15.9: VLE only
+  ("the base PowerISA 2.06 fixed-length 32-bit instruction set is not
+  directly supported"), 32-bit GPRs and no SPE, EFPU2 scalar single
+  precision, LSP, a core MPU instead of the MMU, and the Performance Monitor.
+  `-mcpu=e200z4` is the e200z446n3 of Z4RM (SPE 1.1, EFPU2 with the vector
+  forms, MMU, Book E pages), so for the MPC5744P it accepts Book E code
+  without `-mvle`, accepts `ev*`/`evfs*` and TLB instructions, and defines
+  `__SPE__` (NXP GCC `-mcpu=e200z4 -mvle` does not). Code generation for C
+  without SPE types emits only scalar `efs*` (checked on 2026-12-03 with
+  loops, `-O2`/`-O3`/`-Os`: no `ev*`), so the DEVKIT images are not
+  affected. Not implemented:
+  - `mpure`, `mpuwe`, `mpusync` (MPC5744P RM 15.9.3-15.9.5: primary 31,
+    bit 6 = 1, extended opcodes 946, 978 and 566, the `tlbre`/`tlbwe`/
+    `tlbsync` opcodes with bit 6 set). NXP GNU objdump decodes `mpuwe`.
+  - LSP: no LSP APU reference manual is in `reference/` (see "Not available
+    or out of scope").
+- SPR mnemonics: VLEPIM A.8 defines `mt<spr>`/`mf<spr>` for every SPR
+  (examples `mtcsrr0`, `mfivor0`, `mtmas1`, Table A-22 `mtsprg n`); LLVM has
+  only its fixed set (`mtsrr0`, `mfsprg n`, ...). `mtspr`/`mfspr` with the
+  number work.
+- The disassembler does not gate by core: for an e200 `--mcpu` it decodes
+  AltiVec, 64-bit and external-PID words that the core does not implement
+  (an unknown primary-opcode-4 word becomes an AltiVec instruction). The
+  asm parser accepts SPE and `lbarx`/`stbcx.` for any core, as upstream
+  does; the e200-only additions (`e_lmv*`, `dnh`, EFPU2, SPE2) are gated.
 - `R_PPC_VLE_ADDR20` (Power.org ABI 4.13.5) is defined but not emitted: no
   reference gives its assembler syntax.
 - `e_sc` and `se_rfgi` are in Power ISA 2.07B Book VLE but in none of the
