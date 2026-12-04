@@ -2162,6 +2162,11 @@ void CodeGenModule::EmitBackendOptionsMetadata(
     getModule().addModuleFlag(llvm::Module::Min, "SmallDataLimit",
                               CodeGenOpts.SmallDataLimit);
   }
+  // 32-bit PowerPC EABI small data (-msdata=eabi -G N).
+  if (getTriple().isPPC32() && CodeGenOpts.SmallDataLimit) {
+    getModule().addModuleFlag(llvm::Module::Min, "SmallDataLimit",
+                              CodeGenOpts.SmallDataLimit);
+  }
 
   // Set AllocToken configuration for backend pipeline.
   if (LangOpts.AllocTokenMode) {

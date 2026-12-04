@@ -6289,6 +6289,10 @@ let Flags = [TargetSpecific] in {
 def mvsx : Flag<["-"], "mvsx">, Group<m_ppc_Features_Group>;
 def mno_vsx : Flag<["-"], "mno-vsx">, Group<m_ppc_Features_Group>;
 def msecure_plt : Flag<["-"], "msecure-plt">, Group<m_ppc_Features_Group>;
+def msdata_EQ : Joined<["-"], "msdata=">, Group<m_Group>,
+  Flags<[TargetSpecific]>, Values<"none,eabi">,
+  HelpText<"Put global and static data of at most -G bytes (default 8) into "
+           "the small data areas of the 32-bit PowerPC EABI (eabi)">;
 def mpower8_vector : Flag<["-"], "mpower8-vector">,
     Group<m_ppc_Features_Group>;
 def mno_power8_vector : Flag<["-"], "mno-power8-vector">,
