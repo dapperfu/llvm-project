@@ -223,3 +223,31 @@ Rewriting those as `se_bclri`/`se_bseti` runs or `se_li` + `e_rlwimi` saves
 7. The assembler register names and `mftmr`/`mttmr` (gap 4).
 8. `e_li` for whole peripheral addresses at `-O0`; MachineOutliner.
 9. LSP, once its source is decided (gap 6).
+
+## Done on 2026-12-04
+
+Measured on the same 118 files with the rebuilt `build-e200`.
+
+| Step | Result |
+| --- | --- |
+| 1. `build-e200` rebuilt at HEAD | the `for (;;)` hang is gone; `-msdata=eabi` is accepted |
+| 2. Function alignment | VLE functions need 2 bytes and prefer 4 (`.p2align 1` + `.prefalign 2`); `optsize` and `minsize` functions get 2. `-Os`: 157 functions no longer take 2 bytes of padding at link time (up to 314 bytes); section sizes are unchanged |
+| 3. Branches to the next block | removed in `PPCVLESizeReduction`: `-O0` 28,318 to 27,178 bytes (-4.0%) |
+| 4. EFPU2 | `f32`/`i32` bit casts are register copies, float constants are integer immediates, `copysignf` works in registers, `efscfh`/`efscth` for half precision, `lrintf` is `efsctsi` under `-fno-math-errno`. `efsnmsub` for `c - a * b` was dropped: it returns -0 where the subtraction gives +0 |
+| 5. Tuning | interleave factor 1 and 32-byte cache lines for the e200 cores |
+| 5. Pipeline model | `PPCScheduleE200z4.td` written from RM Tables 15-2 to 15-6, **not attached** to the CPU: attached, it makes `-Os` 18,518 to 18,722 bytes and `-O2` 20,532 to 20,728. 184 of the 204 bytes are one function (`initTCDs`, in four examples), where the changed instruction order takes more registers and halfword accesses leave the 16-bit forms. Turning the machine schedulers off does not bring the bytes back |
+| 7. Assembler | `mftmr`/`mttmr` (Power ISA 2.07B Book III-E 3.7.2) and mnemonics for TIR, NPIDR, DAC3/4, DBCR7/8, DDEAR, DVC1U/2U, EDBRAC0, MPU0CFG, DMEMCFG0, SIR, MPU0CSR0 |
+
+Levels after these steps (section bytes): `-O0` 27,178, `-O1` 20,536, `-O2`
+20,532, `-O3` 20,564, `-Os` 18,518, `-Oz` 17,872. No file of the corpus uses
+floating point, so step 4 shows only in the lit tests.
+
+Checks: 2,496 lit tests (CodeGen, MC and disassembler for PowerPC, the lld
+`ppc32` tests, the clang PowerPC driver and CodeGen tests) pass; the ISA audit
+reports 0 unexpected rows; `e200_devkit_check.sh` builds every example and
+reports one, `FreeRTOS_XCP_MPC5744P`, under `registers` (not looked into).
+
+Open: float compares (needs a decision), a corpus with floating point and
+loops, whether to attach the pipeline model, `e_li` for whole peripheral
+addresses at `-O0`, MachineOutliner, LSP, and gating registers the core
+lacks.
