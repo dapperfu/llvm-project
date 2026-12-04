@@ -1471,7 +1471,17 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
   // The default minimum of largest number in a BitTest cluster is 3.
   setMinimumBitTestCmps(Subtarget.getCLOpts().min_bit_test_cmps);
 
-  setMinFunctionAlignment(Align(4));
+  // VLE instructions and branch targets are halfword-aligned (VLE Programming
+  // Environments Manual, Rev. 0, 2.2.1 and 2.3.2), so a VLE function needs only
+  // 2-byte alignment. Functions optimized for size get that; the others keep
+  // 4 bytes, as NXP GCC does at -O2, so that a function starts on a fetch
+  // word of the e200 cores.
+  if (Subtarget.hasVLE()) {
+    setMinFunctionAlignment(Align(2));
+    setPrefFunctionAlignment(Align(4));
+  } else {
+    setMinFunctionAlignment(Align(4));
+  }
   setMinCmpXchgSizeInBits(Subtarget.hasPartwordAtomics() ? 8 : 32);
 
   auto CPUDirective = Subtarget.getCPUDirective();
