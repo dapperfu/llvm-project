@@ -114,8 +114,8 @@ define void @fields(ptr %p) {
 ; CHECK-NEXT:    e_lbz 7, 20(3)
 ; CHECK-NEXT:    se_add 4, 5
 ; CHECK-NEXT:    se_stw 4, 12(3)
-; CHECK-NEXT:    sub 5, 6, 7
-; CHECK-NEXT:    se_stw 5, 8(3)
+; CHECK-NEXT:    se_subf 7, 6
+; CHECK-NEXT:    se_stw 7, 8(3)
 ; CHECK-NEXT:    se_blr
 entry:
   %a = getelementptr i32, ptr %p, i32 2
@@ -305,10 +305,10 @@ define i32 @saves(i32 %a, i32 %b, i32 %c, i32 %d) optsize {
 ; CHECK-NEXT:    se_mr 29, 3
 ; CHECK-NEXT:    se_mr 3, 30
 ; CHECK-NEXT:    e_bl h
-; CHECK-NEXT:    add 4, 27, 29
-; CHECK-NEXT:    se_add 3, 4
-; CHECK-NEXT:    se_add 3, 31
-; CHECK-NEXT:    se_add 3, 28
+; CHECK-NEXT:    se_add 27, 29
+; CHECK-NEXT:    se_add 27, 3
+; CHECK-NEXT:    se_add 27, 31
+; CHECK-NEXT:    add 3, 27, 28
 ; CHECK-NEXT:    e_lmw 27, 12(1) # 20-byte Folded Reload
 ; CHECK-NEXT:    se_lwz 0, 36(1)
 ; CHECK-NEXT:    se_addi 1, 32

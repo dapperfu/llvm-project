@@ -19,6 +19,7 @@
 #include "PPCTargetMachine.h"
 #include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/Statistic.h"
+#include "llvm/CodeGen/LiveRegMatrix.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
@@ -47,6 +48,15 @@ using namespace llvm;
 
 STATISTIC(InflateGPRC, "Number of gprc inputs for getLargestLegalClass");
 STATISTIC(InflateGP8RC, "Number of g8rc inputs for getLargestLegalClass");
+
+static cl::opt<bool> EnableVLEAllocHints(
+    "ppc-vle-regalloc-hints", cl::Hidden, cl::init(true),
+    cl::desc("Hint the registers that the 16-bit VLE instructions can name"));
+
+static cl::opt<unsigned> VLECSRHintUses(
+    "ppc-vle-csr-hint-uses", cl::Hidden, cl::init(4),
+    cl::desc("Hint an unused callee-saved r24-r31 for a register with at "
+             "least this many uses in 16-bit VLE forms (0: never)"));
 
 static unsigned offsetMinAlignForOpcode(unsigned OpC);
 
@@ -507,6 +517,197 @@ bool PPCRegisterInfo::isCallerPreservedPhysReg(MCRegister PhysReg,
   return false;
 }
 
+namespace {
+/// What the 16-bit VLE form of an instruction needs from its GPRs (VLE
+/// Programming Environments Manual, Rev. 0, Table A-1 and ch. 3): RX
+/// registers (r0-r7, r24-r31) and, for Tied forms, a result in its first
+/// source register (or its second, when the instruction commutes).
+enum class VLEShortForm { None, RX, Tied, TiedCommutable };
+} // end anonymous namespace
+
+/// The 16-bit form \p MI could take once register allocation has given it RX
+/// registers, judged before PPCVLEConversion (Book E opcodes and the VLE
+/// opcodes PPCVLEPrepare builds) by the rules of PPCVLESizeReduction.
+static VLEShortForm getVLEShortForm(const MachineInstr &MI) {
+  auto Imm = [&](unsigned OpNo) -> std::optional<int64_t> {
+    if (OpNo >= MI.getNumOperands() || !MI.getOperand(OpNo).isImm())
+      return std::nullopt;
+    return MI.getOperand(OpNo).getImm();
+  };
+  // SD4: 0-15 units of 1 << Shift bytes.
+  auto SD4 = [&](unsigned Shift) {
+    std::optional<int64_t> D = Imm(1);
+    return D && *D >= 0 && *D % (1 << Shift) == 0 && (*D >> Shift) < 16
+               ? VLEShortForm::RX
+               : VLEShortForm::None;
+  };
+  // se_li (UI7), se_bgeni (one bit), se_bmaski (low mask).
+  auto LoadImm = [&](std::optional<int64_t> V) {
+    if (!V)
+      return VLEShortForm::None;
+    uint32_t U = uint32_t(*V);
+    return U <= 127 || isPowerOf2_32(U) || isMask_32(U) ? VLEShortForm::RX
+                                                        : VLEShortForm::None;
+  };
+  auto If = [](bool Cond, VLEShortForm Form) {
+    return Cond ? Form : VLEShortForm::None;
+  };
+  switch (MI.getOpcode()) {
+  default:
+    return VLEShortForm::None;
+  case PPC::LBZ:
+  case PPC::STB:
+    return SD4(0);
+  case PPC::LHZ:
+  case PPC::STH:
+    return SD4(1);
+  case PPC::LWZ:
+  case PPC::STW:
+  case PPC::SPELWZ:
+  case PPC::SPESTW:
+    return SD4(2);
+  case PPC::LI:
+  case PPC::E_LI:
+    return LoadImm(Imm(1));
+  case PPC::LIS: {
+    std::optional<int64_t> V = Imm(1);
+    return If(V && isPowerOf2_32(uint32_t(*V) << 16), VLEShortForm::RX);
+  }
+  case PPC::ADD4:
+  case PPC::AND:
+  case PPC::AND_rec:
+  case PPC::OR:
+  case PPC::MULLW:
+  case PPC::SUBF:
+    return VLEShortForm::TiedCommutable;
+  case PPC::ANDC:
+  case PPC::SLW:
+  case PPC::SRW:
+  case PPC::SRAW:
+  case PPC::SRAWI:
+  case PPC::NEG:
+  case PPC::NOR:
+  case PPC::EXTSB:
+  case PPC::EXTSH:
+    return VLEShortForm::Tied;
+  case PPC::ADDI: {
+    // se_addi, se_subi: 1-32.
+    std::optional<int64_t> V = Imm(2);
+    return If(V && *V != 0 && *V >= -32 && *V <= 32, VLEShortForm::Tied);
+  }
+  case PPC::ORI:
+  case PPC::E_OR2I: {
+    // se_bseti.
+    std::optional<int64_t> V = Imm(2);
+    return If(V && isPowerOf2_32(uint32_t(*V) & 0xFFFF),
+              MI.getOpcode() == PPC::ORI ? VLEShortForm::Tied
+                                         : VLEShortForm::RX);
+  }
+  case PPC::RLWINM: {
+    // se_extzb, se_extzh, se_bclri, se_andi, se_slwi, se_srwi.
+    std::optional<int64_t> SH = Imm(2), MB = Imm(3), ME = Imm(4);
+    if (!SH || !MB || !ME)
+      return VLEShortForm::None;
+    uint32_t Mask = *MB <= *ME
+                        ? (0xFFFFFFFFu >> *MB) & (0xFFFFFFFFu << (31 - *ME))
+                        : (0xFFFFFFFFu >> *MB) | (0xFFFFFFFFu << (31 - *ME));
+    bool Short =
+        (*SH == 0 &&
+         (isPowerOf2_32(~Mask) || (isMask_32(Mask) && Mask <= 0xFFFF))) ||
+        (*MB == 0 && *ME == 31 - *SH) || (*ME == 31 && *SH == (32 - *MB) % 32);
+    return If(Short, VLEShortForm::Tied);
+  }
+  case PPC::ANDI_rec:
+  case PPC::E_AND2I_rec: {
+    // se_btsti, when the result is dead.
+    std::optional<int64_t> V = Imm(2);
+    return If(V && isPowerOf2_32(uint32_t(*V) & 0xFFFF), VLEShortForm::RX);
+  }
+  case PPC::CMPWI:
+  case PPC::E_CMP16I: {
+    std::optional<int64_t> V = Imm(MI.getOpcode() == PPC::CMPWI ? 2 : 1);
+    return If(V && *V >= 0 && *V <= 31, VLEShortForm::RX);
+  }
+  case PPC::CMPLWI:
+  case PPC::E_CMPL16I: {
+    std::optional<int64_t> V = Imm(MI.getOpcode() == PPC::CMPLWI ? 2 : 1);
+    return If(V && *V >= 1 && *V <= 32, VLEShortForm::RX);
+  }
+  case PPC::CMPW:
+  case PPC::CMPLW:
+  case PPC::MFLR:
+  case PPC::MTLR:
+  case PPC::MFCTR:
+  case PPC::MTCTR:
+  case PPC::MTCTRloop:
+    return VLEShortForm::RX;
+  }
+}
+
+/// In VLE code, hint for \p VirtReg the registers its instructions need for
+/// their 16-bit forms: first the register of the operand a two-operand form
+/// would tie it to, then r0 and r3-r7, then the callee-saved r24-r31 the
+/// function already uses (so they cost no new save), ahead of r8-r12.
+static void addVLEHints(Register VirtReg, ArrayRef<MCPhysReg> Order,
+                        SmallSetVector<MCPhysReg, 16> &Hints,
+                        const MachineFunction &MF, const VirtRegMap &VRM,
+                        const LiveRegMatrix *Matrix) {
+  const MachineRegisterInfo &MRI = MF.getRegInfo();
+  auto IsRX = [](MCRegister R) { return PPC::VLEGPRCRegClass.contains(R); };
+  auto Assigned = [&](const MachineOperand &MO) -> MCRegister {
+    if (!MO.isReg() || MO.getSubReg())
+      return MCRegister();
+    Register R = MO.getReg();
+    if (R.isPhysical())
+      return R.asMCReg();
+    return R.isVirtual() && VRM.hasPhys(R) ? VRM.getPhys(R) : MCRegister();
+  };
+  SmallVector<MCPhysReg, 4> Ties;
+  auto Tie = [&](const MachineOperand &Partner) {
+    MCRegister R = Assigned(Partner);
+    if (R && IsRX(R) && is_contained(Order, R))
+      Ties.push_back(R);
+  };
+  unsigned NumShort = 0;
+  for (const MachineOperand &MO : MRI.reg_nodbg_operands(VirtReg)) {
+    const MachineInstr &MI = *MO.getParent();
+    VLEShortForm Form = getVLEShortForm(MI);
+    if (Form == VLEShortForm::None)
+      continue;
+    ++NumShort;
+    if (Form == VLEShortForm::RX || MI.getNumExplicitOperands() < 2)
+      continue;
+    bool Commutes = Form == VLEShortForm::TiedCommutable &&
+                    MI.getNumExplicitOperands() > 2 && MI.getOperand(2).isReg();
+    unsigned OpNo = MO.getOperandNo();
+    if (OpNo == 0) {
+      Tie(MI.getOperand(1));
+      if (Commutes)
+        Tie(MI.getOperand(2));
+    } else if (OpNo == 1 || (OpNo == 2 && Commutes)) {
+      Tie(MI.getOperand(0));
+    }
+  }
+  for (MCPhysReg R : Ties)
+    Hints.insert(R);
+  if (!NumShort)
+    return;
+  const MCPhysReg *CSRs = MRI.getCalleeSavedRegs();
+  auto IsCSR = [&](MCPhysReg R) {
+    for (const MCPhysReg *I = CSRs; I && *I; ++I)
+      if (*I == R)
+        return true;
+    return false;
+  };
+  for (MCPhysReg R : Order)
+    if (IsRX(R) && (!IsCSR(R) || (Matrix && Matrix->isPhysRegUsed(R))))
+      Hints.insert(R);
+  if (VLECSRHintUses && NumShort >= VLECSRHintUses)
+    for (MCPhysReg R : Order)
+      if (IsRX(R))
+        Hints.insert(R);
+}
+
 bool PPCRegisterInfo::getRegAllocationHints(
     Register VirtReg, ArrayRef<MCPhysReg> Order,
     SmallSetVector<MCPhysReg, 16> &Hints, const MachineFunction &MF,
@@ -522,6 +723,12 @@ bool PPCRegisterInfo::getRegAllocationHints(
   // as we are just looking to provide a hint.
   bool BaseImplRetVal = TargetRegisterInfo::getRegAllocationHints(
       VirtReg, Order, Hints, MF, VRM, Matrix);
+
+  if (MF.getSubtarget<PPCSubtarget>().hasVLE()) {
+    if (VRM && EnableVLEAllocHints)
+      addVLEHints(VirtReg, Order, Hints, MF, *VRM, Matrix);
+    return BaseImplRetVal;
+  }
 
   // Don't use the allocation hints for ISAFuture.
   // The WACC registers used in ISAFuture are unlike the ACC registers on
