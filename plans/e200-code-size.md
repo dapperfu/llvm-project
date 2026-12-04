@@ -58,7 +58,8 @@ The PowerPC backend barely uses those hooks:
   `-Os`. There is no 32-to-16-bit pass at any level (plan M4 item 8).
 - No sibling calls on 32-bit PowerPC: `IsEligibleForTailCallOptimization`
   (`PPCISelLowering.cpp`, around line 5187) needs `-tailcallopt` and `fastcc`;
-  real sibcalls exist only for 64-bit ELF (`..._64SVR4`).
+  real sibcalls exist only for 64-bit ELF (`..._64SVR4`). Since done for
+  non-PIC code; see "Sibling calls (cause 6): results" below.
 - No MachineOutliner hooks (`getOutliningCandidateInfo` and friends); AArch64,
   ARM, RISC-V and X86 have them.
 - No allocation-order preference for the 16-bit register class. ARM does this
@@ -86,7 +87,7 @@ instruction against the 16-bit forms of VLEPEM Table A-1 and the `se_` pages.
 | 3 | Two-address forms not tied | `se_add`, `se_slwi`, `se_extzb`, ... need rD = rS: 3,005 with ties met | another -100 (21,886) |
 | 4 | Base address choice | clang folds struct offsets into large displacements from a raw base (`e_lwz 6,16384(5)`) and builds two bases for one peripheral; GCC builds the struct's base (`e_lis` + `se_bseti`) and keeps offsets in 0-60. Loads and stores that would enter the SD4 range under a shared `base+D` register: up to 844 (GCC leaves the same kind of opportunity) | up to -1,688 |
 | 5 | Constants | 84 `e_lis`+`e_or2i`/`e_add16i` pairs fit `e_li` (LI20); powers of two via `se_bgeni`, low masks via `se_bmaski` (counted in 1) | -336 |
-| 6 | No sibling calls | GCC makes 51 tail calls; 16 functions become frameless (`echoLINFlexD_0`: GCC 22 bytes, clang 102) | about -300 (rough) |
+| 6 | No sibling calls | GCC makes 51 tail branches: 14 sibling calls and 37 jumps to its `_restgpr_*_x` epilogue helpers | -192 measured (done) |
 | 7 | No outlining | Repeated runs of register-setup code within a file: a greedy estimate on today's encoding finds about 1,000 bytes; less after 1-3 | up to about -1,000 |
 | 8 | No small data | 47 `e_lis sym@ha` and 64 `sym@l` accesses; small-data variables would drop the `e_lis` | up to about -190 |
 | 9 | Inlining at `-Os` | clang `-Os` keeps 49 calls where GCC keeps 90: it inlines small external functions that stay in the object anyway (`rxLINFlexD_0` and `txLINFlexD_0` into `echoLINFlexD_0`). `-Oz` keeps 91 | `-Oz`: -656 today, about -900 after 1 |
@@ -129,7 +130,8 @@ At `-O0` the 16-bit pass alone takes clang from 36,648 to about 28,040 bytes,
    Done as `PPCVLEBaseSelect`; see "Base selection (cause 4)" below.
 4. `e_li` for 20-bit constants (plan M4 item 10). Done in `PPCVLEPrepare`.
 5. Sibling calls for 32-bit SVR4/EABI, non-PIC first (all VLE code is
-   non-PIC). This is generic PowerPC work and could go upstream.
+   non-PIC). This is generic PowerPC work and could go upstream. Done; see
+   "Sibling calls (cause 6): results" below.
 6. MachineOutliner support for PowerPC, starting with VLE.
 7. Small data with `-msdata=`/`-G` (plan M4 item 9). Done: `-msdata=eabi`.
 8. Once 1-3 land, recommend `-Oz` for flash-bound builds and give the DEVKIT
@@ -231,6 +233,51 @@ Left over: `e_lis` constants fitting `e_li` (cause 5, now 69 pairs), bases
 for symbol@l accesses (64; small data, cause 8, is the better fix), and RX
 allocation for the new bases (tier 2 lists 280 instructions that would be
 16-bit with every GPR in RX).
+
+## Sibling calls (cause 6): results
+
+`IsEligibleForSibCall_32SVR4` (`PPCISelLowering.cpp`) turns a call in tail
+position on 32-bit SVR4 and the EABI into a branch after the epilogue,
+without `-tailcallopt`: `b` or `bctr`, which `PPCVLEConversion` makes `e_b`
+or `se_bctr`. Such a call stays a call in these cases:
+
+- PIC code, where calls go through the PLT and the secure-PLT stub uses r30.
+- Variadic callees, which need CR bit 6.
+- `byval` or `nest` arguments, or a caller with `byval` parameters.
+- Stack arguments, unless they are the caller's own arguments unchanged.
+- `coldcc` paired with another convention.
+- `-tailcallopt`, which keeps only its guaranteed `fastcc` tail calls.
+
+`-ppc-sco=false` turns sibling calls off. The `TCRETURN` pseudos left behind
+the branch are now zero-size. Before, each one put a zero word after the
+branch in object files, and the VLE check rejected that word.
+
+Measured on 2026-12-03 with `vle_size_compare.py`'s direct build, using one
+clang built from the shared tree with and without `-mllvm -ppc-sco=false`:
+
+| Level | without | with | change |
+| --- | --- | --- | --- |
+| `-O0` | 27,352 | 27,352 | 0 |
+| `-Os` | 18,372 | 18,180 | -192 (-1.0%) |
+| `-Oz` | 17,766 | 17,570 | -196 (-1.1%) |
+| `-O2` | 20,070 | 20,070 | 0 |
+
+- At `-Os` the report counts 12 tail calls and 12 fewer stack frames (38 to
+  26; `-Oz` 64 to 52). Every one of the 12 is `system160mhz`, which drops
+  from 42 to 26 bytes and ends in `e_b PLL_160MHz`; GCC's version is 36
+  bytes.
+- GCC `-Os` makes 14 sibling calls: 12 to `PLL_160MHz`, plus `txLINFlexD_0`
+  and `txLINFlexD_1`. Clang inlines the last two into `echoLINFlexD_0/1`
+  (cause 9), so no call is left to turn into a branch. GCC's other 37 tail
+  branches jump to its out-of-line register restore helpers
+  (`_restgpr_29_x` to `_restgpr_31_x`), which clang does not use. The old
+  estimate of about -300 counted them.
+- At `-O2` clang inlines `PLL_160MHz` into `system160mhz` and GCC does not,
+  so no sibling call remains.
+
+Not done yet: tail calls to runtime library functions (`__divdi3` and
+friends need `TargetLowering::isUsedByReturnOnly`), PIC, and variadic
+callees. GCC makes none of these in the corpus.
 
 ## After base selection: e_li, allocation hints, small data
 
