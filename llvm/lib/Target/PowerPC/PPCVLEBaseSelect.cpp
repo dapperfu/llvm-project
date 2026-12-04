@@ -574,6 +574,9 @@ BasePlan PPCVLEBaseSelect::planBase(Register Root, uint32_t Value,
       Consider({BasePlan::LoadImmShifted, nullptr, InstrCost});
     else if (isInt<16>(int32_t(Value)))
       Consider({BasePlan::LoadImm, nullptr, InstrCost});
+    else if (isInt<20>(int32_t(Value)))
+      // PPCVLEPrepare turns lis+ori into e_li, which can be rematerialized.
+      Consider({BasePlan::LoadPair, nullptr, InstrCost});
     else
       Consider({BasePlan::LoadPair, nullptr,
                 2 * InstrCost + (CrossesCall ? CallCost : 0)});

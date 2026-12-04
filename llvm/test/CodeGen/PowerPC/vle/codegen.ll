@@ -13,9 +13,8 @@ define i32 @immediates(i32 %a) {
 ; CHECK-LABEL: immediates:
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    e_add16i 3, 3, -31072
-; CHECK-NEXT:    e_lis 4, 65535
+; CHECK-NEXT:    e_li 4, -65333
 ; CHECK-NEXT:    e_addi 3, 3, 131072
-; CHECK-NEXT:    e_ori 4, 4, 203
 ; CHECK-NEXT:    orc 3, 4, 3
 ; CHECK-NEXT:    e_li 4, -4661
 ; CHECK-NEXT:    se_and 3, 4

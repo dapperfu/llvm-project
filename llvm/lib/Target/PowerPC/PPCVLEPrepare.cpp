@@ -24,6 +24,9 @@
 //    e_mull2i, e_or2i, e_or2is, e_and2i. and e_and2is., which update their
 //    register. Tying the operands here lets the register allocator avoid the
 //    copy.
+//  - ori and addi of a lis that together build a constant in the 20-bit
+//    signed range of e_li: one e_li replaces the pair, and the lis goes once
+//    nothing else uses it.
 //
 //===----------------------------------------------------------------------===//
 
@@ -35,6 +38,7 @@
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/MathExtras.h"
 
 using namespace llvm;
@@ -42,6 +46,11 @@ using namespace llvm;
 #define DEBUG_TYPE "ppc-vle-prepare"
 
 STATISTIC(NumRewritten, "Number of Book E instructions rewritten for VLE");
+STATISTIC(NumLoadImm20, "Number of lis pairs replaced by e_li");
+
+static cl::opt<bool>
+    EnableVLELoadImm20("ppc-vle-li20", cl::Hidden, cl::init(true),
+                       cl::desc("Build 20-bit constants with one e_li"));
 
 namespace {
 
@@ -74,6 +83,7 @@ private:
   bool rewriteWithRegister(MachineInstr &MI, unsigned RegOpc);
   bool rewriteTied(MachineInstr &MI, unsigned TiedOpc, unsigned Shift,
                    bool Signed);
+  bool rewriteLoadImm20(MachineInstr &MI);
 };
 
 } // end anonymous namespace
@@ -171,6 +181,44 @@ bool PPCVLEPrepare::rewriteTied(MachineInstr &MI, unsigned TiedOpc,
   return true;
 }
 
+// ori and addi of a lis: e_li holds a 20-bit signed immediate (VLEPEM ch. 3,
+// e_li, LI20), so one instruction builds the constants from -524288 to 524287
+// that otherwise take lis and ori.
+bool PPCVLEPrepare::rewriteLoadImm20(MachineInstr &MI) {
+  if (!EnableVLELoadImm20)
+    return false;
+  const MachineOperand &Src = MI.getOperand(1);
+  const MachineOperand &ImmOp = MI.getOperand(2);
+  if (!Src.isReg() || !Src.getReg().isVirtual() || !ImmOp.isImm())
+    return false;
+  MachineInstr *Hi = MRI->getUniqueVRegDef(Src.getReg());
+  if (!Hi || Hi->getOpcode() != PPC::LIS || !Hi->getOperand(1).isImm())
+    return false;
+  uint32_t Value = uint32_t(Hi->getOperand(1).getImm()) << 16;
+  if (MI.getOpcode() == PPC::ORI)
+    Value |= ImmOp.getImm() & 0xFFFF;
+  else
+    Value += uint32_t(SignExtend64<16>(ImmOp.getImm()));
+  int64_t Imm = int32_t(Value);
+  if (!isInt<20>(Imm))
+    return false;
+  // Within 16 bits, li (e_li, or se_li later) does it.
+  BuildMI(*MI.getParent(), MI, MI.getDebugLoc(),
+          TII->get(isInt<16>(Imm) ? PPC::LI : PPC::E_LI),
+          MI.getOperand(0).getReg())
+      .addImm(Imm);
+  MI.eraseFromParent();
+  Register HiReg = Hi->getOperand(0).getReg();
+  if (MRI->use_nodbg_empty(HiReg)) {
+    MRI->markUsesInDebugValueAsUndef(HiReg);
+    Hi->eraseFromParent();
+  } else {
+    MRI->clearKillFlags(HiReg);
+  }
+  ++NumLoadImm20;
+  return true;
+}
+
 bool PPCVLEPrepare::rewrite(MachineInstr &MI) {
   switch (MI.getOpcode()) {
   default:
@@ -202,8 +250,11 @@ bool PPCVLEPrepare::rewrite(MachineInstr &MI) {
     return rewriteTied(MI, PPC::E_ADD2IS, 16, /*Signed=*/true);
   case PPC::MULLI:
     return rewriteTied(MI, PPC::E_MULL2I, 0, /*Signed=*/true);
+  case PPC::ADDI:
+    return rewriteLoadImm20(MI);
   case PPC::ORI:
-    return rewriteTied(MI, PPC::E_OR2I, 0, /*Signed=*/false);
+    return rewriteLoadImm20(MI) ||
+           rewriteTied(MI, PPC::E_OR2I, 0, /*Signed=*/false);
   case PPC::ORIS:
     return rewriteTied(MI, PPC::E_OR2IS, 16, /*Signed=*/false);
   case PPC::ANDI_rec:

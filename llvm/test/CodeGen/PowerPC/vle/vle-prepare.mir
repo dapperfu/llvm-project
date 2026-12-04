@@ -5,13 +5,15 @@
 # Before register allocation, PPCVLEPrepare rewrites the Book E instructions
 # that PPCVLEConversion could not convert without a scratch register or a copy
 # (VLE Programming Environments Manual, Rev. 0, ch. 3). Immediates with an
-# SCI8 encoding are left for PPCVLEConversion.
+# SCI8 encoding are left for PPCVLEConversion. A lis with ori or addi that
+# builds a 20-bit signed constant becomes one e_li.
 
 --- |
   @g = global i32 0
   define void @compares() { ret void }
   define void @register_forms() { ret void }
   define void @tied_forms() { ret void }
+  define void @load_imm20() { ret void }
 ...
 ---
 name: compares
@@ -124,5 +126,47 @@ body: |
     %18:gprc = ADD4 %14, %15
     %19:gprc = ADD4 %16, %17
     $r3 = ADD4 %18, %19
+    BLR implicit $lr, implicit $rm, implicit $r3
+...
+---
+# 0xFFFC0278 (-261512), 0x0006FFFF and 0xFFFC0010 fit LI20: e_li, and the
+# lis goes when it has no other use; lis 0xFFFC also feeds a load, so it
+# stays. 0x00080001 and 0x12340001 do not fit, so the ori stays.
+name: load_imm20
+tracksRegLiveness: true
+body: |
+  bb.0:
+    ; CHECK-LABEL: name: load_imm20
+    ; CHECK: [[E_LI:%[0-9]+]]:gprc = E_LI -261512
+    ; CHECK-NEXT: [[E_LI1:%[0-9]+]]:gprc = E_LI 458751
+    ; CHECK-NEXT: [[LIS:%[0-9]+]]:gprc_and_gprc_nor0 = LIS -4
+    ; CHECK-NEXT: [[E_LI2:%[0-9]+]]:gprc = E_LI -262128
+    ; CHECK-NEXT: [[LWZ:%[0-9]+]]:gprc = LWZ 0, [[LIS]]
+    ; CHECK-NEXT: [[LIS1:%[0-9]+]]:gprc = LIS 8
+    ; CHECK-NEXT: [[ORI:%[0-9]+]]:gprc = ORI [[LIS1]], 1
+    ; CHECK-NEXT: [[LIS2:%[0-9]+]]:gprc = LIS 4660
+    ; CHECK-NEXT: [[ORI1:%[0-9]+]]:gprc = ORI [[LIS2]], 1
+    ; CHECK-NEXT: [[ADD4_:%[0-9]+]]:gprc = ADD4 [[E_LI]], [[E_LI1]]
+    ; CHECK-NEXT: [[ADD4_1:%[0-9]+]]:gprc = ADD4 [[E_LI2]], [[LWZ]]
+    ; CHECK-NEXT: [[ADD4_2:%[0-9]+]]:gprc = ADD4 [[ORI]], [[ORI1]]
+    ; CHECK-NEXT: [[ADD4_3:%[0-9]+]]:gprc = ADD4 [[ADD4_]], [[ADD4_1]]
+    ; CHECK-NEXT: $r3 = ADD4 [[ADD4_2]], [[ADD4_3]]
+    ; CHECK-NEXT: BLR implicit $lr, implicit $rm, implicit $r3
+    %0:gprc = LIS 65532
+    %1:gprc = ORI %0, 632
+    %2:gprc_and_gprc_nor0 = LIS 7
+    %3:gprc = ADDI %2, -1
+    %4:gprc_and_gprc_nor0 = LIS -4
+    %5:gprc = ADDI %4, 16
+    %6:gprc = LWZ 0, %4
+    %7:gprc = LIS 8
+    %8:gprc = ORI %7, 1
+    %9:gprc = LIS 4660
+    %10:gprc = ORI %9, 1
+    %11:gprc = ADD4 %1, %3
+    %12:gprc = ADD4 %5, %6
+    %13:gprc = ADD4 %8, %10
+    %14:gprc = ADD4 %11, %12
+    $r3 = ADD4 %13, %14
     BLR implicit $lr, implicit $rm, implicit $r3
 ...
