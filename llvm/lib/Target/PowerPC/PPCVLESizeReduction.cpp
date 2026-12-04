@@ -51,6 +51,7 @@ using namespace llvm;
 STATISTIC(NumReduced, "Number of VLE instructions replaced by 16-bit forms");
 STATISTIC(NumFused, "Number of bit tests fused into se_btsti");
 STATISTIC(NumMultiple, "Number of e_stmw and e_lmw for saved registers");
+STATISTIC(NumFallThrough, "Number of branches to the next block removed");
 
 static cl::opt<bool>
     EnableVLESizeReduction("ppc-vle-16bit-forms", cl::Hidden, cl::init(true),
@@ -86,6 +87,7 @@ private:
 
   bool reduceBlock(MachineBasicBlock &MBB);
   bool mergeMultiple(MachineBasicBlock &MBB);
+  bool removeFallThroughBranch(MachineBasicBlock &MBB);
   MachineInstr *reduce(MachineInstr &MI, const LiveRegUnits &LiveAfter,
                        bool CR0LiveOut);
   MachineInstr *reduceLoadStore(MachineInstr &MI, unsigned NewOpc,
@@ -773,6 +775,19 @@ bool PPCVLESizeReduction::mergeMultiple(MachineBasicBlock &MBB) {
   return Changed;
 }
 
+// Remove an unconditional branch to the block that follows. Instruction
+// selection keeps these at -O0, where no later pass cleans them up.
+bool PPCVLESizeReduction::removeFallThroughBranch(MachineBasicBlock &MBB) {
+  MachineBasicBlock::iterator I = MBB.getLastNonDebugInstr();
+  if (I == MBB.end() || I->getOpcode() != PPC::E_B ||
+      !I->getOperand(0).isMBB() ||
+      !MBB.isLayoutSuccessor(I->getOperand(0).getMBB()))
+    return false;
+  I->eraseFromParent();
+  ++NumFallThrough;
+  return true;
+}
+
 bool PPCVLESizeReduction::reduceBlock(MachineBasicBlock &MBB) {
   // Without live-in lists (MIR without tracksRegLiveness), take every
   // register as live out of the block.
@@ -813,6 +828,7 @@ bool PPCVLESizeReduction::runOnMachineFunction(MachineFunction &MF) {
     if (OptSize)
       Changed |= mergeMultiple(MBB);
     Changed |= reduceBlock(MBB);
+    Changed |= removeFallThroughBranch(MBB);
   }
   return Changed;
 }

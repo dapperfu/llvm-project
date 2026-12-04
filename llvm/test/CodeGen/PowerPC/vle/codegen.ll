@@ -37,9 +37,9 @@ define i32 @globals(i32 %i) {
 ; CHECK-NEXT:    e_lwz 6, counter@l(4)
 ; CHECK-NEXT:    e_add16i 5, 5, table@l
 ; CHECK-NEXT:    lhax 3, 5, 3
-; CHECK-NEXT:    e_add16i 5, 6, 1
-; CHECK-NEXT:    e_stw 5, counter@l(4)
-; CHECK-NEXT:    se_add 3, 5
+; CHECK-NEXT:    se_addi 6, 1
+; CHECK-NEXT:    e_stw 6, counter@l(4)
+; CHECK-NEXT:    se_add 3, 6
 ; CHECK-NEXT:    se_blr
   %v = load i32, ptr @counter
   %n = add i32 %v, 1
