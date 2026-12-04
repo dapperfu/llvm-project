@@ -119,17 +119,19 @@ At `-O0` the 16-bit pass alone takes clang from 36,648 to about 28,040 bytes,
 2. A VLE allocation order with RX first (`AltOrders`/`AltOrderSelect` on the
    GPR class, as ARM does for Thumb), and register hints that tie the
    destination to a source for instructions that have a two-address 16-bit
-   form.
+   form. Done: the order came with the 16-bit pass, the hints are in
+   `PPCRegisterInfo::getRegAllocationHints`; see "After base selection"
+   below.
 3. VLE-aware base selection: when several accesses share a constant or global
    base, materialize `base+D` once so the displacements fit SD4, and CSE
    peripheral bases (a pre-RA MachineIR pass or an `isLegalAddressingMode`/
    `SelectAddressRegImm` change for VLE). This is where clang can beat GCC.
    Done as `PPCVLEBaseSelect`; see "Base selection (cause 4)" below.
-4. `e_li` for 20-bit constants (plan M4 item 10).
+4. `e_li` for 20-bit constants (plan M4 item 10). Done in `PPCVLEPrepare`.
 5. Sibling calls for 32-bit SVR4/EABI, non-PIC first (all VLE code is
    non-PIC). This is generic PowerPC work and could go upstream.
 6. MachineOutliner support for PowerPC, starting with VLE.
-7. Small data with `-msdata=`/`-G` (plan M4 item 9).
+7. Small data with `-msdata=`/`-G` (plan M4 item 9). Done: `-msdata=eabi`.
 8. Once 1-3 land, recommend `-Oz` for flash-bound builds and give the DEVKIT
    makefiles an explicit `-Os`/`-Oz`.
 
@@ -229,3 +231,47 @@ Left over: `e_lis` constants fitting `e_li` (cause 5, now 69 pairs), bases
 for symbol@l accesses (64; small data, cause 8, is the better fix), and RX
 allocation for the new bases (tier 2 lists 280 instructions that would be
 16-bit with every GPR in RX).
+
+## After base selection: e_li, allocation hints, small data
+
+Measured on 2026-12-03 as in "Base selection (cause 4)" (bitcode through
+`llc` of build-vlebase, `-disable-tail-calls`, 112 files); each row adds one
+change to the one above and was compared with it in the same `llc` through
+its switch.
+
+| Step | `-Os` | `-Oz` | `-O2` |
+| --- | --- | --- | --- |
+| Base selection | 19,140 | 18,508 | 20,876 |
+| + `e_li` for 20-bit constants (`-ppc-vle-li20`) | 18,398 | 17,802 | 20,104 |
+| + allocation hints (`-ppc-vle-regalloc-hints`) | 18,100 | 17,490 | 19,798 |
+| + small data, `-msdata=eabi -G 8` (`-ppc-small-data-limit=8`) | 17,974 | 17,398 | 19,692 |
+| NXP GCC | 21,240 | (21,240 at `-Os`) | 22,784 |
+| NXP GCC `-msdata=eabi` | 21,160 | | |
+
+- `e_li` (plan M4 item 10): `PPCVLEPrepare` folds `lis` with `ori` or `addi`
+  into one `e_li` when the value fits LI20, and erases the `lis` when nothing
+  else reads it: 235 `e_li` replace 166 `e_lis`, 149 `e_or2i`, 57
+  `e_add16i` and 15 `e_ori` at `-Os` (-742 bytes). The tool's "pairs
+  fitting e_li" (69) counted only adjacent pairs.
+- Allocation hints (causes 2 and 3): for a register used by an instruction
+  with a 16-bit form, the source register of a two-operand form, then r0 and
+  r3-r7, then the r24-r31 the function already saves; with at least 4 such
+  uses (`-ppc-vle-csr-hint-uses`) any r24-r31, which costs a save and
+  restore. Thresholds 4, 6 and 10 gave the same sizes; 2 and 3 were larger.
+  At `-O2` this adds 16 save/restore instructions in exchange for 306 bytes;
+  GCC also hands out r24-r31 before r8-r12 at every level.
+- Small data (plan M4 item 9): with `-msdata=eabi` (`-G`, default 8),
+  objects of at most `-G` bytes go in `.sdata`, `.sbss` and `.sdata2` and
+  are reached as `sym@sda21(0)`. It is off by default, as in NXP GCC, and
+  needs r13 and r2 set to `_SDA_BASE_` and `_SDA2_BASE_`. The DEVKIT startup
+  sets them and its linker script defines them, but it copies only `.data`
+  and `.sdata` from flash: small `const` objects in `.sdata2` would read
+  uninitialized RAM until `.sdata2` is copied too or placed in flash (the
+  same holds for GCC with `-msdata=eabi`).
+- Per-function effective addresses are unchanged by each step (the one
+  difference the checker reports with small data is a relocated
+  `e_lbz 8, 0(0)`, an `@sda21` access it cannot resolve).
+- The codegen sweep gives the same failure lists with each switch on and off.
+
+Clang `-Os` is now 15% below GCC `-Os` (17,974 against 21,160 with small
+data on both sides), `-Oz` 18% below, and `-O2` 14% below GCC `-O2`.
