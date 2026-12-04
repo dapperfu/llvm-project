@@ -247,7 +247,7 @@ Checks: 2,496 lit tests (CodeGen, MC and disassembler for PowerPC, the lld
 reports 0 unexpected rows; `e200_devkit_check.sh` builds every example and
 reports one, `FreeRTOS_XCP_MPC5744P`, under `registers` (not looked into).
 
-Open: float compares (needs a decision), a corpus with floating point and
+Open: a corpus with floating point and
 loops, the `initTCDs` register use under the pipeline model, `e_li` for whole peripheral
 addresses at `-O0`, MachineOutliner, LSP, and gating registers the core
 lacks.
@@ -261,3 +261,21 @@ below NXP GCC at every level (`-Os` 0.85 of GCC). The speed gain is not
 measured. The lit tests and the ISA audit pass. `e200_devkit_check.sh` also
 lists `Benchmark_MPC5744P` as a failed clang build: its Makefile accepts
 `TOOLCHAIN=gcc` only.
+
+### Float compares inline (user decision, 2026-12-04)
+
+A single-precision compare no longer calls `__ltsf2`, `__eqsf2`, `__nesf2`
+and the like. `LowerSETCC` and `LowerBR_CC` emit `efscmp*` for the ordering
+and one integer NaN test: `(inf - |a|) | (inf - |b|)` is negative when an
+operand is a NaN. An ordered predicate is ANDed with "no NaN", an unordered
+one ORed with "a NaN", so the result is that of IEEE 754 (`efscmp*` already
+has +0 = -0 and orders infinities; e200z4 RM, `efscmplt`). With `nnan`, or
+operands known not to be NaN, the `efscmp*` instruction stands alone, and
+the old `ninf` requirement is gone. `a < b` as a value is 11 instructions in
+a leaf function; `isnan(a)` is 4. Both NaN tests share one compare because
+VLE code has only CR0 and CR1 free. Strict compares and SPE `double`
+compares that may see a NaN still call the library.
+
+Not changed: `a < b ? a : b` (SELECT_CC) still uses `efscmplt` alone, as
+upstream does, so a NaN operand there is compared as a number.
+Test: `llvm/test/CodeGen/PowerPC/e200-efp-compare.ll`.
