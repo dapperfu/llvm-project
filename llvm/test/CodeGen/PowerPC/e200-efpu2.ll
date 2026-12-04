@@ -126,57 +126,36 @@ define float @maximumnum(float %a, float %b) {
 ;
 ; SPFP-LABEL: maximumnum:
 ; SPFP:       # %bb.0:
-; SPFP-NEXT:    mflr 0
-; SPFP-NEXT:    stwu 1, -32(1)
-; SPFP-NEXT:    stw 0, 36(1)
-; SPFP-NEXT:    .cfi_def_cfa_offset 32
-; SPFP-NEXT:    .cfi_offset lr, 4
-; SPFP-NEXT:    .cfi_offset r28, -16
-; SPFP-NEXT:    .cfi_offset r29, -12
-; SPFP-NEXT:    .cfi_offset r30, -8
-; SPFP-NEXT:    stw 29, 20(1) # 4-byte Folded Spill
-; SPFP-NEXT:    mr 29, 4
-; SPFP-NEXT:    mr 4, 3
-; SPFP-NEXT:    stw 28, 16(1) # 4-byte Folded Spill
-; SPFP-NEXT:    stw 30, 24(1) # 4-byte Folded Spill
-; SPFP-NEXT:    mr 28, 3
-; SPFP-NEXT:    bl __nesf2
-; SPFP-NEXT:    cmplwi 3, 0
-; SPFP-NEXT:    mr 30, 29
-; SPFP-NEXT:    bne 0, .LBB4_2
+; SPFP-NEXT:    mr 5, 3
+; SPFP-NEXT:    clrlwi 3, 3, 1
+; SPFP-NEXT:    lis 6, 32640
+; SPFP-NEXT:    sub. 3, 6, 3
+; SPFP-NEXT:    mr 3, 4
+; SPFP-NEXT:    blt 0, .LBB4_2
 ; SPFP-NEXT:  # %bb.1:
-; SPFP-NEXT:    mr 30, 28
+; SPFP-NEXT:    mr 3, 5
 ; SPFP-NEXT:  .LBB4_2:
-; SPFP-NEXT:    mr 3, 29
-; SPFP-NEXT:    mr 4, 29
-; SPFP-NEXT:    bl __nesf2
-; SPFP-NEXT:    cmplwi 3, 0
-; SPFP-NEXT:    mr 3, 30
-; SPFP-NEXT:    bne 0, .LBB4_4
+; SPFP-NEXT:    clrlwi 5, 4, 1
+; SPFP-NEXT:    sub. 5, 6, 5
+; SPFP-NEXT:    mr 5, 3
+; SPFP-NEXT:    blt 0, .LBB4_4
 ; SPFP-NEXT:  # %bb.3:
-; SPFP-NEXT:    mr 3, 29
+; SPFP-NEXT:    mr 5, 4
 ; SPFP-NEXT:  .LBB4_4:
-; SPFP-NEXT:    efscmpgt 0, 30, 3
-; SPFP-NEXT:    mr 29, 30
+; SPFP-NEXT:    efscmpgt 0, 3, 5
+; SPFP-NEXT:    mr 4, 3
 ; SPFP-NEXT:    bgt 0, .LBB4_6
 ; SPFP-NEXT:  # %bb.5:
-; SPFP-NEXT:    mr 29, 3
+; SPFP-NEXT:    mr 4, 5
 ; SPFP-NEXT:  .LBB4_6:
-; SPFP-NEXT:    li 4, 0
-; SPFP-NEXT:    mr 3, 29
-; SPFP-NEXT:    bl __eqsf2
-; SPFP-NEXT:    or. 3, 3, 30
-; SPFP-NEXT:    bc 12, 2, .LBB4_8
+; SPFP-NEXT:    li 5, 0
+; SPFP-NEXT:    efscmpeq 0, 4, 5
+; SPFP-NEXT:    bc 4, 1, .LBB4_8
 ; SPFP-NEXT:  # %bb.7:
-; SPFP-NEXT:    mr 30, 29
+; SPFP-NEXT:    cmpwi 3, 0
+; SPFP-NEXT:    bclr 12, 2, 0
 ; SPFP-NEXT:  .LBB4_8:
-; SPFP-NEXT:    mr 3, 30
-; SPFP-NEXT:    lwz 30, 24(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 29, 20(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 28, 16(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 0, 36(1)
-; SPFP-NEXT:    addi 1, 1, 32
-; SPFP-NEXT:    mtlr 0
+; SPFP-NEXT:    mr 3, 4
 ; SPFP-NEXT:    blr
   %r = call float @llvm.maximumnum.f32(float %a, float %b)
   ret float %r
@@ -194,58 +173,37 @@ define float @minimumnum(float %a, float %b) {
 ;
 ; SPFP-LABEL: minimumnum:
 ; SPFP:       # %bb.0:
-; SPFP-NEXT:    mflr 0
-; SPFP-NEXT:    stwu 1, -32(1)
-; SPFP-NEXT:    stw 0, 36(1)
-; SPFP-NEXT:    .cfi_def_cfa_offset 32
-; SPFP-NEXT:    .cfi_offset lr, 4
-; SPFP-NEXT:    .cfi_offset r28, -16
-; SPFP-NEXT:    .cfi_offset r29, -12
-; SPFP-NEXT:    .cfi_offset r30, -8
-; SPFP-NEXT:    stw 29, 20(1) # 4-byte Folded Spill
-; SPFP-NEXT:    mr 29, 4
-; SPFP-NEXT:    mr 4, 3
-; SPFP-NEXT:    stw 28, 16(1) # 4-byte Folded Spill
-; SPFP-NEXT:    stw 30, 24(1) # 4-byte Folded Spill
-; SPFP-NEXT:    mr 28, 3
-; SPFP-NEXT:    bl __nesf2
-; SPFP-NEXT:    cmplwi 3, 0
-; SPFP-NEXT:    mr 30, 29
-; SPFP-NEXT:    bne 0, .LBB5_2
+; SPFP-NEXT:    mr 5, 3
+; SPFP-NEXT:    clrlwi 3, 3, 1
+; SPFP-NEXT:    lis 6, 32640
+; SPFP-NEXT:    sub. 3, 6, 3
+; SPFP-NEXT:    mr 3, 4
+; SPFP-NEXT:    blt 0, .LBB5_2
 ; SPFP-NEXT:  # %bb.1:
-; SPFP-NEXT:    mr 30, 28
+; SPFP-NEXT:    mr 3, 5
 ; SPFP-NEXT:  .LBB5_2:
-; SPFP-NEXT:    mr 3, 29
-; SPFP-NEXT:    mr 4, 29
-; SPFP-NEXT:    bl __nesf2
-; SPFP-NEXT:    cmplwi 3, 0
-; SPFP-NEXT:    mr 3, 30
-; SPFP-NEXT:    bne 0, .LBB5_4
+; SPFP-NEXT:    clrlwi 5, 4, 1
+; SPFP-NEXT:    sub. 5, 6, 5
+; SPFP-NEXT:    mr 5, 3
+; SPFP-NEXT:    blt 0, .LBB5_4
 ; SPFP-NEXT:  # %bb.3:
-; SPFP-NEXT:    mr 3, 29
+; SPFP-NEXT:    mr 5, 4
 ; SPFP-NEXT:  .LBB5_4:
-; SPFP-NEXT:    efscmplt 0, 30, 3
-; SPFP-NEXT:    mr 29, 30
+; SPFP-NEXT:    efscmplt 0, 3, 5
+; SPFP-NEXT:    mr 4, 3
 ; SPFP-NEXT:    bgt 0, .LBB5_6
 ; SPFP-NEXT:  # %bb.5:
-; SPFP-NEXT:    mr 29, 3
+; SPFP-NEXT:    mr 4, 5
 ; SPFP-NEXT:  .LBB5_6:
-; SPFP-NEXT:    li 4, 0
-; SPFP-NEXT:    mr 3, 29
-; SPFP-NEXT:    bl __eqsf2
-; SPFP-NEXT:    xoris 4, 30, 32768
-; SPFP-NEXT:    or. 3, 3, 4
-; SPFP-NEXT:    bc 12, 2, .LBB5_8
+; SPFP-NEXT:    li 5, 0
+; SPFP-NEXT:    efscmpeq 0, 4, 5
+; SPFP-NEXT:    xoris 5, 3, 32768
+; SPFP-NEXT:    bc 4, 1, .LBB5_8
 ; SPFP-NEXT:  # %bb.7:
-; SPFP-NEXT:    mr 30, 29
+; SPFP-NEXT:    cmplwi 5, 0
+; SPFP-NEXT:    bclr 12, 2, 0
 ; SPFP-NEXT:  .LBB5_8:
-; SPFP-NEXT:    mr 3, 30
-; SPFP-NEXT:    lwz 30, 24(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 29, 20(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 28, 16(1) # 4-byte Folded Reload
-; SPFP-NEXT:    lwz 0, 36(1)
-; SPFP-NEXT:    addi 1, 1, 32
-; SPFP-NEXT:    mtlr 0
+; SPFP-NEXT:    mr 3, 4
 ; SPFP-NEXT:    blr
   %r = call float @llvm.minimumnum.f32(float %a, float %b)
   ret float %r

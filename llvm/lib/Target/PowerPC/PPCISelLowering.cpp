@@ -3763,6 +3763,64 @@ SDValue PPCTargetLowering::LowerGlobalAddress(SDValue Op,
   return LowerLabelRef(GAHi, GALo, IsPIC, DAG);
 }
 
+/// Return true when an efscmp* instruction alone gives the result of the
+/// compare. The instructions order zeros and infinities as IEEE 754 does
+/// (+0 = -0) and treat a NaN as a number (e200z4 RM, efscmplt), so they are
+/// exact when no operand can be a NaN or the predicate does not care.
+static bool isSPECompareExact(SDValue LHS, SDValue RHS, ISD::CondCode CC,
+                              SDNodeFlags Flags, SelectionDAG &DAG) {
+  if (Flags.hasNoNaNs() || ISD::getUnorderedFlavor(CC) == 2)
+    return true;
+  if (CC == ISD::SETO || CC == ISD::SETUO)
+    return false;
+  return DAG.isKnownNeverNaN(LHS) && DAG.isKnownNeverNaN(RHS);
+}
+
+/// Compare two f32 values held in GPRs (SPE, EFPU2) as IEEE 754 does, without
+/// a library call: an efscmp* instruction for the ordering, and an integer
+/// test of the bits of each operand that may be a NaN. An ordered predicate
+/// is the compare AND "no operand is a NaN"; an unordered one is the compare
+/// OR "an operand is a NaN".
+static SDValue lowerSPEF32Compare(SDValue LHS, SDValue RHS, ISD::CondCode CC,
+                                  EVT VT, const SDLoc &dl,
+                                  SelectionDAG &DAG) {
+  bool Ordered = ISD::getUnorderedFlavor(CC) == 0;
+  SDValue Res;
+  if (CC != ISD::SETO && CC != ISD::SETUO) {
+    // The same predicate without its NaN part: SETOLT and SETULT -> SETLT.
+    ISD::CondCode NoNaNCC = ISD::CondCode((unsigned(CC) & 7) | 16);
+    SDNodeFlags NoNaN;
+    NoNaN.setNoNaNs(true);
+    Res = DAG.getNode(ISD::SETCC, dl, VT, LHS, RHS, DAG.getCondCode(NoNaNCC),
+                      NoNaN);
+  }
+  // A NaN has all exponent bits and some fraction bit set: its bits without
+  // the sign are above those of infinity, so "infinity - bits" is negative.
+  // The differences of both operands are ORed and tested once; a test per
+  // operand would take a third CR field, and VLE code has only CR0 and CR1
+  // free of the four it can name.
+  SDValue Inf = DAG.getConstant(0x7F800000, dl, MVT::i32);
+  SDValue Diff;
+  for (SDValue V : {LHS, RHS}) {
+    if (DAG.isKnownNeverNaN(V) || (V == LHS && Diff))
+      continue;
+    SDValue Bits = DAG.getNode(ISD::AND, dl, MVT::i32,
+                               DAG.getBitcast(MVT::i32, V),
+                               DAG.getConstant(0x7FFFFFFF, dl, MVT::i32));
+    SDValue D = DAG.getNode(ISD::SUB, dl, MVT::i32, Inf, Bits);
+    Diff = Diff ? DAG.getNode(ISD::OR, dl, MVT::i32, Diff, D) : D;
+  }
+  if (Diff) {
+    SDValue Test = DAG.getSetCC(dl, VT, Diff, DAG.getConstant(0, dl, MVT::i32),
+                                Ordered ? ISD::SETGE : ISD::SETLT);
+    Res = Res ? DAG.getNode(Ordered ? ISD::AND : ISD::OR, dl, VT, Res, Test)
+              : Test;
+  }
+  if (!Res) // SETO or SETUO of values that are never NaN
+    Res = DAG.getBoolConstant(Ordered, dl, VT, MVT::f32);
+  return Res;
+}
+
 SDValue PPCTargetLowering::LowerSETCC(SDValue Op, SelectionDAG &DAG) const {
   bool IsStrict = Op->isStrictFPOpcode();
   const SDNodeFlags Flags = Op.getNode()->getFlags();
@@ -3773,7 +3831,16 @@ SDValue PPCTargetLowering::LowerSETCC(SDValue Op, SelectionDAG &DAG) const {
   EVT LHSVT = LHS.getValueType();
   SDLoc dl(Op);
 
-  // Soften the setcc with libcall if it is fp128 or it is SPE and fp32/fp64.
+  if (Subtarget.hasSPE() && !IsStrict &&
+      (LHSVT == MVT::f32 || LHSVT == MVT::f64)) {
+    if (isSPECompareExact(LHS, RHS, CC, Flags, DAG))
+      return Op;
+    if (LHSVT == MVT::f32)
+      return lowerSPEF32Compare(LHS, RHS, CC, Op.getValueType(), dl, DAG);
+  }
+
+  // Soften the setcc with libcall if it is fp128 or it is SPE and fp32/fp64
+  // (strict compares, and f64 compares that may see a NaN).
   if (LHSVT == MVT::f128 ||
       (Subtarget.hasSPE() && (LHSVT == MVT::f32 || LHSVT == MVT::f64) &&
        (!Flags.hasNoNaNs() || !Flags.hasNoInfs()))) {
@@ -3853,9 +3920,18 @@ SDValue PPCTargetLowering::LowerBR_CC(SDValue Op, SelectionDAG &DAG) const {
   EVT LHSVT = LHS.getValueType();
   SDLoc dl(Op);
 
-  if ((LHSVT == MVT::f32 || LHSVT == MVT::f64) && Flags.hasNoNaNs() &&
-      Flags.hasNoInfs())
+  if ((LHSVT == MVT::f32 || LHSVT == MVT::f64) &&
+      isSPECompareExact(LHS, RHS, CC, Flags, DAG))
     return Op;
+
+  if (LHSVT == MVT::f32) {
+    EVT CCVT =
+        getSetCCResultType(DAG.getDataLayout(), *DAG.getContext(), LHSVT);
+    SDValue Cond = lowerSPEF32Compare(LHS, RHS, CC, CCVT, dl, DAG);
+    return DAG.getNode(ISD::BR_CC, dl, Op.getValueType(), Chain,
+                       DAG.getCondCode(ISD::SETNE), Cond,
+                       DAG.getConstant(0, dl, CCVT), Dest);
+  }
 
   softenSetCCOperands(DAG, LHSVT, LHS, RHS, CC, dl, LHS, RHS);
 
