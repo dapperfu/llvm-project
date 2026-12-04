@@ -71,10 +71,10 @@ define float @const_low_bits(float %a) {
 define float @copysign(float %a, float %b) {
 ; VLE-LABEL: copysign:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    se_srwi 4, 31
 ; VLE-NEXT:    efsabs 5, 3
-; VLE-NEXT:    se_btsti 4, 31
+; VLE-NEXT:    se_srwi 4, 31
 ; VLE-NEXT:    efsnabs 3, 3
+; VLE-NEXT:    se_btsti 4, 31
 ; VLE-NEXT:    iselgt 3, 3, 5
 ; VLE-NEXT:    se_blr
 ;

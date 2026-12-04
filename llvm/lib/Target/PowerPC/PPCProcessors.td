@@ -118,12 +118,9 @@ def : ProcessorModel<"e200z4", NoSchedModel,
 // modelled: the Lightweight Signal Processing (LSP) APU, e_dni/se_dni and
 // dsncb, which no reference in this tree encodes, and the time base, which
 // the core lacks (Figure 15-1 has no TBL or TBU).
-// PPCE200Z4Model (PPCScheduleE200z4.td) has this core's timing. It is not
-// attached yet: on the DEVKIT-MPC5744P sources it makes -Os code 1.1% larger
-// (one function's register use), and no VLE execution environment exists to
-// measure what it gains. Attaching it also needs a PPCE200Z4Model stub in
-// PPCTargetParserDef.td.
-def : ProcessorModel<"e200z4251n3", NoSchedModel,
+// PPCE200Z4Model (PPCScheduleE200z4.td) has this core's timing (MPC5744P RM,
+// Rev. 6, Tables 15-2 to 15-6).
+def : ProcessorModel<"e200z4251n3", PPCE200Z4Model,
                   [DirectiveE200, FeatureBookE, FeatureVLE, FeatureISEL,
                    FeatureMSYNC, FeatureMFTB, FeatureEFPU2,
                    FeatureOnlyScalarEFP, FeaturePartwordAtomic, FeatureDNH,
