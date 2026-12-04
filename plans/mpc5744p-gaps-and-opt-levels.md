@@ -248,6 +248,16 @@ reports 0 unexpected rows; `e200_devkit_check.sh` builds every example and
 reports one, `FreeRTOS_XCP_MPC5744P`, under `registers` (not looked into).
 
 Open: float compares (needs a decision), a corpus with floating point and
-loops, whether to attach the pipeline model, `e_li` for whole peripheral
+loops, the `initTCDs` register use under the pipeline model, `e_li` for whole peripheral
 addresses at `-O0`, MachineOutliner, LSP, and gating registers the core
 lacks.
+
+### Pipeline model attached (user decision, 2026-12-04)
+
+`-mcpu=e200z4251n3` now uses `PPCE200Z4Model`. Section bytes on the 118
+files: `-O0` 27,178 (unchanged), `-O1` 20,716, `-O2` 20,728, `-O3` 20,760,
+`-Os` 18,722, `-Oz` 18,102; about 1% above the table's numbers and still
+below NXP GCC at every level (`-Os` 0.85 of GCC). The speed gain is not
+measured. The lit tests and the ISA audit pass. `e200_devkit_check.sh` also
+lists `Benchmark_MPC5744P` as a failed clang build: its Makefile accepts
+`TOOLCHAIN=gcc` only.
