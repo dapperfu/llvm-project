@@ -16,7 +16,7 @@ entry:
 ; VSX: addis
 ; VSX: lfs
 ; VSX: fcmpu
-; SPE: lwz
+; SPE: li 4, 0
 ; SPE: efscmpeq
   br i1 %cmp, label %if.then, label %if.end
 
@@ -40,7 +40,7 @@ entry:
 ; VSX: addis
 ; VSX: lfs
 ; VSX: fcmpu
-; SPE: lwz
+; SPE: lis 4, -32768
 ; SPE: efscmpeq
   br i1 %cmp, label %if.then, label %if.end
 
@@ -64,7 +64,7 @@ entry:
 ; VSX: addis
 ; VSX: lfs
 ; VSX: fcmpu
-; SPE: lwz
+; SPE: lis 4, -32768
 ; SPE: efscmpeq
   br i1 %cmp, label %if.then, label %if.end
 

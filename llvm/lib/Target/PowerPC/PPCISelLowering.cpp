@@ -570,6 +570,24 @@ PPCTargetLowering::PPCTargetLowering(const PPCTargetMachine &TM,
     setOperationAction(ISD::BITCAST, MVT::f64, Expand);
   }
 
+  // With SPE an f32 and an i32 share the GPRs, so a bit cast between them is
+  // a register copy.
+  if (Subtarget.hasSPE()) {
+    setOperationAction(ISD::BITCAST, MVT::f32, Legal);
+    setOperationAction(ISD::BITCAST, MVT::i32, Legal);
+    // efsctsi rounds in the current rounding mode and saturates (e200z4 RM,
+    // efsctsi), which is what lrintf does for values in range.
+    setOperationAction(ISD::LRINT, MVT::f32, Legal);
+  }
+  // EFPU2 converts between half and single precision (e200z4 RM, efscfh and
+  // efscth). Like the other efs* instructions they follow the embedded
+  // floating-point rules: a half NaN or infinity becomes the largest single,
+  // a half denormal becomes zero.
+  if (Subtarget.hasEFPU2()) {
+    setOperationAction(ISD::FP16_TO_FP, MVT::f32, Legal);
+    setOperationAction(ISD::FP_TO_FP16, MVT::f32, Legal);
+  }
+
   // We cannot sextinreg(i1).  Expand to shifts.
   setOperationAction(ISD::SIGN_EXTEND_INREG, MVT::i1, Expand);
 
@@ -20201,6 +20219,12 @@ bool PPCTargetLowering::useLoadStackGuardNode(const Module &M) const {
 TargetLowering::FPImmAction
 PPCTargetLowering::getFPImmAction(const APFloat &Imm, EVT VT,
                                   bool ForCodeSize) const {
+  // The embedded floating-point instructions keep an f32 in a GPR (SPE
+  // Programming Environments Manual, Rev. 0, 5.1), so its bits are built
+  // like any 32-bit integer constant, without a load.
+  if (Subtarget.hasSPE() && VT == MVT::f32)
+    return FPImmAction::Bitcast;
+
   if (!VT.isSimple() || !Subtarget.hasVSX())
     return FPImmAction::ConstantPool;
 

@@ -309,26 +309,23 @@ define float @fnmulsub(float %a, float %b, float %c) {
 define float @fmuladd_const(float %a, float %b) {
 ; MADD-LABEL: fmuladd_const:
 ; MADD:       # %bb.0:
-; MADD-NEXT:    lis 5, .LCPI12_0@ha
-; MADD-NEXT:    lwz 5, .LCPI12_0@l(5)
+; MADD-NEXT:    lis 5, 16256
 ; MADD-NEXT:    efsmadd 5, 3, 4
 ; MADD-NEXT:    mr 3, 5
 ; MADD-NEXT:    blr
 ;
 ; VLE-LABEL: fmuladd_const:
 ; VLE:       # %bb.0:
-; VLE-NEXT:    e_lis 5, .LCPI12_0@ha
-; VLE-NEXT:    e_lwz 5, .LCPI12_0@l(5)
+; VLE-NEXT:    e_lis 5, 16256
 ; VLE-NEXT:    efsmadd 5, 3, 4
 ; VLE-NEXT:    se_mr 3, 5
 ; VLE-NEXT:    se_blr
 ;
 ; NOMADD-LABEL: fmuladd_const:
 ; NOMADD:       # %bb.0:
-; NOMADD-NEXT:    lis 5, .LCPI12_0@ha
-; NOMADD-NEXT:    lwz 5, .LCPI12_0@l(5)
 ; NOMADD-NEXT:    efsmul 3, 3, 4
-; NOMADD-NEXT:    efsadd 3, 3, 5
+; NOMADD-NEXT:    lis 4, 16256
+; NOMADD-NEXT:    efsadd 3, 3, 4
 ; NOMADD-NEXT:    blr
   %r = call float @llvm.fmuladd.f32(float %a, float %b, float 1.0)
   ret float %r

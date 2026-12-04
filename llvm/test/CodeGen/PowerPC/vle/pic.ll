@@ -24,7 +24,7 @@
 ; CHECK: error: {{.*}} in function func_address ptr (): position-independent code is not supported in VLE code
 ; CHECK: error: {{.*}} in function call_extern void (): position-independent code is not supported in VLE code
 ; CHECK: error: {{.*}} in function call_libcall i64 (i64, i64): position-independent code is not supported in VLE code
-; CHECK: error: {{.*}} in function const_pool float (float): position-independent code is not supported in VLE code
+; CHECK: error: {{.*}} in function const_pool double (double): position-independent code is not supported in VLE code
 ; CHECK: error: {{.*}} in function block_address ptr (): position-independent code is not supported in VLE code
 ; CHECK: error: {{.*}} in function jump_table i32 (i32): position-independent code is not supported in VLE code
 
@@ -57,9 +57,9 @@ define i64 @call_libcall(i64 %a, i64 %b) {
   ret i64 %q
 }
 
-define float @const_pool(float %x) {
-  %r = fadd float %x, 1.5
-  ret float %r
+define double @const_pool(double %x) {
+  %r = fadd double %x, 1.5
+  ret double %r
 }
 
 define ptr @block_address() {

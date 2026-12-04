@@ -18,9 +18,9 @@ define void @test_fcmpueq_legalize_br_cc_with_invert(float %a) {
 ; CHECK-NEXT:    .cfi_offset r30, -8
 ; CHECK-NEXT:    stw 30, 24(1) # 4-byte Folded Spill
 ; CHECK-NEXT:    mr 30, 3
-; CHECK-NEXT:    lis 3, .LCPI0_0@ha
+; CHECK-NEXT:    lis 3, -3709
 ; CHECK-NEXT:    stw 29, 20(1) # 4-byte Folded Spill
-; CHECK-NEXT:    lwz 29, .LCPI0_0@l(3)
+; CHECK-NEXT:    ori 29, 3, 22946
 ; CHECK-NEXT:    stw 28, 16(1) # 4-byte Folded Spill
 ; CHECK-NEXT:    b .LBB0_2
 ; CHECK-NEXT:  .LBB0_1: # %l1

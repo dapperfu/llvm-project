@@ -149,7 +149,6 @@ define float @maximumnum(float %a, float %b) {
 ; SPFP-NEXT:  .LBB4_2:
 ; SPFP-NEXT:    mr 3, 29
 ; SPFP-NEXT:    mr 4, 29
-; SPFP-NEXT:    stw 30, 12(1)
 ; SPFP-NEXT:    bl __nesf2
 ; SPFP-NEXT:    cmplwi 3, 0
 ; SPFP-NEXT:    mr 3, 30
@@ -163,12 +162,10 @@ define float @maximumnum(float %a, float %b) {
 ; SPFP-NEXT:  # %bb.5:
 ; SPFP-NEXT:    mr 29, 3
 ; SPFP-NEXT:  .LBB4_6:
-; SPFP-NEXT:    lis 3, .LCPI4_0@ha
-; SPFP-NEXT:    lwz 4, .LCPI4_0@l(3)
+; SPFP-NEXT:    li 4, 0
 ; SPFP-NEXT:    mr 3, 29
 ; SPFP-NEXT:    bl __eqsf2
-; SPFP-NEXT:    lwz 4, 12(1)
-; SPFP-NEXT:    or. 3, 3, 4
+; SPFP-NEXT:    or. 3, 3, 30
 ; SPFP-NEXT:    bc 12, 2, .LBB4_8
 ; SPFP-NEXT:  # %bb.7:
 ; SPFP-NEXT:    mr 30, 29
@@ -220,7 +217,6 @@ define float @minimumnum(float %a, float %b) {
 ; SPFP-NEXT:  .LBB5_2:
 ; SPFP-NEXT:    mr 3, 29
 ; SPFP-NEXT:    mr 4, 29
-; SPFP-NEXT:    stw 30, 12(1)
 ; SPFP-NEXT:    bl __nesf2
 ; SPFP-NEXT:    cmplwi 3, 0
 ; SPFP-NEXT:    mr 3, 30
@@ -234,12 +230,10 @@ define float @minimumnum(float %a, float %b) {
 ; SPFP-NEXT:  # %bb.5:
 ; SPFP-NEXT:    mr 29, 3
 ; SPFP-NEXT:  .LBB5_6:
-; SPFP-NEXT:    lis 3, .LCPI5_0@ha
-; SPFP-NEXT:    lwz 4, .LCPI5_0@l(3)
+; SPFP-NEXT:    li 4, 0
 ; SPFP-NEXT:    mr 3, 29
 ; SPFP-NEXT:    bl __eqsf2
-; SPFP-NEXT:    lwz 4, 12(1)
-; SPFP-NEXT:    xoris 4, 4, 32768
+; SPFP-NEXT:    xoris 4, 30, 32768
 ; SPFP-NEXT:    or. 3, 3, 4
 ; SPFP-NEXT:    bc 12, 2, .LBB5_8
 ; SPFP-NEXT:  # %bb.7:

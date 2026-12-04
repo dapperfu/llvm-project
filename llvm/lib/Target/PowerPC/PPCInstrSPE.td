@@ -1046,6 +1046,20 @@ def : Pat<(f32 (fneg (PPCfsub_contract (PPCfmul_contract f32:$a, f32:$b),
           (EFSNMSUB $c, $a, $b)>;
 }
 
+// An f32 lives in a GPR, so a bit cast to or from i32 is a copy, and lrintf
+// is efsctsi (current rounding mode; e200z4 RM, efsctsi).
+let Predicates = [HasSPE] in {
+def : Pat<(f32 (bitconvert i32:$v)), (f32 (COPY_TO_REGCLASS $v, GPRC))>;
+def : Pat<(i32 (bitconvert f32:$v)), (i32 (COPY_TO_REGCLASS $v, GPRC))>;
+def : Pat<(i32 (lrint f32:$v)), (EFSCTSI $v)>;
+}
+
+// Half precision in the low 16 bits of a GPR (e200z4 RM, efscfh and efscth).
+let Predicates = [HasSPE, HasEFPU2] in {
+def : Pat<(f32 (f16_to_fp i32:$v)), (EFSCFH $v)>;
+def : Pat<(i32 (fp_to_f16 f32:$v)), (EFSCTH $v)>;
+}
+
 let Predicates = [HasSPE] in {
 def SELECT_CC_SPE4 : PPCCustomInserterPseudo<(outs spe4rc:$dst),
                             (ins crrc:$cond, spe4rc:$T, spe4rc:$F,
