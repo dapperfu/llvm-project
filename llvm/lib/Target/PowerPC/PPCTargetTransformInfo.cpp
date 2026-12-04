@@ -491,6 +491,11 @@ unsigned PPCTTIImpl::getCacheLineSize() const {
       Directive == PPC::DIR_PWR11 || Directive == PPC::DIR_PWR_FUTURE)
     return 128;
 
+  // The e200 caches have 32-byte lines (MPC5744P RM, Rev. 6, 15.7.4 and
+  // 15.7.5, L1CFG0[DCBSIZE] and L1CFG1[ICBSIZE]; e200z4 RM, L1CFG0).
+  if (Directive == PPC::DIR_E200)
+    return 32;
+
   // On other processors return a default of 64 bytes.
   return 64;
 }
@@ -514,6 +519,12 @@ unsigned PPCTTIImpl::getMaxInterleaveFactor(ElementCount VF,
 
   // FIXME: For lack of any better information, do no harm...
   if (Directive == PPC::DIR_E500mc || Directive == PPC::DIR_E5500)
+    return 1;
+
+  // The e200 cores have one load/store unit and one multiplier (MPC5744P RM,
+  // Rev. 6, Table 15-2), so a second copy of a loop body has no unit to run
+  // on.
+  if (Directive == PPC::DIR_E200)
     return 1;
 
   // For P7 and P8, floating-point instructions have a 6-cycle latency and
