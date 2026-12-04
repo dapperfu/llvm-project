@@ -1861,19 +1861,26 @@ let isCall = 1, PPC970_Unit = 7, Defs = [LR, RM], isCodeGenOnly = 1 in {
   }
 }
 
-let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM] in
+// The epilogue puts the tail branch (TAILB, TAILBCTR, TAILBA) in front of the
+// TCRETURN, which stays behind and prints as a comment. It emits no bytes:
+// Size = 0 keeps a zero word out of the object file after the branch (and out
+// of VLE code, where it is not an instruction).
+let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM],
+    Size = 0 in
 def TCRETURNdi :PPCEmitTimePseudo< (outs),
                         (ins calltarget:$dst, i32imm:$offset),
                  "#TC_RETURNd $dst $offset",
                  []>;
 
 
-let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM] in
+let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM],
+    Size = 0 in
 def TCRETURNai :PPCEmitTimePseudo<(outs), (ins abscalltarget:$func, i32imm:$offset),
                  "#TC_RETURNa $func $offset",
                  [(PPCtc_return (i32 imm:$func), imm:$offset)]>;
 
-let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM] in
+let isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [RM],
+    Size = 0 in
 def TCRETURNri : PPCEmitTimePseudo<(outs), (ins CTRRC:$dst, i32imm:$offset),
                  "#TC_RETURNr $dst $offset",
                  []>;

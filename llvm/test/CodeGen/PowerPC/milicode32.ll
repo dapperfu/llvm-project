@@ -20,14 +20,8 @@ define i32 @memcmp_test(ptr nocapture noundef readonly %ptr1, ptr nocapture noun
 ;
 ; CHECK-LINUX32-P9-LABEL: memcmp_test:
 ; CHECK-LINUX32-P9:       # %bb.0: # %entry
-; CHECK-LINUX32-P9-NEXT:    mflr r0
-; CHECK-LINUX32-P9-NEXT:    stwu r1, -16(r1)
-; CHECK-LINUX32-P9-NEXT:    stw r0, 20(r1)
-; CHECK-LINUX32-P9-NEXT:    bl memcmp
-; CHECK-LINUX32-P9-NEXT:    lwz r0, 20(r1)
-; CHECK-LINUX32-P9-NEXT:    addi r1, r1, 16
-; CHECK-LINUX32-P9-NEXT:    mtlr r0
-; CHECK-LINUX32-P9-NEXT:    blr
+; CHECK-LINUX32-P9-NEXT:    b memcmp
+; CHECK-LINUX32-P9-NEXT:    #TC_RETURNd memcmp 0
 entry:
   %call = tail call i32 @memcmp(ptr noundef %ptr1, ptr noundef %ptr2, i32 noundef %num)
     ret i32 %call

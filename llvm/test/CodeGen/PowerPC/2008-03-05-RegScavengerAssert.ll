@@ -2,8 +2,9 @@
 
 declare ptr @bar(i32)
 
+; The indirect call in tail position is a sibling call.
 ; CHECK: @foo
-; CHECK: blr
+; CHECK: bctr
 
 define void @foo(ptr %pp) nounwind  {
 entry:

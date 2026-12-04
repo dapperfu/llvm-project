@@ -5224,6 +5224,84 @@ bool PPCTargetLowering::IsEligibleForTailCallOptimization_64SVR4(
   return true;
 }
 
+// Without -tailcallopt, fastcc passes arguments, returns values and preserves
+// registers as the C convention does on 32-bit SVR4. coldcc returns values
+// and preserves registers differently, so it is paired only with itself.
+static bool areCallingConvEligibleForSibCall_32SVR4(CallingConv::ID CallerCC,
+                                                    CallingConv::ID CalleeCC) {
+  auto IsCOrFast = [](CallingConv::ID CC) {
+    return CC == CallingConv::C || CC == CallingConv::Fast;
+  };
+  if (IsCOrFast(CallerCC) && IsCOrFast(CalleeCC))
+    return true;
+  return CallerCC == CallingConv::Cold && CalleeCC == CallingConv::Cold;
+}
+
+/// Check whether a call in tail position can be a sibling call on the 32-bit
+/// SVR4 ABI, including the embedded EABI. The callee then runs on the
+/// caller's incoming stack: the epilogue removes the caller's frame and
+/// restores LR and the nonvolatile registers, and the call becomes a branch
+/// (b, bctr, or e_b and se_bctr in VLE code) that leaves LR pointing to the
+/// caller's caller.
+bool PPCTargetLowering::IsEligibleForSibCall_32SVR4(
+    CallingConv::ID CalleeCC, CallingConv::ID CallerCC, const CallBase *CB,
+    bool isVarArg, const SmallVectorImpl<ISD::OutputArg> &Outs,
+    const Function *CallerFunc, MachineFunction &MF) const {
+  if (!Subtarget.getCLOpts().sco)
+    return false;
+
+  // A variadic callee needs CR bit 6 set or cleared before the branch to say
+  // whether floating-point arguments are in registers; not supported yet.
+  if (isVarArg)
+    return false;
+
+  // PIC calls go through the PLT, and with the secure PLT the call stub
+  // addresses the GOT through r30, which the epilogue restores before the
+  // branch. Only non-PIC code makes sibling calls for now. (VLE code is
+  // always non-PIC.)
+  if (isPositionIndependent())
+    return false;
+
+  if (!areCallingConvEligibleForSibCall_32SVR4(CallerCC, CalleeCC))
+    return false;
+
+  // The callee must preserve every register that the caller's own caller
+  // expects to be preserved.
+  const PPCRegisterInfo *TRI = Subtarget.getRegisterInfo();
+  if (CallerCC != CalleeCC &&
+      !TRI->regmaskSubsetEqual(TRI->getCallPreservedMask(MF, CallerCC),
+                               TRI->getCallPreservedMask(MF, CalleeCC)))
+    return false;
+
+  // A byval argument is copied into the caller's frame, which a sibling call
+  // removes. The static chain (nest) is passed in r11, which the epilogue
+  // may use as a scratch register.
+  if (any_of(Outs, [](const ISD::OutputArg &OA) {
+        return OA.Flags.isByVal() || OA.Flags.isNest();
+      }))
+    return false;
+
+  // As on 64-bit SVR4, a caller with byval parameters is not supported.
+  if (any_of(CallerFunc->args(),
+             [](const Argument &A) { return A.hasByValAttr(); }))
+    return false;
+
+  // Arguments that do not fit in r3-r10 and f1-f8 go into the parameter area
+  // at 8(r1). For a sibling call that is the caller's incoming parameter
+  // area, so allow it only when the caller passes its own arguments
+  // unchanged: they are already where the callee expects them.
+  SmallVector<CCValAssign, 16> ArgLocs;
+  CCState CCInfo(CalleeCC, isVarArg, MF, ArgLocs, CallerFunc->getContext());
+  unsigned LinkageSize = Subtarget.getFrameLowering()->getLinkageSize();
+  CCInfo.AllocateStack(LinkageSize, Align(4));
+  CCInfo.AnalyzeCallOperands(Outs, CC_PPC32_SVR4);
+  if (CCInfo.getStackSize() > LinkageSize &&
+      !(CB && hasSameArgumentList(CallerFunc, *CB)))
+    return false;
+
+  return true;
+}
+
 /// IsEligibleForTailCallOptimization - Check whether the call is eligible
 /// for tail call optimization. Targets which want to do tail call
 /// optimization should implement this function.
@@ -5958,10 +6036,11 @@ SDValue PPCTargetLowering::FinishCall(
             Callee.getOpcode() == ISD::TargetExternalSymbol ||
             Callee.getOpcode() == ISD::TargetGlobalAddress ||
             isa<ConstantSDNode>(Callee) ||
-            (CFlags.IsIndirect && Subtarget.isUsingPCRelativeCalls())) &&
+            (CFlags.IsIndirect && (Subtarget.isUsingPCRelativeCalls() ||
+                                   Subtarget.is32BitELFABI()))) &&
            "Expecting a global address, external symbol, absolute value, "
            "register or an indirect tail call when PC Relative calls are "
-           "used.");
+           "used or on 32-bit SVR4.");
     // PC Relative calls also use TC_RETURN as the way to mark tail calls.
     assert(CallOpc == PPCISD::TC_RETURN &&
            "Unexpected call opcode for a tail call.");
@@ -6019,7 +6098,7 @@ bool PPCTargetLowering::isEligibleForTCO(
     CallingConv::ID CallerCC, const CallBase *CB, bool isVarArg,
     const SmallVectorImpl<ISD::OutputArg> &Outs,
     const SmallVectorImpl<ISD::InputArg> &Ins, const Function *CallerFunc,
-    bool isCalleeExternalSymbol) const {
+    bool isCalleeExternalSymbol, MachineFunction *MF) const {
   if (Subtarget.useLongCalls() && !(CB && CB->isMustTailCall()))
     return false;
 
@@ -6027,9 +6106,16 @@ bool PPCTargetLowering::isEligibleForTCO(
     return IsEligibleForTailCallOptimization_64SVR4(
         CalleeGV, CalleeCC, CallerCC, CB, isVarArg, Outs, Ins, CallerFunc,
         isCalleeExternalSymbol);
-  else
-    return IsEligibleForTailCallOptimization(CalleeGV, CalleeCC, CallerCC,
-                                             isVarArg, Ins);
+
+  // With -tailcallopt, 32-bit SVR4 keeps guaranteed tail calls between fastcc
+  // functions only. Otherwise calls in tail position may be sibling calls.
+  if (Subtarget.is32BitELFABI() &&
+      !getTargetMachine().Options.GuaranteedTailCallOpt)
+    return MF && IsEligibleForSibCall_32SVR4(CalleeCC, CallerCC, CB, isVarArg,
+                                             Outs, CallerFunc, *MF);
+
+  return IsEligibleForTailCallOptimization(CalleeGV, CalleeCC, CallerCC,
+                                           isVarArg, Ins);
 }
 
 SDValue
@@ -6057,7 +6143,7 @@ PPCTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
 
     isTailCall =
         isEligibleForTCO(GV, CallConv, CallerCC, CB, isVarArg, Outs, Ins,
-                         &(MF.getFunction()), IsCalleeExternalSymbol);
+                         &(MF.getFunction()), IsCalleeExternalSymbol, &MF);
     if (isTailCall) {
       ++NumTailCalls;
       if (!getTargetMachine().Options.GuaranteedTailCallOpt)
@@ -6069,7 +6155,10 @@ PPCTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
       // of a function pointer) or it may be a register copy (to move the
       // address of the callee from a function parameter into a virtual
       // register). It may also be an ExternalSymbolSDNode (ex memcopy).
+      // 32-bit SVR4 sibling calls may likewise be indirect, to an external
+      // symbol or to an absolute address.
       assert((Subtarget.isUsingPCRelativeCalls() ||
+              Subtarget.is32BitELFABI() ||
               isa<GlobalAddressSDNode>(Callee)) &&
              "Callee should be an llvm::Function object.");
 
@@ -6123,6 +6212,11 @@ SDValue PPCTargetLowering::LowerCall_32SVR4(
   const CallingConv::ID CallConv = CFlags.CallConv;
   const bool IsVarArg = CFlags.IsVarArg;
   const bool IsTailCall = CFlags.IsTailCall;
+  // A sibling call runs the callee on the caller's incoming stack: no call
+  // frame is set up and no argument is stored, since the eligibility check
+  // allows stack arguments only when they are already in place.
+  const bool IsSibCall =
+      IsTailCall && !getTargetMachine().Options.GuaranteedTailCallOpt;
 
   assert((CallConv == CallingConv::C ||
           CallConv == CallingConv::Cold ||
@@ -6201,11 +6295,13 @@ SDValue PPCTargetLowering::LowerCall_32SVR4(
 
   // Calculate by how many bytes the stack has to be adjusted in case of tail
   // call optimization.
-  int SPDiff = CalculateTailCallSPDiff(DAG, IsTailCall, NumBytes);
+  int SPDiff =
+      IsSibCall ? 0 : CalculateTailCallSPDiff(DAG, IsTailCall, NumBytes);
 
   // Adjust the stack pointer for the new arguments...
   // These operations are automatically eliminated by the prolog/epilog pass
-  Chain = DAG.getCALLSEQ_START(Chain, NumBytes, 0, dl);
+  if (!IsSibCall)
+    Chain = DAG.getCALLSEQ_START(Chain, NumBytes, 0, dl);
   SDValue CallSeqStart = Chain;
 
   // Load the return address and frame pointer so it can be moved somewhere else
@@ -6235,6 +6331,7 @@ SDValue PPCTargetLowering::LowerCall_32SVR4(
     ISD::ArgFlagsTy Flags = Outs[RealArgIdx].Flags;
 
     if (Flags.isByVal()) {
+      assert(!IsSibCall && "Sibling calls do not pass byval arguments");
       // Argument is an aggregate which is passed by value, thus we need to
       // create a copy of it in the local variable space of the current stack
       // frame (which is the stack frame of the caller) and pass the address of
@@ -6304,7 +6401,7 @@ SDValue PPCTargetLowering::LowerCall_32SVR4(
 
         MemOpChains.push_back(
             DAG.getStore(Chain, dl, Arg, PtrOff, MachinePointerInfo()));
-      } else {
+      } else if (!IsSibCall) {
         // Calculate and remember argument location.
         CalculateTailCallArgDest(DAG, MF, false, Arg, SPDiff, LocMemOffset,
                                  TailCallArguments);
@@ -6335,7 +6432,7 @@ SDValue PPCTargetLowering::LowerCall_32SVR4(
     InGlue = Chain.getValue(1);
   }
 
-  if (IsTailCall)
+  if (IsTailCall && !IsSibCall)
     PrepareTailCall(DAG, InGlue, Chain, dl, SPDiff, NumBytes, LROp, FPOp,
                     TailCallArguments);
 
@@ -20656,8 +20753,8 @@ SDValue PPCTargetLowering::combineFMALike(SDNode *N,
 }
 
 bool PPCTargetLowering::mayBeEmittedAsTailCall(const CallInst *CI) const {
-  // Only duplicate to increase tail-calls for the 64bit SysV ABIs.
-  if (!Subtarget.is64BitELFABI())
+  // Only duplicate to increase tail-calls for the SysV ABIs.
+  if (!Subtarget.is64BitELFABI() && !Subtarget.is32BitELFABI())
     return false;
 
   // If not a tail call then no need to proceed.
@@ -20675,8 +20772,15 @@ bool PPCTargetLowering::mayBeEmittedAsTailCall(const CallInst *CI) const {
   if (!Callee || Callee->isVarArg())
     return false;
 
-  // Make sure the callee and caller calling conventions are eligible for tco.
   const Function *Caller = CI->getParent()->getParent();
+  // 32-bit SVR4 makes sibling calls in non-PIC code only (see
+  // IsEligibleForSibCall_32SVR4); -tailcallopt keeps fastcc tail calls only.
+  if (Subtarget.is32BitELFABI())
+    return !TM.Options.GuaranteedTailCallOpt && !TM.isPositionIndependent() &&
+           areCallingConvEligibleForSibCall_32SVR4(Caller->getCallingConv(),
+                                                   CI->getCallingConv());
+
+  // Make sure the callee and caller calling conventions are eligible for tco.
   if (!areCallingConvEligibleForTCO_64SVR4(Caller->getCallingConv(),
                                            CI->getCallingConv()))
       return false;

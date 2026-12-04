@@ -18,11 +18,11 @@ define void @foo(i32 %i) nounwind {
 ; CHECK-NEXT:  .LBB0_3: # %if.then2
 ; CHECK-NEXT:    bl bar
 ; CHECK-NEXT:  .LBB0_4: # %if.end3
-; CHECK-NEXT:    bl bar
 ; CHECK-NEXT:    lwz 0, 20(1)
 ; CHECK-NEXT:    addi 1, 1, 16
 ; CHECK-NEXT:    mtlr 0
-; CHECK-NEXT:    blr
+; CHECK-NEXT:    b bar
+; CHECK-NEXT:    #TC_RETURNd bar 0
 entry:
   switch i32 %i, label %if.end3 [
     i32 5, label %if.then
@@ -45,21 +45,14 @@ if.end3:
 define void @foo_tail(i1 %i) nounwind {
 ; CHECK-LABEL: foo_tail:
 ; CHECK:       # %bb.0: # %entry
-; CHECK-NEXT:    mflr 0
-; CHECK-NEXT:    stwu 1, -16(1)
 ; CHECK-NEXT:    andi. 3, 3, 1
-; CHECK-NEXT:    stw 0, 20(1)
 ; CHECK-NEXT:    bc 4, 1, .LBB1_2
 ; CHECK-NEXT:  # %bb.1: # %if.then
-; CHECK-NEXT:    bl bar
-; CHECK-NEXT:    b .LBB1_3
+; CHECK-NEXT:    b bar
+; CHECK-NEXT:    #TC_RETURNd bar 0
 ; CHECK-NEXT:  .LBB1_2: # %if.else
-; CHECK-NEXT:    bl bar
-; CHECK-NEXT:  .LBB1_3: # %if.end
-; CHECK-NEXT:    lwz 0, 20(1)
-; CHECK-NEXT:    addi 1, 1, 16
-; CHECK-NEXT:    mtlr 0
-; CHECK-NEXT:    blr
+; CHECK-NEXT:    b bar
+; CHECK-NEXT:    #TC_RETURNd bar 0
 entry:
   br i1 %i, label %if.then, label %if.else
 
