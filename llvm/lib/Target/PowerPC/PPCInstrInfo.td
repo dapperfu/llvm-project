@@ -5080,6 +5080,25 @@ def : E200SPRReadAlias<"mmucfg", 1015>;
 defm : E200SPRAlias<"l1finv0", 1016>;
 def : E200SPRReadAlias<"svr", 1023>;
 
+// Registers of the MPC57xx e200z4 cores that the tables above lack (MPC5744P
+// RM, Rev. 6, Figures 15-1 and 15-3, 15.9.7 and 15.9.8). The configuration
+// registers are read-only. Figure 15-1 gives SIR as SPR 992 and Figure 15-3
+// as 962; 992 is used.
+def : E200SPRReadAlias<"tir", 446>;
+defm : E200SPRAlias<"npidr", 517>;
+foreach N = 3-4 in
+  defm : E200SPRAlias<"dac"#N, !add(N, 589)>;
+defm : E200SPRAlias<"dbcr7", 596>;
+defm : E200SPRAlias<"dbcr8", 597>;
+defm : E200SPRAlias<"ddear", 600>;
+foreach N = 1-2 in
+  defm : E200SPRAlias<"dvc"#N#"u", !add(N, 600)>;
+defm : E200SPRAlias<"edbrac0", 638>;
+def : E200SPRReadAlias<"mpu0cfg", 692>;
+def : E200SPRReadAlias<"dmemcfg0", 694>;
+def : E200SPRReadAlias<"sir", 992>;
+defm : E200SPRAlias<"mpu0csr0", 1014>;
+
 def : InstAlias<"mfasr $RT", (MFSPR gprc:$RT, 280)>;
 def : InstAlias<"mtasr $RT", (MTSPR 280, gprc:$RT)>;
 

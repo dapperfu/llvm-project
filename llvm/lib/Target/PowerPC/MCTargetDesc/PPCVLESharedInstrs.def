@@ -657,6 +657,11 @@ PPC_VLE_SHARED(X, 0x7C000504, 0xFC0007FF, "stbdcbx")
 PPC_VLE_SHARED(X, 0x7C000544, 0xFC0007FF, "sthdcbx")
 PPC_VLE_SHARED(X, 0x7C000584, 0xFC0007FF, "stwdcbx")
 
+// Thread management registers: Power ISA 2.07B Book III-E 3.7.2;
+// MPC5744P RM Figure 15-2.
+PPC_VLE_SHARED(XFX, 0x7C0002DC, 0xFC0007FF, "mftmr")
+PPC_VLE_SHARED(XFX, 0x7C0003DC, 0xFC0007FF, "mttmr")
+
 // SPE2: e200z7 RM ch. 6, encodings from plans/spe2-encodings.tsv
 // (Power ISA 2.07B Book VLE ch. 7).
 PPC_VLE_SHARED(EVX, 0x10000080, 0xFC0007FF, "evdotpwcssi")

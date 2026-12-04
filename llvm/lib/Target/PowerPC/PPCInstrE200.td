@@ -26,6 +26,17 @@ def MPUWE   : XForm_0<31, 978, (outs), (ins), "mpuwe", IIC_LdStLoad, []>;
 def MPUSYNC : XForm_0<31, 566, (outs), (ins), "mpusync", IIC_SprTLBSYNC, []>;
 }
 
+// Thread management registers (Power ISA 2.07B Book III-E 3.7.2, mttmr; the
+// primary opcode 31 map of Appendix D gives mftmr extended opcode 366). The
+// 10-bit TMR field is split like an SPR number. The e200z4251n3 has one,
+// TMCFG0, TMR 16 (MPC5744P RM, Rev. 6, Figure 15-2).
+let Predicates = [IsBookE] in {
+def MFTMR : XFXForm_1<31, 366, (outs gprc:$RST), (ins i32imm:$SPR),
+                      "mftmr $RST, $SPR", IIC_SprMFSPR>;
+def MTTMR : XFXForm_1<31, 494, (outs), (ins i32imm:$SPR, gprc:$RST),
+                      "mttmr $SPR, $RST", IIC_SprMTSPR>;
+}
+
 // Decorated storage (Power ISA 2.07B Book II ch. 8; EREF 2.0 4.6.1.2.9). The
 // address is (rB) and the decoration (rA); a decorated load fills rT and a
 // decorated store sends rS. dsn sends only the decoration. They keep their

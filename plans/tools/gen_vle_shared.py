@@ -120,6 +120,15 @@ sys.stdout.write('\n// Decorated storage: Power ISA 2.07B Book II ch. 8 and Book
 emit([('X', 0x7C000000 | xo << 1, mask('X', 31, mnem) | 0x7C000000 | xo << 1,
        mnem) for xo, mnem in DS_EXTRA])
 
+# Thread management registers: mftmr and mttmr (Power ISA 2.07B Book III-E
+# 3.7.2 and the primary opcode 31 map of Appendix D: extended opcodes 366 and
+# 494). Primary opcode 31 XFX-form words; the VLE-only e200z4251n3 has TMCFG0,
+# TMR 16 (MPC5744P RM Figure 15-2).
+TM_EXTRA = [(366, 'mftmr'), (494, 'mttmr')]
+sys.stdout.write('\n// Thread management registers: Power ISA 2.07B Book III-E 3.7.2;\n'
+                 '// MPC5744P RM Figure 15-2.\n')
+emit([('XFX', 0x7C000000 | xo << 1, 0xFC0007FF, mnem) for xo, mnem in TM_EXTRA])
+
 # SPE2 (SPE 2.1, e200z7 RM ch. 6): the SPE2 instructions are primary opcode 4
 # EVX words, available in VLE as the other primary opcode 4 categories are
 # (Power ISA 2.07B Book VLE ch. 7). The encodings and fixed-bit masks are
