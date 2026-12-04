@@ -222,6 +222,11 @@ class ModulePass;
 
     /// MO_GOT_PCREL_FLAG = MO_PCREL_FLAG | MO_GOT_FLAG
     MO_GOT_PCREL_FLAG,
+
+    /// MO_SDA21 - symbol@sda21: the address of small data from base 0, which
+    /// the linker replaces with r13, r2 or r0 (PowerPC EABI, R_PPC_EMB_SDA21;
+    /// VLE: R_PPC_VLE_SDA21).
+    MO_SDA21,
   };
   } // end namespace PPCII
 

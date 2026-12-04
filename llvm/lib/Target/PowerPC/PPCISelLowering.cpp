@@ -23,6 +23,7 @@
 #include "PPCSelectionDAGInfo.h"
 #include "PPCSubtarget.h"
 #include "PPCTargetMachine.h"
+#include "PPCTargetObjectFile.h"
 #include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/APSInt.h"
@@ -2725,6 +2726,27 @@ static void fixupFuncForFI(SelectionDAG &DAG, int FrameIdx, EVT VT) {
 /// a signed 16-bit displacement [r+imm], and if it is not better
 /// represented as reg+reg.  If \p EncodingAlignment is non-zero, only accept
 /// displacements that are multiples of that value.
+/// Small data: the address of a small-data global, plus a 16-bit constant, is
+/// sym+C@sda21 from base 0 (D-form loads, stores and la only).
+bool PPCTargetLowering::selectSmallDataAddress(SDValue N, SDValue &Disp,
+                                               SDValue &Base,
+                                               SelectionDAG &DAG) const {
+  SDValue SDA = N;
+  int16_t Offset = 0;
+  if (N.getOpcode() == ISD::ADD &&
+      N.getOperand(0).getOpcode() == PPCISD::SDA21 &&
+      isIntS16Immediate(N.getOperand(1), Offset))
+    SDA = N.getOperand(0);
+  if (SDA.getOpcode() != PPCISD::SDA21)
+    return false;
+  const auto *GA = cast<GlobalAddressSDNode>(SDA.getOperand(0));
+  Disp = DAG.getTargetGlobalAddress(GA->getGlobal(), SDLoc(N),
+                                    N.getValueType(), GA->getOffset() + Offset,
+                                    PPCII::MO_SDA21);
+  Base = DAG.getRegister(PPC::ZERO, N.getValueType());
+  return true;
+}
+
 bool PPCTargetLowering::SelectAddressRegImm(
     SDValue N, SDValue &Disp, SDValue &Base, SelectionDAG &DAG,
     MaybeAlign EncodingAlignment) const {
@@ -2739,6 +2761,9 @@ bool PPCTargetLowering::SelectAddressRegImm(
   // If this can be more profitably realized as r+r, fail.
   if (SelectAddressRegReg(N, Disp, Base, DAG, EncodingAlignment))
     return false;
+
+  if (!EncodingAlignment && selectSmallDataAddress(N, Disp, Base, DAG))
+    return true; // [sym@sda21 + 0]
 
   if (N.getOpcode() == ISD::ADD) {
     int16_t imm = 0;
@@ -3643,6 +3668,16 @@ SDValue PPCTargetLowering::LowerGlobalTLSAddressLinux(SDValue Op,
   llvm_unreachable("Unknown TLS model!");
 }
 
+bool PPCTargetLowering::isSmallDataGlobal(const GlobalValue *GV) const {
+  if (Subtarget.isPPC64() || !Subtarget.isSVR4ABI() ||
+      getTargetMachine().isPositionIndependent())
+    return false;
+  const GlobalObject *GO = GV->getAliaseeObject();
+  const auto *TLOF = static_cast<const PPC64LinuxTargetObjectFile *>(
+      getTargetMachine().getObjFileLowering());
+  return GO && TLOF->isGlobalInSmallSection(GO, getTargetMachine());
+}
+
 SDValue PPCTargetLowering::LowerGlobalAddress(SDValue Op,
                                               SelectionDAG &DAG) const {
   EVT PtrVT = Op.getValueType();
@@ -3682,6 +3717,14 @@ SDValue PPCTargetLowering::LowerGlobalAddress(SDValue Op,
                                             GSDN->getOffset(),
                                             PPCII::MO_PIC_FLAG);
     return getTOCEntry(DAG, DL, GA);
+  }
+
+  // Small data (-msdata=eabi): one instruction, sym@sda21 from base 0, reaches
+  // the global; the linker supplies r13, r2 or r0 (PowerPC EABI 4.8).
+  if (isSmallDataGlobal(GV)) {
+    SDValue GA = DAG.getTargetGlobalAddress(GV, DL, PtrVT, GSDN->getOffset(),
+                                            PPCII::MO_SDA21);
+    return DAG.getNode(PPCISD::SDA21, DL, PtrVT, GA);
   }
 
   SDValue GAHi =
@@ -21084,6 +21127,9 @@ PPC::AddrMode PPCTargetLowering::SelectOptimalAddrMode(const SDNode *Parent,
 
   // Get the optimal address mode based on the Flags.
   PPC::AddrMode Mode = getAddrModeForFlags(Flags);
+
+  if (Mode == PPC::AM_DForm && selectSmallDataAddress(N, Disp, Base, DAG))
+    return Mode;
 
   // If the address mode is DS-Form or DQ-Form, check if the FI is aligned.
   // Select an X-Form load if it is not.

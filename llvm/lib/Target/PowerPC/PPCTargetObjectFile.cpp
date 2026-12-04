@@ -11,17 +11,62 @@
 #include "MCTargetDesc/PPCMCTargetDesc.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/Constants.h"
 #include "llvm/IR/GlobalVariable.h"
+#include "llvm/IR/Metadata.h"
+#include "llvm/IR/Module.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCSubtargetInfo.h"
+#include "llvm/MC/MCSectionELF.h"
+#include "llvm/Support/CommandLine.h"
 
 using namespace llvm;
+
+static cl::opt<unsigned> SmallDataLimitOpt(
+    "ppc-small-data-limit", cl::Hidden,
+    cl::desc("Put 32-bit EABI globals of at most this many bytes in the small "
+             "data areas (overrides the SmallDataLimit module flag)"));
 
 void PPC64LinuxTargetObjectFile::initialize(MCContext &Ctx,
                                             const TargetMachine &TM,
                                             const Module &M) {
   TargetLoweringObjectFileELF::initialize(Ctx, TM, M);
+  // clang -msdata=eabi -G N records N as the SmallDataLimit module flag.
+  SmallDataLimit = 0;
+  if (auto *Limit = mdconst::extract_or_null<ConstantInt>(
+          M.getModuleFlag("SmallDataLimit")))
+    SmallDataLimit = Limit->getZExtValue();
+  if (SmallDataLimitOpt.getNumOccurrences())
+    SmallDataLimit = SmallDataLimitOpt;
+  if (!TM.getTargetTriple().isPPC32() || TM.isPositionIndependent())
+    SmallDataLimit = 0;
+}
+
+// The small data areas of the 32-bit PowerPC EABI (Power Architecture 32-bit
+// ABI Supplement 1.0 Embedded, 4.8): writable data in .sdata and .sbss,
+// addressed from r13 = _SDA_BASE_, and read-only data in .sdata2, from r2 =
+// _SDA2_BASE_. As with GCC's -msdata=eabi, every unit of a program must use
+// the same limit: a declaration of a small object is assumed to be defined
+// in one of these sections.
+bool PPC64LinuxTargetObjectFile::isGlobalInSmallSection(
+    const GlobalObject *GO, const TargetMachine &TM) const {
+  const auto *GV = dyn_cast<GlobalVariable>(GO);
+  if (!SmallDataLimit || !GV || GV->isThreadLocal())
+    return false;
+  if (GV->hasSection()) {
+    StringRef Section = GV->getSection();
+    return Section == ".sdata" || Section == ".sbss" ||
+           Section == ".sdata2" || Section.starts_with(".sdata.") ||
+           Section.starts_with(".sbss.") || Section.starts_with(".sdata2.");
+  }
+  if (GV->hasCommonLinkage())
+    return false;
+  Type *Ty = GV->getValueType();
+  if (!Ty->isSized())
+    return false;
+  uint64_t Size = GV->getDataLayout().getTypeAllocSize(Ty);
+  return Size > 0 && Size <= SmallDataLimit;
 }
 
 MCSection *PPC64LinuxTargetObjectFile::SelectSectionForGlobal(
@@ -46,6 +91,18 @@ MCSection *PPC64LinuxTargetObjectFile::SelectSectionForGlobal(
     if (GVar && GVar->isConstant() &&
         GVar->getInitializer()->needsDynamicRelocation())
       Kind = SectionKind::getReadOnlyWithRel();
+  }
+
+  if (isGlobalInSmallSection(GO, TM) && !GO->hasSection()) {
+    StringRef Base = Kind.isBSS()        ? ".sbss"
+                     : Kind.isReadOnly() ? ".sdata2"
+                                         : ".sdata";
+    unsigned Type = Kind.isBSS() ? ELF::SHT_NOBITS : ELF::SHT_PROGBITS;
+    unsigned Flags = ELF::SHF_ALLOC | (Kind.isReadOnly() ? 0 : ELF::SHF_WRITE);
+    if (TM.getDataSections())
+      return getContext().getELFSection(Base + "." + GO->getName(), Type,
+                                        Flags);
+    return getContext().getELFSection(Base, Type, Flags);
   }
 
   // A section holds either VLE or non-VLE code, never both (VLE Programming

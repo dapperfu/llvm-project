@@ -404,6 +404,17 @@ bool PPCVLEConversion::convert(MachineInstr &MI) {
   case PPC::ADDI:
   case PPC::LA:
     if (MI.getOperand(1).getReg() == PPC::ZERO) {
+      // Small data: e_add16i rD, 0, sym@sda21 takes R_PPC_VLE_SDA21, whose
+      // RA field the linker sets to r13, r2 or, for .PPC.EMB.sdata0, makes
+      // the instruction e_li (VLEPIM Rev. 1, Table 2-4).
+      if (MI.getOperand(2).getTargetFlags() == PPCII::MO_SDA21) {
+        buildBefore(MI, PPC::E_ADD16I)
+            .add(MI.getOperand(0))
+            .addReg(PPC::R0, RegState::Undef)
+            .add(MI.getOperand(2));
+        MI.eraseFromParent();
+        return true;
+      }
       if (!MI.getOperand(2).isImm())
         return false;
       buildBefore(MI, PPC::E_LI)

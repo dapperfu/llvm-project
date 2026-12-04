@@ -727,6 +727,10 @@ namespace llvm {
     SDValue LowerGlobalTLSAddressAIX(SDValue Op, SelectionDAG &DAG) const;
     SDValue LowerGlobalTLSAddressLinux(SDValue Op, SelectionDAG &DAG) const;
     SDValue LowerGlobalAddress(SDValue Op, SelectionDAG &DAG) const;
+    /// Whether \p GV lives in an EABI small data area (-msdata=eabi).
+    bool isSmallDataGlobal(const GlobalValue *GV) const;
+    bool selectSmallDataAddress(SDValue N, SDValue &Disp, SDValue &Base,
+                                SelectionDAG &DAG) const;
     SDValue LowerJumpTable(SDValue Op, SelectionDAG &DAG) const;
     SDValue LowerSETCC(SDValue Op, SelectionDAG &DAG) const;
     SDValue LowerBR_CC(SDValue Op, SelectionDAG &DAG) const;

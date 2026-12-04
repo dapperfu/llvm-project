@@ -301,6 +301,11 @@ def PPCxsminc : SDNode<"PPCISD::XSMINC", SDT_PPCFPMinMax, []>;
 def PPChi       : SDNode<"PPCISD::Hi", SDTIntBinOp, []>;
 def PPClo       : SDNode<"PPCISD::Lo", SDTIntBinOp, []>;
 
+// The address of a global in the EABI small data areas: sym@sda21 from base
+// 0, which the linker replaces with r13 (.sdata, .sbss), r2 (.sdata2) or r0.
+// Unlike PPClo it is not an offset from another register.
+def PPCsda21    : SDNode<"PPCISD::SDA21", SDTIntUnaryOp, []>;
+
 // GPRC = TOC_ENTRY GA, TOC
 // Loads the entry for GA from the TOC, where the TOC base is given by
 // the last operand.
@@ -3505,6 +3510,8 @@ def : Pat<(int_ppc_mffsl), (MFFSL)>;
 // Hi and Lo for Darwin Global Addresses.
 def : Pat<(PPChi tglobaladdr:$in, 0), (LIS tglobaladdr:$in)>;
 def : Pat<(PPClo tglobaladdr:$in, 0), (LI tglobaladdr:$in)>;
+// la rD, sym@sda21(0) (PowerPC EABI 4.8; R_PPC_EMB_SDA21).
+def : Pat<(i32 (PPCsda21 tglobaladdr:$in)), (LA (i32 ZERO), tglobaladdr:$in)>;
 def : Pat<(PPChi tconstpool:$in, 0), (LIS tconstpool:$in)>;
 def : Pat<(PPClo tconstpool:$in, 0), (LI tconstpool:$in)>;
 def : Pat<(PPChi tjumptable:$in, 0), (LIS tjumptable:$in)>;
