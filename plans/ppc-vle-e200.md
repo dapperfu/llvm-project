@@ -377,11 +377,16 @@ static (see Testing).
    Base selection is done (`PPCVLEBaseSelect`, before register allocation):
    `-Os` 19,136 (0.90 of GCC), `-Oz` 18,516, `-O2` 20,872 (0.92); see
    "Base selection (cause 4)" in `plans/e200-code-size.md`.
-9. Small data: `R_PPC_VLE_SDA21` on `e_add16i` and `R_PPC_EMB_SDA21` on loads
-   and stores [Power.org 32-bit ABI 4.13.6]. Not started: LLVM has no PPC32
-   small-data codegen yet.
-10. Code quality, not started: `e_li` for 17-20-bit constants instead of
-    `lis`/`ori`, and dropping the unused old-SP copy after `stwux`.
+9. Done: small data with `-msdata=eabi` (`-G`, default 8; off by default, as
+   in NXP GCC): objects of at most `-G` bytes go in `.sdata`, `.sbss` and
+   `.sdata2` [Power.org 32-bit ABI 4.8]; loads and stores are
+   `e_lwz rD, sym@sda21(0)` (`R_PPC_EMB_SDA21`) and addresses
+   `e_add16i rD, 0, sym@sda21` (`R_PPC_VLE_SDA21`) [Power.org 32-bit ABI
+   4.13.6, VLEPIM Table 2-4]; lld supplies r13, r2 or r0. DEVKIT `-Os`:
+   18,100 to 17,974 bytes. See `plans/e200-code-size.md`.
+10. `e_li` for 17-20-bit constants instead of `lis`/`ori`: done in
+    `PPCVLEPrepare` (DEVKIT `-Os` 19,140 to 18,398 bytes). Not started:
+    dropping the unused old-SP copy after `stwux`.
 
 ### M5: e200 scheduling models
 - Pipeline and latency models from each RM's "Instruction Pipeline and
