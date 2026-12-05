@@ -4,9 +4,17 @@
 #   make deb-clean  remove the package and its staging tree (keeps the build)
 #
 # The package holds clang, lld, the LLVM binutils and the compiler-rt
-# builtins for the e200 cores. It installs to /opt/nxp/powerpc-vle-llvm and
+# builtins for the e200 cores. It installs to /opt/e200-toolchain and
 # puts nothing else on the system except its copyright file, so
 # "dpkg -r powerpc-vle-llvm" removes it completely.
+#
+# The tools in /opt/nxp/powerpc-vle-llvm/bin carry the target triple as a
+# prefix (powerpc-unknown-eabi-clang, powerpc-unknown-eabi-ld.lld,
+# powerpc-unknown-eabi-llvm-objdump, ...), so that directory can be put in
+# PATH without hiding the clang, lld and llvm-* tools of the system. They
+# are links to the LLVM install tree in /opt/nxp/powerpc-vle-llvm/lib/llvm,
+# whose bin directory has the same tools under their plain names; keep that
+# one out of PATH.
 #
 # The tools are linked statically (DEB_STATIC=ON), so the package has no
 # dependencies and runs on any Debian based system of the build
@@ -14,7 +22,7 @@
 # the package depends on the C library version of the build host.
 
 DEB_NAME    ?= powerpc-vle-llvm
-DEB_PREFIX  ?= /opt/nxp/$(DEB_NAME)
+DEB_PREFIX  ?= /opt/e200-toolchain
 DEB_BUILD   ?= build-deb
 DEB_STATIC  ?= ON
 DEB_OUT     ?= $(DEB_NAME).deb
@@ -67,10 +75,10 @@ deb:
 	@[ -n "$(CMAKE)" ] || { echo "make deb: need CMake >= $(CMAKE_MIN); set CMAKE=/path/to/cmake" >&2; exit 1; }
 	$(CMAKE) -G Ninja -S $(ROOT)/llvm -B $(BUILD) \
 	  -DCMAKE_BUILD_TYPE=Release \
-	  -DCMAKE_INSTALL_PREFIX=$(DEB_PREFIX) \
+	  -DCMAKE_INSTALL_PREFIX=$(DEB_LLVM_DIR) \
 	  -DLLVM_ENABLE_PROJECTS="clang;lld" \
 	  -DLLVM_TARGETS_TO_BUILD=PowerPC \
-	  -DLLVM_DEFAULT_TARGET_TRIPLE=powerpc-unknown-eabi \
+	  -DLLVM_DEFAULT_TARGET_TRIPLE=$(DEB_TRIPLE) \
 	  -DLLVM_ENABLE_ASSERTIONS=OFF \
 	  -DLLVM_INSTALL_TOOLCHAIN_ONLY=OFF \
 	  "-DLLVM_DISTRIBUTION_COMPONENTS=$(subst $(space),;,$(strip $(DEB_COMPONENTS)))" \
@@ -88,7 +96,13 @@ deb:
 	# clang that was just built.
 	PATH="$(dir $(CMAKE)):$$PATH" $(ROOT)/plans/tools/build_e200_runtimes.sh \
 	  $(BUILD) $(BUILD)/e200-rt
-	cp -a $(BUILD)/lib/clang-runtimes $(STAGE)$(DEB_PREFIX)/lib/
+	cp -a $(BUILD)/lib/clang-runtimes $(STAGE)$(DEB_LLVM_DIR)/lib/
+	# $(DEB_PREFIX)/bin: every tool as <triple>-<tool>, a relative link
+	# into the LLVM install tree.
+	mkdir -p $(STAGE)$(DEB_PREFIX)/bin
+	for tool in $(STAGE)$(DEB_LLVM_DIR)/bin/*; do \
+	  ln -sr $$tool $(STAGE)$(DEB_PREFIX)/bin/$(DEB_TRIPLE)-$${tool##*/} || exit 1; \
+	done
 	install -D -m 644 $(ROOT)/LICENSE.TXT \
 	  $(STAGE)/usr/share/doc/$(DEB_NAME)/copyright
 	chmod -R u+rwX,go+rX,go-w $(STAGE)
@@ -106,7 +120,9 @@ deb:
 	  echo " clang, lld and the LLVM binutils for bare-metal PowerPC EABI,"; \
 	  echo " with the compiler-rt builtins for the NXP e200 cores in Book E"; \
 	  echo " and VLE encodings. Installed in $(DEB_PREFIX);"; \
-	  echo " the tools are in $(DEB_PREFIX)/bin."; \
+	  echo " the tools are in $(DEB_PREFIX)/bin as"; \
+	  echo " $(DEB_TRIPLE)-clang, $(DEB_TRIPLE)-ld.lld,"; \
+	  echo " $(DEB_TRIPLE)-llvm-objdump and so on."; \
 	} > $(STAGE)/DEBIAN/control
 	# xz: read by every dpkg, unlike the zstd default of newer Ubuntu.
 	dpkg-deb --root-owner-group -Zxz --build $(STAGE) $(DEB_OUT)

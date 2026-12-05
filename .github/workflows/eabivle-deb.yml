@@ -89,7 +89,7 @@ jobs:
           DEB: ${{ steps.package.outputs.deb }}
         run: |
           sudo dpkg -i "dist/$DEB"
-          bin=/opt/nxp/powerpc-vle-llvm/bin
+          bin=/opt/e200-toolchain/bin
           "$bin/clang" --version
           printf 'int add(int a, int b) { return a + b; }\n' > smoke.c
           "$bin/clang" -mcpu=e200z4 -mvle -Os -c smoke.c -o smoke.o
@@ -126,6 +126,6 @@ jobs:
         run: |
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --verify-tag \
-              --notes "LLVM toolchain for PowerPC e200 cores with VLE. Install with \`sudo dpkg -i\`; the tools are in /opt/nxp/powerpc-vle-llvm/bin."
+              --notes "LLVM toolchain for PowerPC e200 cores with VLE. Install with \`sudo dpkg -i\`; the tools are in /opt/e200-toolchain/bin."
           fi
           gh release upload "$TAG" dist/* --clobber

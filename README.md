@@ -73,7 +73,7 @@ The plan, the status of each piece and the list of reference manuals are in
 
 The `e200/VLE Debian package` workflow under Actions builds
 `powerpc-vle-llvm.deb` when the toolchain changes. The package is statically
-linked, installs to `/opt/nxp/powerpc-vle-llvm` and has no dependencies. To build it
+linked, installs to `/opt/e200-toolchain` and has no dependencies. To build it
 locally (CMake 3.31 or newer, Ninja):
 
 ```bash
@@ -87,7 +87,7 @@ sudo dpkg -i powerpc-vle-llvm.deb
 Then, for an MPC5744P:
 
 ```bash
-/opt/nxp/powerpc-vle-llvm/bin/clang -mcpu=e200z4251n3 -Os -c main.c
+/opt/e200-toolchain/bin/clang -mcpu=e200z4251n3 -Os -c main.c
 ```
 
 For a development build, configure LLVM as usual with
