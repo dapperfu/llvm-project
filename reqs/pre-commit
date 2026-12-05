@@ -1,0 +1,26 @@
+#!/bin/sh
+# Git pre-commit hook for the StrictDoc requirements in reqs/.
+# Installed by "make -C reqs strictdoc-init" as .git/hooks/pre-commit.
+#
+# Validates the requirements and regenerates the HTML when .sdoc files are
+# staged or the HTML is older than an .sdoc file. Rejects the commit when
+# validation or generation fails.
+
+top=$(git rev-parse --show-toplevel) || exit 1
+[ -f "$top/reqs/Makefile" ] || exit 0
+
+stamp="$top/requirements_html/.stamp"
+staged=$(git diff --cached --name-only -- 'reqs/*.sdoc')
+stale=
+if [ -e "$stamp" ]; then
+    stale=$(find "$top/reqs" -name '*.sdoc' -newer "$stamp" -print -quit)
+fi
+
+if [ -n "$staged" ] || [ -n "$stale" ]; then
+    make -s -C "$top/reqs" strictdoc-validate strictdoc-generate >/dev/null || {
+        echo "pre-commit: StrictDoc validation or generation failed" >&2
+        echo "pre-commit: run 'make -C reqs strictdoc-validate' for details" >&2
+        exit 1
+    }
+fi
+exit 0
