@@ -14,6 +14,24 @@ It is the Windows counterpart of `make deb` in the top-level `Makefile`.
   **Windows containers** mode. A Windows image cannot run on Linux.
 - About 40 GB of free disk space and 16 GB of memory for the container.
 
+## With make
+
+From the root of the checkout, in a shell that has GNU make (Git Bash,
+MSYS2):
+
+```bash
+make windows-toolchain
+```
+
+This builds the image, runs it and writes the installer and the zip to
+`dist/`, named with the LLVM version and the commit, for example
+`dist/e200-toolchain-24.0.0-git20261205.abc123def456-win64-setup.exe`.
+`WIN_OUT=<dir>` picks another folder; `WIN_MEMORY`, `WIN_CPUS` and
+`WIN_BUILD_ARGS` are described in the top-level `Makefile`.
+`make windows-toolchain-clean` removes the two files.
+
+The sections below are the same steps by hand.
+
 ## Build the image
 
 From the root of the checkout:

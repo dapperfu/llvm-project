@@ -2,6 +2,9 @@
 #
 #   make deb        build the toolchain and write powerpc-vle-llvm.deb
 #   make deb-clean  remove the package and its staging tree (keeps the build)
+#   make windows-toolchain        build the Windows installer in a Windows
+#                                 container; see "Windows installer" below
+#   make windows-toolchain-clean  remove the installer and the zip
 #
 # The package holds clang, lld, the LLVM binutils and the compiler-rt
 # builtins for the e200 cores. It installs to /opt/e200-toolchain and
@@ -73,7 +76,8 @@ LLVM_VERSION := $(shell sed -n 's/^ *set(LLVM_VERSION_\(MAJOR\|MINOR\|PATCH\) \(
 GIT_STAMP := $(shell git -C $(ROOT) log -1 --date=format:%Y%m%d --format=%cd.%h 2>/dev/null)
 GIT_DIRTY := $(shell git -C $(ROOT) diff --quiet HEAD -- llvm clang lld compiler-rt cmake 2>/dev/null || echo .dirty)
 DEB_VERSION ?= $(LLVM_VERSION)$(if $(GIT_STAMP),~git$(GIT_STAMP)$(GIT_DIRTY))
-DEB_ARCH := $(shell dpkg --print-architecture)
+# Expanded only by the deb recipe: there is no dpkg on a Windows host.
+DEB_ARCH = $(shell dpkg --print-architecture)
 
 .PHONY: deb deb-clean
 deb:
@@ -135,3 +139,58 @@ deb:
 
 deb-clean:
 	rm -rf $(STAGE) $(DEB_OUT)
+
+# Windows installer
+#
+# "make windows-toolchain" builds the image in utils/e200-windows and runs it
+# on this checkout. It writes
+#   $(WIN_OUT)/e200-toolchain-<version>-win64-setup.exe  self-extracting
+#                                 installer, default folder C:\e200-toolchain
+#   $(WIN_OUT)/e200-toolchain-<version>-win64.zip        the same tree
+# It needs a Windows host with Docker in Windows containers mode and a make
+# with a POSIX shell (Git Bash, MSYS2). See utils/e200-windows/README.md.
+
+# Where the installer and the zip go.
+WIN_OUT     ?= dist
+WIN_IMAGE   ?= e200-toolchain-win
+# Docker volume that keeps the build tree between runs.
+WIN_VOLUME  ?= e200-build
+# Limits of the container. With Hyper-V isolation the defaults (1 GB, two
+# processors) are too small to link clang.
+WIN_MEMORY  ?= 16g
+WIN_CPUS    ?= $(or $(NUMBER_OF_PROCESSORS),$(shell nproc 2>/dev/null),4)
+# <llvm version>-git<commit date>.<commit>[.dirty]
+WIN_VERSION ?= $(LLVM_VERSION)$(if $(GIT_STAMP),-git$(GIT_STAMP)$(GIT_DIRTY))
+# Extra arguments for docker build, e.g.
+#   WIN_BUILD_ARGS="--build-arg BASE_IMAGE=mcr.microsoft.com/windows/servercore:ltsc2025"
+WIN_BUILD_ARGS ?=
+DOCKER      ?= docker
+
+WIN_BASE  = $(WIN_OUT)/e200-toolchain-$(WIN_VERSION)-win64
+# docker wants C:/... paths for the mounts, not the /c/... of an MSYS shell.
+win_path  = $(shell cygpath -m '$(1)' 2>/dev/null || echo '$(1)')
+
+.PHONY: windows-toolchain windows-toolchain-clean
+# MSYS must not rewrite the C:\... container paths.
+windows-toolchain: export MSYS_NO_PATHCONV = 1
+windows-toolchain: export MSYS2_ARG_CONV_EXCL = *
+windows-toolchain:
+	@os=$$($(DOCKER) info --format '{{.OSType}}') || exit 1; \
+	[ "$$os" = windows ] || { \
+	  echo "make windows-toolchain: docker runs $$os containers; this needs a Windows host with Docker in Windows containers mode" >&2; \
+	  exit 1; }
+	$(DOCKER) build -t $(WIN_IMAGE) $(WIN_BUILD_ARGS) '$(call win_path,$(ROOT)/utils/e200-windows)'
+	mkdir -p $(WIN_OUT)
+	$(DOCKER) run --rm --memory $(WIN_MEMORY) --cpus $(WIN_CPUS) \
+	  -v '$(call win_path,$(ROOT)):C:\src' \
+	  -v '$(WIN_VOLUME):C:\build' \
+	  -v '$(call win_path,$(abspath $(WIN_OUT))):C:\out' \
+	  -e E200_VERSION=$(WIN_VERSION) \
+	  $(WIN_IMAGE)
+	@test -f $(WIN_BASE)-setup.exe || { \
+	  echo "make windows-toolchain: $(WIN_BASE)-setup.exe was not written" >&2; exit 1; }
+	@echo "wrote $(WIN_BASE)-setup.exe and $(WIN_BASE).zip"
+
+windows-toolchain-clean:
+	rm -f $(WIN_OUT)/e200-toolchain-*-win64-setup.exe \
+	  $(WIN_OUT)/e200-toolchain-*-win64.zip

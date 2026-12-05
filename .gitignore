@@ -33,6 +33,8 @@
 
 # Package written by "make deb"
 /powerpc-vle-llvm.deb
+# Output of "make windows-toolchain".
+/dist/
 
 #==============================================================================#
 # Explicit files to ignore (only matches one).
