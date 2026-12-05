@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changes required for the e200z4251n3</title>
+  <meta name="description"
+        content="Each compiler, assembler, and ABI change required to support the MPC5744P e200z4251n3, with the reference-manual section it comes from.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #10202b;
+      --signal: #e8590c;
+      --bg: #ffffff;
+      --bg-alt: #f4f5f6;
+      --text: #1b252c;
+      --muted: #5c6870;
+      --line: #d9dee2;
+      --mark: #fff3d6;
+      --code: #a33a00;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --signal: #ff8a4c;
+        --bg: #0f171d;
+        --bg-alt: #16212a;
+        --text: #e4e9ec;
+        --muted: #9aa7b0;
+        --line: #2b3944;
+        --mark: #3a2e12;
+        --code: #ffc078;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+    }
+    a { color: inherit; }
+    p { margin: 0 0 1rem; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+                   "Liberation Mono", monospace;
+      font-size: .9em;
+    }
+    code { color: var(--code); }
+    h1, h2, h3 { margin: 0; line-height: 1.25; }
+    h1, h2 { text-wrap: balance; letter-spacing: -.01em; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); margin-bottom: 1rem; }
+    h2 { font-size: clamp(1.4rem, 2.6vw, 1.85rem); margin-bottom: .75rem; }
+    h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+
+    .container { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+    .prose { max-width: 44rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: .875rem; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .container {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; min-height: 3.5rem;
+    }
+    nav a { text-decoration: none; }
+    nav .brand { font-weight: 600; }
+    nav ul { display: none; list-style: none; margin: 0; padding: 0; gap: 1.25rem; }
+    nav ul a { color: var(--muted); }
+    nav ul a:hover { color: var(--text); }
+    @media (min-width: 56rem) { nav ul { display: flex; } }
+
+    header.hero {
+      background: var(--ink); color: #f4f1ea;
+      padding: 3.5rem 0 3rem;
+    }
+    header.hero .lead { color: #c9d3d9; font-size: 1.15rem; max-width: 44rem; }
+    .eyebrow {
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 600; color: #ff8a4c; margin-bottom: .75rem;
+    }
+
+    main { padding: 2.5rem 0 4rem; }
+    section { scroll-margin-top: 4.5rem; margin: 0 0 3rem; }
+    section.band {
+      background: var(--bg-alt);
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      padding: 2.5rem max(1.25rem, calc(50vw - 36rem));
+    }
+
+    .layout {
+      display: grid; gap: 2rem;
+    }
+    @media (min-width: 64rem) {
+      .layout { grid-template-columns: 16rem 1fr; align-items: start; }
+    }
+    .toc {
+      border: 1px solid var(--line); border-radius: .5rem;
+      padding: 1rem 1.1rem; background: var(--bg);
+    }
+    @media (min-width: 64rem) {
+      .toc { position: sticky; top: 4.5rem; }
+    }
+    .toc p { margin: 0 0 .5rem; font-size: .75rem; letter-spacing: .08em;
+             text-transform: uppercase; font-weight: 600; color: var(--muted); }
+    .toc ol { margin: 0; padding-left: 1.2rem; }
+    .toc li { margin: .25rem 0; }
+    .toc a { text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    blockquote {
+      margin: 0 0 1rem; padding: .25rem 0 .25rem 1rem;
+      border-left: 4px solid var(--signal);
+    }
+    .change { margin: 0 0 2.75rem; }
+    .change .num {
+      display: inline-block; font-size: .75rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--signal);
+      margin-bottom: .35rem;
+    }
+    .cite {
+      margin: .75rem 0 0; padding: .65rem .85rem;
+      background: var(--bg-alt); border-radius: .375rem;
+      font-size: .875rem; color: var(--muted);
+    }
+    .cite strong { color: var(--text); font-weight: 600; }
+
+    .scroll { overflow-x: auto; margin: 0 0 1rem; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-variant-numeric: tabular-nums; font-size: .95rem;
+    }
+    th, td {
+      padding: .5rem .7rem; text-align: left; vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    thead th { border-bottom-width: 2px; font-size: .8rem; letter-spacing: .03em; }
+    tbody tr:hover > * { background: var(--bg-alt); }
+
+    ul, ol { margin: 0 0 1rem; padding-left: 1.25rem; }
+    li { margin: .3rem 0; }
+    .note {
+      margin: 1rem 0; padding: .9rem 1.1rem;
+      border: 1px solid var(--line); border-radius: .375rem;
+    }
+    footer { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+    footer .container {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="brand" href="index.html">LLVM for e200 / VLE</a>
+    <ul>
+      <li><a href="#core">The core</a></li>
+      <li><a href="#changes">Changes</a></li>
+      <li><a href="#open">Not encodable</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+    <a href="index.html">Overview</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <p class="eyebrow">MPC5744P &middot; e200z4251n3</p>
+    <h1>Changes required to support the e200z4251n3</h1>
+    <p class="lead">
+      The main core of the MPC5744P is an e200z4-family core, and it is a
+      different machine from the e200z446n3 that the standalone e200z4 core
+      reference manual describes. These are the changes a compiler, assembler,
+      and ABI have to make for it. Each one names the manual, the revision,
+      and the section, table, or figure it comes from.
+    </p>
+  </div>
+</header>
+
+<main>
+  <div class="container layout">
+    <nav class="toc" aria-label="Contents">
+      <p>Contents</p>
+      <ol>
+        <li><a href="#core">Which core</a></li>
+        <li><a href="#cpu">Its own <code>-mcpu</code></a></li>
+        <li><a href="#vle">VLE is the instruction set</a></li>
+        <li><a href="#align">Halfwords and CR0–CR3</a></li>
+        <li><a href="#gpr">32-bit GPRs, scalar EFPU2</a></li>
+        <li><a href="#efpu">Floating-point code</a></li>
+        <li><a href="#pipe">Pipeline and issue</a></li>
+        <li><a href="#cache">Caches and <code>dcbz</code></a></li>
+        <li><a href="#mpu">MPU, in place of an MMU</a></li>
+        <li><a href="#dsmc">Decorated storage</a></li>
+        <li><a href="#esc"><code>e_sc</code></a></li>
+        <li><a href="#spr">Registers</a></li>
+        <li><a href="#kept">Instructions the timing tables keep</a></li>
+        <li><a href="#open">Named, with no encoding</a></li>
+        <li><a href="#family">Family manual vs device manual</a></li>
+        <li><a href="#sources">Source list</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <section id="core">
+        <h2>Which core this is</h2>
+        <div class="prose">
+          <p>
+            On revision 2 of the MPC5744P, Main Core_0 is an e200z4251n3.
+            Checker Core_0s is an e200z424. The checker runs the same
+            instruction stream in delayed lockstep and has no instruction
+            cache, data cache, or local data memory of its own. It is enabled
+            or disabled with the core. It is not a second CPU to compile for.
+          </p>
+          <p>
+            Revision 1.0 of the same device used an e200z4201n3, which has
+            neither LSP nor SPE. This page is the revision 2 core.
+          </p>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Fact</th>
+                <th scope="col">Value on the e200z4251n3</th>
+                <th scope="col">Where it is written</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Device and silicon</td>
+                <td>MPC5744P rev. 2, core 0. Rev. 1.0 is an e200z4201n3.</td>
+                <td>AN4802 Table 2</td>
+              </tr>
+              <tr>
+                <td>Checker</td>
+                <td>e200z424, delayed lockstep, same instructions, no caches and no DMEM</td>
+                <td>MPC5744P RM 14.1 and 14.4.11; AN4802 Table 3, Lockstep column</td>
+              </tr>
+              <tr>
+                <td>Instruction set</td>
+                <td>VLE. Book E column is No.</td>
+                <td>MPC5744P RM 14.2; AN4802 Table 3</td>
+              </tr>
+              <tr>
+                <td>Issue</td>
+                <td>Dual issue, in order</td>
+                <td>MPC5744P RM 14.3 and 15.3; AN4802 Table 3</td>
+              </tr>
+              <tr>
+                <td>GPRs</td>
+                <td>32-bit. The 32&times;64 SPE register file is absent.</td>
+                <td>MPC5744P RM 14.2 and 14.3; AN4802 Table 3</td>
+              </tr>
+              <tr>
+                <td>Signal processing</td>
+                <td>LSP. SPE 1.1 and SPE2 are absent. Saturation option is No.</td>
+                <td>AN4802 Tables 3 and 4; MPC5744P RM 14.3 and 14.4.5</td>
+              </tr>
+              <tr>
+                <td>Floating point</td>
+                <td>Scalar EFPU2, single precision, operands in the GPRs</td>
+                <td>MPC5744P RM 14.2, 14.4.4, and Table 15-6</td>
+              </tr>
+              <tr>
+                <td>Protection</td>
+                <td>24-entry core MPU. <code>mpure</code>, <code>mpuwe</code>, <code>mpusync</code>.</td>
+                <td>MPC5744P RM 14.3 and 15.9</td>
+              </tr>
+              <tr>
+                <td>Local memory and caches</td>
+                <td>64 KB DMEM, 8 KB instruction cache, 4 KB data cache, 32-byte lines</td>
+                <td>MPC5744P RM 14.3, 14.4.7, Tables 15-20 and 15-21</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cite">
+          <strong>MPC5744PRM</strong> Rev. 6 (06/2016), chapters 14 and 15, with
+          Addendum Rev. 2 (10/2017) section 2.10.1 repeating the core overview.
+          <code>reference/MPC5744PRM-cankao.pdf</code>.
+          <strong>AN4802</strong> Rev. 0 (10/2013), Tables 2, 3, 4, and 5.
+          <code>reference/AN4802.pdf</code>.
+        </p>
+      </section>
+
+      <section id="changes">
+        <h2>The changes</h2>
+        <div class="prose">
+          <p>
+            A build for <code>-mcpu=e200z4</code> follows the e200z446n3: Book E
+            and VLE, SPE 1.1, and vector as well as scalar EFPU2. Pointing that
+            CPU at an MPC5744P and adding <code>-mvle</code> still emits
+            instructions this core does not implement. The items below are the
+            differences.
+          </p>
+        </div>
+
+        <article class="change" id="cpu">
+          <p class="num">Change 1</p>
+          <h3>Give the core its own CPU name</h3>
+          <div class="prose">
+            <p>
+              The compiler needs a CPU distinct from <code>e200z4</code>.
+              Selecting it selects the feature set in the table above, and it
+              selects VLE without a separate flag, because the fixed-length
+              instruction set is not available to turn back on.
+            </p>
+            <p>
+              NXP's GCC has no <code>-mcpu</code> for this part and builds it
+              as <code>-mcpu=e200z4 -mvle</code>. Defining
+              <code>__PPCE200Z4__</code> for this CPU matches that compiler.
+              That macro is a compatibility choice. No sentence in the
+              reference manuals assigns the name.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.1 names Main Core_0 as the
+            e200z4251n3. <strong>AN4802</strong> Table 2 names the same core
+            on MPC5744P rev. 2, and Table 3 gives it a different instruction
+            row from the e200z446.
+          </p>
+        </article>
+
+        <article class="change" id="vle">
+          <p class="num">Change 2</p>
+          <h3>Emit VLE, and treat fixed-length Book E as unavailable</h3>
+          <div class="prose">
+            <blockquote>
+              <p>
+                The e200z4251n3 and e200z424 cores implement the VLE
+                (variable-length encoding) ISA, providing improved code
+                density. The VLE ISA is further documented in PowerISA 2.06,
+                a separate document. The base PowerISA 2.06 fixed-length
+                32-bit instruction set is not directly supported.
+              </p>
+            </blockquote>
+            <p>
+              AN4802 Table 3 marks the Book E column No for this core, and
+              the note under that table says most MPC57xx devices support
+              only the VLE instruction set. The earlier e200z3 through e200z7
+              cores, including the e200z446n3, execute both.
+            </p>
+            <p>
+              Code generation for this CPU is VLE: 16-bit <code>se_</code>
+              forms and 32-bit <code>e_</code> forms. The multilib selector
+              follows the CPU, so a runtime library built for the CPU is a
+              VLE library. Instructions whose primary opcode is 31 keep the
+              Book E encoding and the Book E semantics, which is why the MPU
+              and decorated-storage instructions below are legal inside VLE
+              code.
+            </p>
+            <p>
+              The device manual points at PowerISA 2.06 for the VLE
+              definition. Encodings in this tree are taken from VLEPEM, with
+              Power ISA 2.07B Book VLE as the cross-check. 2.07B is the last
+              Power ISA that still contains Book VLE.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.2, repeated by Addendum Rev. 2
+            section 2.10.1.
+            <strong>AN4802</strong> Table 3 and the Book E paragraph that
+            follows it.
+            <strong>VLEPEM</strong> Rev. 0, section 2.2.2: primary opcode 31
+            stays encoded as in the standard architecture.
+            <code>reference/VLEPEM.pdf</code>.
+            <strong>VLEPIM</strong> Rev. 1 defines the VLE ELF section and
+            program flags that a VLE object has to carry.
+            <code>reference/VLEPIM.pdf</code>.
+            <strong>ISA207</strong>, Book VLE.
+            <code>reference/PowerISA_V2.07B.pdf</code>.
+          </p>
+        </article>
+
+        <article class="change" id="align">
+          <p class="num">Change 3</p>
+          <h3>Align instructions on halfwords, and name only CR0–CR3</h3>
+          <div class="prose">
+            <p>
+              Every VLE instruction is 2 or 4 bytes and is halfword-aligned.
+              An instruction address the processor generates has its low bit
+              clear, and the branches that read LR, CTR, SRR0, CSRR0, DSRR0,
+              or MCSRR0 no longer mask that bit off themselves. A function
+              alignment of 4 bytes pads any function that ends on an odd
+              halfword. The minimum alignment for VLE code is 2 bytes. The
+              instruction unit can fetch two 32-bit instructions per clock
+              on a 64-bit path, so 4-byte alignment remains the preferred
+              alignment when size is not the goal.
+            </p>
+            <p>
+              VLE compare and branch instructions name CR0–CR3. The 16-bit
+              forms write and test CR0 only. The allocator for this CPU keeps
+              condition values in those fields.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>VLEPEM</strong> Appendix A.2 (instruction length and
+            halfword alignment), section 2.2.2.1 (bit 62 of an instruction
+            address is significant), and section 2.3.1.1 (branches, and some
+            compares, are limited to CR0–CR3; <code>e_cmp16i</code> writes
+            CR0).
+            <strong>MPC5744PRM</strong> 14.4.1 describes the 64-bit fetch path.
+          </p>
+        </article>
+
+        <article class="change" id="gpr">
+          <p class="num">Change 4</p>
+          <h3>Keep integer and floating-point values in the 32-bit GPRs</h3>
+          <div class="prose">
+            <p>
+              The general-purpose file is thirty-two 32-bit registers. AN4802
+              Table 3 lists the GPR column as 32&times;32, the signal-processing
+              column as LSP, the floating-point column as Scalar, and the
+              saturation column as No. The same table's 32&times;64 rows are
+              the cores that carry SPE or SPE2.
+            </p>
+            <p>
+              EFPU2 on this core is scalar and single-precision. The device
+              manual's timing table for floating point, Table 15-6, lists
+              <code>efs*</code> instructions and no <code>evfs*</code> or
+              <code>efd*</code> instruction. The manual never names
+              <code>brinc</code>. Those SPE and vector instructions are
+              rejected, and they do not decode, for this CPU.
+            </p>
+            <p>
+              There is no floating-point register file. A <code>float</code>
+              and an <code>int</code> occupy the same GPR, so a bit cast
+              between them is a register copy, and a floating-point constant
+              is an integer immediate. The 64-bit SPE vector types are two
+              GPRs. The compiler defines <code>__NO_FPRS__</code> and does
+              not define <code>__SPE__</code>.
+            </p>
+            <p>
+              The status register is still called SPEFSCR. Table 7-2 lists it
+              as "LSP/EFP APU status and control register", SPR 512, and
+              Figure 15-1 draws it with the EFPU registers. Code that reads
+              rounding mode or exception flags uses <code>mfspr</code> of
+              SPR 512.
+            </p>
+            <p>
+              The device manual gives timing for the scalar instructions and
+              does not draw their opcodes. The encodings, and the pages that
+              define what each instruction does to a NaN, are in the e200z4
+              core reference manual, chapter 6. That chapter also documents
+              the vector half of EFPU2. Only the scalar half applies here.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>AN4802</strong> Table 3 (GPR width, LSP, scalar
+            floating point, saturation No) and Table 4 (LSP is not SPE).
+            <strong>MPC5744PRM</strong> 14.2, 14.3, 14.4, 15.2, Table 15-6,
+            and Table 7-2 (SPEFSCR = SPR 512).
+            <strong>Z4RM</strong> Rev. 0, chapter 6, including the scalar
+            opcode table "Opcodes for EFPU Scalar Single-precision
+            Floating-Point Instructions".
+            <code>reference/e200Z4.pdf</code>.
+          </p>
+        </article>
+
+        <article class="change" id="efpu">
+          <p class="num">Change 5</p>
+          <h3>Select the scalar EFPU2 instructions the core actually has</h3>
+          <div class="prose">
+            <p>
+              Section 14.4.4 and Table 15-6 are the floating-point instruction
+              list. Add, subtract, multiply, multiply-add, minimum, maximum,
+              absolute value, negate, compare, and the integer and
+              half-precision conversions are single instructions. Most of
+              them have latency 2 and throughput 1. Divide takes 13 cycles
+              and square root takes 11, and both block the floating-point
+              unit until they finish. The multiply-add forms use the
+              destination as a source.
+            </p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Operation</th>
+                  <th scope="col">Instruction</th>
+                  <th scope="col">Timing, Table 15-6</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Add, subtract, multiply, absolute value, negate</td>
+                  <td><code>efsadd</code>, <code>efssub</code>, <code>efsmul</code>, <code>efsabs</code>, <code>efsnabs</code>, <code>efsneg</code></td>
+                  <td>2 / 1</td>
+                </tr>
+                <tr>
+                  <td>Multiply-add family</td>
+                  <td><code>efsmadd</code>, <code>efsmsub</code>, <code>efsnmadd</code>, <code>efsnmsub</code></td>
+                  <td>2; destination is also a source</td>
+                </tr>
+                <tr>
+                  <td>Minimum, maximum</td>
+                  <td><code>efsmin</code>, <code>efsmax</code></td>
+                  <td>2 / 1</td>
+                </tr>
+                <tr>
+                  <td>Compare</td>
+                  <td><code>efscmpeq</code>, <code>efscmpgt</code>, <code>efscmplt</code>, and the <code>efstst*</code> forms</td>
+                  <td>2 / 1</td>
+                </tr>
+                <tr>
+                  <td>Convert with half precision</td>
+                  <td><code>efscfh</code>, <code>efscth</code></td>
+                  <td>2 / 1. Section 14.4.4 requires the half-precision conversions.</td>
+                </tr>
+                <tr>
+                  <td>Convert with integers</td>
+                  <td><code>efsctsi</code>, <code>efsctui</code>, <code>efsctsf</code>, <code>efsctuf</code>, and the saturating and round-toward-zero forms</td>
+                  <td>2 / 1. <code>efsctsi</code> rounds in the current mode.</td>
+                </tr>
+                <tr>
+                  <td>Divide, square root</td>
+                  <td><code>efsdiv</code>, <code>efssqrt</code></td>
+                  <td>13 and 11. Both block the next floating-point instruction.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <p>
+              <code>efscmplt</code> compares the low 32 bits, treats +0 and
+              &minus;0 as equal, and writes one bit of the selected CR field.
+              If an operand is an infinity, a denorm, or a NaN, SPEFSCR[FINV]
+              is set. When the invalid-input exception is disabled, the
+              compare continues and treats those encodings as normalized
+              numbers, using the exponent and fraction fields as they stand.
+              The EFPU hardware does not itself produce an infinity, a NaN,
+              or a denormal. A NaN can only arrive in a register that was
+              loaded.
+            </p>
+            <p>
+              A compare that has to match IEEE 754 on a loaded NaN therefore
+              needs the <code>efscmp*</code> instruction plus a test for a
+              NaN encoding. With <code>nnan</code>, or when both operands are
+              known not to be NaNs, the <code>efscmp*</code> instruction is
+              the whole compare.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.4.4 and Table 15-6.
+            <strong>Z4RM</strong> chapter 6: the <code>efscmplt</code>
+            instruction page (the +0 = &minus;0 rule and the NaN, infinity,
+            and denorm rule) and section 6.3.1 (the hardware does not produce
+            +Inf, &minus;Inf, NaN, or a denormal). The scalar opcode table in
+            that chapter is the encoding.
+          </p>
+        </article>
+
+        <article class="change" id="pipe">
+          <p class="num">Change 6</p>
+          <h3>Schedule for this pipeline</h3>
+          <div class="prose">
+            <p>
+              The core issues up to two instructions per cycle, in order, and
+              retires them in order. It has two integer units. Only the
+              second multiplies and divides, so two multiplies do not issue
+              together, and a divide blocks its unit. There is one load/store
+              unit, one branch unit, and one EFPU2. A loop unroll or memory
+              interleave that assumes two load units issues more loads than
+              the machine can start.
+            </p>
+            <p>
+              Table 15-1 notes that the static BPRED field of BUCSR is
+              unsupported on e200z4xxx cores because the pipe is short. The
+              branch-target buffer is controlled by BPEN. Table 15-3 gives
+              the mispredict cost directly.
+            </p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">Latency</th>
+                  <th scope="col">Throughput</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Issue width</td>
+                  <td colspan="2">2, in order. One load/store, one multiplier.</td>
+                  <td>15.3, Table 15-2, 14.4.2</td>
+                </tr>
+                <tr>
+                  <td>Integer arithmetic, logic, shift, compare, <code>cntlzw</code></td>
+                  <td>1</td>
+                  <td>1</td>
+                  <td>Table 15-3; 14.4.2</td>
+                </tr>
+                <tr>
+                  <td>Multiply</td>
+                  <td>2</td>
+                  <td>1, EU1 only</td>
+                  <td>Table 15-3; 14.4.2</td>
+                </tr>
+                <tr>
+                  <td>Divide</td>
+                  <td>4–14, data dependent</td>
+                  <td>blocking</td>
+                  <td>Table 15-3; 14.4.2</td>
+                </tr>
+                <tr>
+                  <td>Branch</td>
+                  <td>3 / 2 / 1</td>
+                  <td>same</td>
+                  <td>Table 15-3. Worst case is a mispredict, 3 cycles. A taken branch with a correct BTB prefetch is 1; a correctly predicted branch calculated in parallel with decode is 2; a conditional branch that falls through is 1 (14.4).</td>
+                </tr>
+                <tr>
+                  <td>Load, store</td>
+                  <td>2</td>
+                  <td>1</td>
+                  <td>Table 15-3; 14.3 says the load latency is 2</td>
+                </tr>
+                <tr>
+                  <td>Load or store multiple</td>
+                  <td>2 + n/2</td>
+                  <td>1 + n/2</td>
+                  <td>Table 15-3. n is the number of words.</td>
+                </tr>
+                <tr>
+                  <td><code>efs*</code> other than divide and square root</td>
+                  <td>2</td>
+                  <td>1</td>
+                  <td>Table 15-6; 14.4.4</td>
+                </tr>
+                <tr>
+                  <td><code>efsdiv</code>, <code>efssqrt</code></td>
+                  <td>13 and 11</td>
+                  <td>blocking</td>
+                  <td>Table 15-6; 14.4.4</td>
+                </tr>
+                <tr>
+                  <td><code>mtmsr</code>, <code>wrtee</code>, <code>wrteei</code></td>
+                  <td>3, serialized</td>
+                  <td>3</td>
+                  <td>Table 15-3</td>
+                </tr>
+                <tr>
+                  <td><code>mfspr</code> / <code>mtspr</code> of a debug or optional-unit SPR</td>
+                  <td>4, serialized</td>
+                  <td>4</td>
+                  <td>Table 15-3</td>
+                </tr>
+                <tr>
+                  <td><code>e_sc</code>, <code>se_sc</code></td>
+                  <td>4</td>
+                  <td>refetch for <code>e_sc</code></td>
+                  <td>Tables 15-3 and 15-5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.3, 14.4, 14.4.1, 14.4.2, 15.3,
+            Table 15-1, Table 15-2, Table 15-3, and Table 15-6.
+            Tables 15-4 and 15-5 give a latency for each integer and VLE
+            mnemonic. Tables 15-7 through 15-16 give LSP timing only; see
+            the section on instructions that have no encoding.
+          </p>
+        </article>
+
+        <article class="change" id="cache">
+          <p class="num">Change 7</p>
+          <h3>Use this core's caches, and do not emit <code>dcbz</code></h3>
+          <div class="prose">
+            <p>
+              The e200z4251n3 has an 8 KB instruction cache and a 4 KB data
+              cache. Both are 2-way set associative, both use FIFO
+              replacement, and both have 32-byte lines. L1CFG0[DCBSIZE] and
+              L1CFG1[ICBSIZE] read as 00, which the field description defines
+              as 32 bytes. L1CFG0[DCSIZE] reads as 0x004 (4 KB). The line
+              locking APU is not implemented: L1CFG0[DCLA] and L1CFG1[ICLA]
+              are 0. The e200z424 checker has neither cache.
+            </p>
+            <p>
+              A compiler that assumes a 64-byte line, the PowerPC default,
+              prefetches and aligns for a line this core does not have.
+              Cache-line lock instructions address an APU the configuration
+              registers say is absent.
+            </p>
+            <p>
+              Table 15-5 lists <code>dcbz</code> with the timing
+              "alignment error". Zeroing a cache line with <code>dcbz</code>
+              takes the alignment interrupt. The compiler does not emit it.
+              The alignment interrupt itself is described in section 15.8,
+              and its SRR0 is the address of the faulting load, store, or
+              <code>dcbz</code>.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.3, 14.4.7, 14.4.11, 15.7.4,
+            15.7.5, Table 15-20 (L1CFG0), Table 15-21 (L1CFG1), Table 15-5
+            (<code>dcbz</code>), and Table 15-34 (alignment interrupt).
+          </p>
+        </article>
+
+        <article class="change" id="mpu">
+          <p class="num">Change 8</p>
+          <h3>Program the core MPU, rather than a Book E MMU</h3>
+          <div class="prose">
+            <p>
+              Each core has a memory protection unit: 24 region descriptors,
+              of which 6 are instruction, 12 are data, and 6 may be either.
+              A region may be any size from 1 byte to 4 GB. Software writes
+              MAS0–MAS3 with <code>mtspr</code> and <code>mfspr</code>, then
+              moves one entry with <code>mpure</code> or <code>mpuwe</code>.
+              MAS0[INST, SHD, ESEL] selects the entry. Both instructions are
+              privileged and have no register operands.
+              <code>mpusync</code> is a privileged no-op on this core.
+            </p>
+            <p>
+              The three opcodes are primary opcode 31 with bit 6 set, which
+              is the high bit of the rD field. The extended opcodes printed
+              in the instruction diagrams are:
+            </p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Instruction</th>
+                  <th scope="col">Extended opcode, as drawn</th>
+                  <th scope="col">Decimal</th>
+                  <th scope="col">Effect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>mpure</code></td>
+                  <td><code>1110110010</code></td>
+                  <td>946</td>
+                  <td>MAS0–MAS3 &larr; MPU entry</td>
+                </tr>
+                <tr>
+                  <td><code>mpuwe</code></td>
+                  <td><code>1111010010</code></td>
+                  <td>978</td>
+                  <td>MPU entry &larr; MAS0–MAS3</td>
+                </tr>
+                <tr>
+                  <td><code>mpusync</code></td>
+                  <td><code>1000110110</code></td>
+                  <td>566</td>
+                  <td>Privileged no-op</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <p>
+              Those extended opcodes are the Book E <code>tlbre</code>,
+              <code>tlbwe</code>, and <code>tlbsync</code> opcodes with bit 6
+              set. The device manual never names <code>tlbre</code>,
+              <code>tlbwe</code>, or <code>tlbsync</code>. Sections 15.9.3
+              and 15.9.4 move MAS0, MAS1, MAS2, and MAS3. Table 7-2 assigns
+              them SPR 624, 625, 626, and 627. MPU0CFG is SPR 692, read-only.
+              MPU0CSR0 is SPR 1014. MMUCFG, which on this core reports the
+              MPU, is SPR 1015.
+            </p>
+            <p>
+              Interrupt vectors are an offset from IVPR, not a value in
+              IVOR0–IVOR35. Table 7-2 has no IVOR entry. The system-call
+              vector, for example, is IVPR[0:23] concatenated with 0x80.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> 14.2, 14.3, 14.4.6, 15.9.1 through
+            15.9.5 (the instruction diagrams and the statement that
+            <code>mpusync</code> is a privileged no-op), 15.9.8 (MPU0CSR0 is
+            SPR 1014), Table 7-2, and Table 15-37 (system-call vector
+            IVPR[0:23] || 0x80).
+            <strong>VLEPEM</strong> 2.2.2 keeps a primary-opcode-31 encoding
+            in VLE code, so the same words are assembled under
+            <code>-mvle</code>.
+          </p>
+        </article>
+
+        <article class="change" id="dsmc">
+          <p class="num">Change 9</p>
+          <h3>Assemble decorated loads and stores, including the cache-bypass forms</h3>
+          <div class="prose">
+            <p>
+              The device has a Decorated Storage Memory Controller. The core
+              sends a decoration with the address. The instructions are
+              <code>lbdx</code>, <code>lhdx</code>, <code>lwdx</code>,
+              <code>stbdx</code>, <code>sthdx</code>, <code>stwdx</code>, and
+              the cache-bypass forms <code>lbdcbx</code>,
+              <code>lhdcbx</code>, <code>lwdcbx</code>,
+              <code>stbdcbx</code>, <code>sthdcbx</code>, and
+              <code>stwdcbx</code>. The <code>{cb}</code> form is treated as
+              cache-inhibited. Table 34-1 draws each of them as primary
+              opcode 31, with rT or rS, rA, and rB. The cache-bypass row is
+              the same X-form with bit 30 cleared.
+            </p>
+            <p>
+              The address is the contents of rB. The decoration is the
+              contents of rA. Section 34.1's prose lists the operands as
+              <code>rT,rB,rA</code>. Table 34-1, the section 34.3 headings,
+              the EREF, and Power ISA 2.07B put rA before rB. The bit diagram
+              is the encoding, so the assembler takes
+              <code>rT, rA, rB</code>.
+            </p>
+            <p>
+              DMEMCTL0[DBYPDEC] names <code>dsn</code> and
+              <code>dsncb</code> in the same list. <code>dsn</code> is the
+              decorated notify of Power ISA 2.07B Book II and of EREF 2.0.
+              The EREF prints extended opcode 473 and the Power ISA prints
+              483; the encoding used here is 483, which is the Power ISA
+              number. <code>dsncb</code> is named and is not drawn in any
+              manual in <code>reference/</code>. It stays unimplemented.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> chapter 34, especially 34.1 and
+            Table 34-1, and DMEMCTL0[DBYPDEC] in chapter 15.
+            <strong>ISA207</strong> Book II chapter 8 (decorated storage)
+            and Book VLE chapter 7 (primary opcode 31 is unchanged in VLE).
+            <strong>EREF</strong> 2.0 section 4.6.1.2.9, the <code>dsn</code>
+            page. <code>reference/EREFRM.pdf</code>.
+            <strong>VLEPEM</strong> 2.2.2.
+          </p>
+        </article>
+
+        <article class="change" id="esc">
+          <p class="num">Change 10</p>
+          <h3>Accept the 32-bit system call <code>e_sc</code></h3>
+          <div class="prose">
+            <p>
+              Tables 15-3 and 15-5 both list <code>e_sc</code>, with latency
+              4 and a refetch. <code>se_sc</code> is in the same rows.
+              VLEPEM Rev. 0 defines <code>se_sc</code> and does not define
+              <code>e_sc</code>. The standalone e200z4 core manual's
+              occurrences of the letters are the 16-bit form. The device
+              timing table is the document that adds <code>e_sc</code> for
+              this core.
+            </p>
+            <p>
+              The device table gives the mnemonic and the timing. The
+              encoding is Power ISA 2.07B Book VLE section 4.3, System
+              Linkage. <code>e_sc</code> is an ESC-form instruction. With no
+              operand the ELEV field is 0. With one operand, that operand is
+              ELEV. It is context synchronizing. It is legal only when the
+              CPU has this feature, so the other e200 CPUs do not assemble
+              it.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> Tables 15-3 and 15-5.
+            <strong>ISA207</strong> Book VLE section 4.3, System Call.
+            <strong>VLEPEM</strong> Rev. 0 defines <code>se_sc</code> and has
+            no <code>e_sc</code> instruction page.
+          </p>
+        </article>
+
+        <article class="change" id="spr">
+          <p class="num">Change 11</p>
+          <h3>Name the SPRs this core has, and stop at the ones it lacks</h3>
+          <div class="prose">
+            <p>
+              Table 7-2 is the device's special-purpose register list.
+              Figures 15-1 through 15-4 draw the same set for supervisor and
+              user mode. The assembler grows mnemonics for the registers that
+              list adds on top of the e200z4 core manual. The numbers below
+              are the ones Table 7-2 prints.
+            </p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Mnemonic</th>
+                  <th scope="col">SPR</th>
+                  <th scope="col">Access in Table 7-2</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>TIR</code></td><td>446</td><td>Read-only</td></tr>
+                <tr><td><code>SPEFSCR</code></td><td>512</td><td>Read/write. LSP and EFPU status.</td></tr>
+                <tr><td><code>L1CFG0</code>, <code>L1CFG1</code></td><td>515, 516</td><td>Read-only</td></tr>
+                <tr><td><code>NPIDR</code></td><td>517</td><td>Read/write</td></tr>
+                <tr><td><code>DAC3</code>, <code>DAC4</code></td><td>592, 593</td><td>Read/write</td></tr>
+                <tr><td><code>DBCR7</code>, <code>DBCR8</code></td><td>596, 597</td><td>Read/write</td></tr>
+                <tr><td><code>DDEAR</code></td><td>600</td><td>Read/write</td></tr>
+                <tr><td><code>DVC1U</code>, <code>DVC2U</code></td><td>601, 602</td><td>Read/write</td></tr>
+                <tr><td><code>MAS0</code>–<code>MAS3</code></td><td>624–627</td><td>Read/write. MPU assist.</td></tr>
+                <tr><td><code>EDBRAC0</code></td><td>638</td><td>Read-only</td></tr>
+                <tr><td><code>MPU0CFG</code></td><td>692</td><td>Read-only</td></tr>
+                <tr><td><code>DMEMCFG0</code></td><td>694</td><td>Read-only</td></tr>
+                <tr><td><code>SIR</code></td><td>992</td><td>Read-only. Figure 15-3 prints 962.</td></tr>
+                <tr><td><code>MPU0CSR0</code></td><td>1014</td><td>Read/write. Section 15.9.8 states the number in prose.</td></tr>
+                <tr><td><code>MMUCFG</code></td><td>1015</td><td>Read-only</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose">
+            <p>
+              Figure 15-2 shows one thread-management register, TMCFG0, as
+              TMR 16. The move instructions are <code>mftmr</code> and
+              <code>mttmr</code>. The device manual gives the TMR number and
+              does not draw the opcode. Power ISA 2.07B Book III-E section
+              3.7.2 is the thread-management instruction section; the
+              primary-opcode-31 map gives <code>mftmr</code> extended opcode
+              366 and <code>mttmr</code> extended opcode 494.
+            </p>
+            <p>
+              Table 7-2 and Figures 15-1 through 15-4 contain no time base
+              (TBL, TBU), no decrementer (DEC, DECAR, TCR, TSR), and no
+              IVOR. <code>llvm.readcyclecounter</code> on the other e200
+              cores reads SPR 268 and 269. On this core those SPR numbers
+              are not a time base, so the read is not a legal lowering.
+            </p>
+            <p>
+              Figure 15-1 numbers SIR as 992, which matches Table 7-2.
+              Figure 15-3, the user-mode drawing, prints 962. The assembler
+              uses 992.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> Table 7-2, Figures 15-1, 15-2, and
+            15-3, and section 15.9.8.
+            <strong>ISA207</strong> Book III-E section 3.7.2 and the
+            primary-opcode-31 map (extended opcodes 366 and 494).
+          </p>
+        </article>
+
+        <article class="change" id="kept">
+          <p class="num">Change 12</p>
+          <h3>Keep the instructions Table 15-5 times, including the ones a generic Book E core would skip</h3>
+          <div class="prose">
+            <p>
+              The timing tables are the device's implemented-mnemonic list
+              for everything except the floating-point and LSP tables.
+              Alongside the ordinary VLE integer instructions, Table 15-5
+              times <code>isel</code> (1 cycle), <code>lbarx</code> and
+              <code>lharx</code> (2 cycles), <code>stbcx.</code> and
+              <code>sthcx.</code>, <code>e_dnh</code> (latency 1+),
+              <code>msync</code>, <code>mbar</code>, and <code>wait</code>.
+              Table 15-4 times <code>se_dnh</code>. Atomic byte and halfword
+              reservations, integer select, and the debug-notify halt are
+              available. The core synchronizes with <code>msync</code> and
+              <code>mbar</code>.
+            </p>
+            <p>
+              <code>e_dni</code> and <code>se_dni</code> are in those same
+              tables, with latency 1+. No manual in <code>reference/</code>
+              draws an encoding for them. They are listed under the open
+              items below.
+            </p>
+          </div>
+          <p class="cite">
+            <strong>MPC5744PRM</strong> Tables 15-4 and 15-5.
+            The behavior of <code>isel</code>, the part-word reservations,
+            and <code>dnh</code> on the e200z4 family is defined in
+            <strong>Z4RM</strong> sections 3.9, 3.14, and 3.11.1. The device
+            timing tables are what place those instructions on this core.
+          </p>
+        </article>
+      </section>
+
+      <section id="open" class="band">
+        <h2>Named by the manuals, and not encodable from them</h2>
+        <div class="prose">
+          <p>
+            Three features are described far enough to time, and no document
+            in <code>reference/</code> gives an operand field or an opcode.
+            They stay out of the assembler until such a document is added.
+          </p>
+          <ul>
+            <li>
+              <strong>LSP.</strong> AN4802 Table 3 says this core has the
+              Lightweight Signal Processing unit, and section 14.4.5
+              describes SIMD integer arithmetic, shifts, packing, and
+              multiply-accumulate on the 32-bit GPRs, including circular and
+              bit-reversed addressing. Tables 15-7 through 15-16 give
+              latency and throughput for about 150 operations and do not
+              give mnemonics' operands or encodings. No LSP instruction
+              encoding manual is in <code>reference/</code>.
+            </li>
+            <li>
+              <strong><code>e_dni</code> and <code>se_dni</code>.</strong>
+              Tables 15-4 and 15-5 time them. They have no encoding diagram
+              in the device manual, in VLEPEM, or in the e200z4 core manual.
+            </li>
+            <li>
+              <strong><code>dsncb</code>.</strong> DMEMCTL0[DBYPDEC] names
+              it next to <code>dsn</code>. Chapter 34 draws the other
+              decorated instructions and does not draw <code>dsncb</code>.
+            </li>
+          </ul>
+        </div>
+        <p class="cite">
+          <strong>AN4802</strong> Tables 3 and 4.
+          <strong>MPC5744PRM</strong> 14.3, 14.4.5, Tables 15-4, 15-5, and
+          15-7 through 15-16, DMEMCTL0, and chapter 34.
+        </p>
+      </section>
+
+      <section id="family">
+        <h2>Where the e200z4 family manual and this device manual disagree</h2>
+        <div class="prose">
+          <p>
+            The e200z4 core reference manual, section 3.15, defines the
+            volatile context save and restore instructions
+            <code>e_lmv*</code> and <code>e_stmv*</code> for the e200z4
+            family. MPC5744P Tables 15-4 and 15-5 do not list them. The
+            device timing list is the closer document for "which mnemonic
+            does this core time." The family manual is the only document
+            that defines the instructions' encodings. NXP's own MPC5744P
+            interrupt handlers use the mnemonics, which is an observation
+            about that code and not a sentence in either manual.
+          </p>
+          <p>
+            A compiler that emits <code>e_lmvgprw</code> and its store
+            forms is following Z4RM 3.15. It is not following a row in
+            Table 15-5. The instructions stay available on this CPU because
+            the core is an e200z4 and the family manual defines them. They
+            are the one place the two manuals do not line up, and the
+            timing table's silence should stay visible next to the
+            encoding.
+          </p>
+        </div>
+        <p class="cite">
+          <strong>Z4RM</strong> section 3.15, Volatile Context Save/Restore.
+          <strong>MPC5744PRM</strong> Tables 15-4 and 15-5, which contain
+          no <code>e_lmv</code> or <code>e_stmv</code> mnemonic.
+        </p>
+      </section>
+
+      <section id="sources">
+        <h2>Source list</h2>
+        <div class="prose">
+          <p>
+            Short names match <code>reference/README.md</code>. The NXP GNU
+            assembler is a comparison oracle for encodings the manuals do
+            draw. It is not a source for an encoding the manuals omit.
+          </p>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Short name</th>
+                <th scope="col">Document</th>
+                <th scope="col">What it decides for this core</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>MPC5744PRM</td>
+                <td>
+                  MPC5744P Reference Manual, Rev. 6 (06/2016), and Addendum
+                  Rev. 2 (10/2017).
+                  <code>reference/MPC5744PRM-cankao.pdf</code>
+                </td>
+                <td>
+                  Identity, VLE-only statement, pipeline, timing tables,
+                  caches, MPU diagrams, decorated-storage formats, the SPR
+                  list.
+                </td>
+              </tr>
+              <tr>
+                <td>AN4802</td>
+                <td>
+                  Qorivva MPC57xx e200zx Core Differences, Rev. 0 (10/2013).
+                  <code>reference/AN4802.pdf</code>
+                </td>
+                <td>
+                  Which revision has which core, and the Book E, GPR, LSP,
+                  saturation, and floating-point options.
+                </td>
+              </tr>
+              <tr>
+                <td>Z4RM</td>
+                <td>
+                  e200z4 Power Architecture Core Reference Manual, Rev. 0
+                  (10/2009). <code>reference/e200Z4.pdf</code>
+                </td>
+                <td>
+                  Scalar EFPU2 encodings and the NaN rules. Volatile context
+                  encodings. Family behavior of <code>isel</code>,
+                  part-word reservations, and <code>dnh</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>VLEPEM</td>
+                <td>
+                  VLE Programming Environments Manual, Rev. 0 (07/2007).
+                  <code>reference/VLEPEM.pdf</code>
+                </td>
+                <td>
+                  VLE instruction encodings, halfword alignment, CR0–CR3,
+                  and primary opcode 31.
+                </td>
+              </tr>
+              <tr>
+                <td>VLEPIM</td>
+                <td>
+                  VLE Extension Programming Interface Manual, Rev. 1 (2/2006).
+                  <code>reference/VLEPIM.pdf</code>
+                </td>
+                <td>ELF flags and relocations for a VLE object.</td>
+              </tr>
+              <tr>
+                <td>ISA207</td>
+                <td>
+                  Power ISA 2.07 B.
+                  <code>reference/PowerISA_V2.07B.pdf</code>
+                </td>
+                <td>
+                  <code>e_sc</code> (Book VLE 4.3), decorated storage
+                  (Book II chapter 8), <code>mftmr</code> and
+                  <code>mttmr</code> (Book III-E 3.7.2).
+                </td>
+              </tr>
+              <tr>
+                <td>EREF</td>
+                <td>
+                  EREF 2.0, Rev. 0 (09/2011).
+                  <code>reference/EREFRM.pdf</code>
+                </td>
+                <td>
+                  Book E instruction definitions shared with VLE, and the
+                  <code>dsn</code> page.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container small muted">
+    <span>Written from the manuals in <code>reference/</code>. Apache License v2.0 with LLVM Exceptions.</span>
+    <a href="index.html">Overview</a>
+  </div>
+</footer>
+
+</body>
+</html>
