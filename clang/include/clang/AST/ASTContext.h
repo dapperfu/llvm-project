@@ -1008,6 +1008,9 @@ public:
   QualType getLeastIntTypeForBitwidth(unsigned DestWidth,
                                       unsigned Signed) const;
 
+  /// The type of int_fastN_t (Signed) or uint_fastN_t for DestWidth.
+  QualType getFastIntTypeForBitwidth(unsigned DestWidth, unsigned Signed) const;
+
   /// getRealTypeForBitwidth -
   /// sets floating point QualTy according to specified bitwidth.
   /// Returns empty type if there is no appropriate target types.

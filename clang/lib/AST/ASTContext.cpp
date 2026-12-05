@@ -13768,6 +13768,12 @@ QualType ASTContext::getLeastIntTypeForBitwidth(unsigned DestWidth,
       getTargetInfo().getLeastIntTypeByWidth(DestWidth, Signed));
 }
 
+QualType ASTContext::getFastIntTypeForBitwidth(unsigned DestWidth,
+                                               unsigned Signed) const {
+  return getFromTargetType(
+      getTargetInfo().getFastIntTypeByWidth(DestWidth, Signed));
+}
+
 /// getRealTypeForBitwidth -
 /// sets floating point QualTy according to specified bitwidth.
 /// Returns empty type if there is no appropriate target types.

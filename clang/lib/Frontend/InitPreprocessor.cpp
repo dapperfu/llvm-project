@@ -253,6 +253,11 @@ static void DefineExactWidthIntType(const LangOptions &LangOpts,
   if (TypeWidth == 16)
     Ty = IsSigned ? TI.getInt16Type() : TI.getUInt16Type();
 
+  // Use the target's 32-bit integer type, which some embedded ABIs (such as
+  // the PowerPC EABI) define as [unsigned] long rather than [unsigned] int.
+  if (TypeWidth == 32)
+    Ty = TI.getIntTypeByWidth(32, IsSigned);
+
   const char *Prefix = IsSigned ? "__INT" : "__UINT";
 
   DefineType(Prefix + Twine(TypeWidth) + "_TYPE__", Ty, Builder);
@@ -274,6 +279,8 @@ static void DefineExactWidthIntTypeSize(TargetInfo::IntType Ty,
   // ends up being defined in terms of the correct type.
   if (TypeWidth == 64)
     Ty = IsSigned ? TI.getInt64Type() : TI.getUInt64Type();
+  if (TypeWidth == 32)
+    Ty = TI.getIntTypeByWidth(32, IsSigned);
 
   // We don't need to define a _WIDTH macro for the exact-width types because
   // we already know the width.
@@ -303,9 +310,9 @@ static void DefineLeastWidthIntType(const LangOptions &LangOpts,
 static void DefineFastIntType(const LangOptions &LangOpts, unsigned TypeWidth,
                               bool IsSigned, const TargetInfo &TI,
                               MacroBuilder &Builder) {
-  // stdint.h currently defines the fast int types as equivalent to the least
-  // types.
-  TargetInfo::IntType Ty = TI.getLeastIntTypeByWidth(TypeWidth, IsSigned);
+  // Clang's own stdint.h defines the fast int types as equivalent to the least
+  // types; a C library's stdint.h may use these macros instead.
+  TargetInfo::IntType Ty = TI.getFastIntTypeByWidth(TypeWidth, IsSigned);
   if (Ty == TargetInfo::NoInt)
     return;
 

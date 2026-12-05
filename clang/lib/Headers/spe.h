@@ -42,8 +42,11 @@ typedef uint8_t __spe_v8u8 __attribute__((__vector_size__(8)));
 typedef int8_t __spe_v8s8 __attribute__((__vector_size__(8)));
 typedef uint16_t __spe_v4u16 __attribute__((__vector_size__(8)));
 typedef int16_t __spe_v4s16 __attribute__((__vector_size__(8)));
-typedef uint32_t __spe_v2u32 __attribute__((__vector_size__(8)));
-typedef int32_t __spe_v2s32 __attribute__((__vector_size__(8)));
+/* The 32-bit elements are unsigned int and int, as in __ev64_u32__ and
+ * __ev64_s32__; uint32_t and int32_t are long on the PowerPC EABI (Power
+ * Architecture 32-bit ABI Supplement 1.0 Embedded, 6.1.3). */
+typedef unsigned int __spe_v2u32 __attribute__((__vector_size__(8)));
+typedef int __spe_v2s32 __attribute__((__vector_size__(8)));
 typedef uint64_t __spe_v1u64 __attribute__((__vector_size__(8)));
 typedef int64_t __spe_v1s64 __attribute__((__vector_size__(8)));
 typedef float __spe_v2fs __attribute__((__vector_size__(8)));
