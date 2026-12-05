@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A free compiler for the e200</title>
+  <meta name="description"
+        content="Why the NXP e200 cores need a free, current compiler, and what this LLVM fork covers today.">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+  <style>
+    :root { --ink: #10202b; --signal: #e8590c; }
+    .hero { background: var(--ink); color: #f4f1ea; }
+    .hero .lead { color: #c9d3d9; }
+    .hero code { color: #ffc078; }
+    .eyebrow {
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 600; color: var(--signal);
+    }
+    h1, h2 { text-wrap: balance; letter-spacing: -.01em; }
+    section { scroll-margin-top: 4.5rem; }
+    .prose { max-width: 42rem; }
+    .figure-num {
+      font-size: 2.5rem; font-weight: 700; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .table td, .table th { font-variant-numeric: tabular-nums; }
+    .rule-left { border-left: 4px solid var(--signal); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand sticky-top bg-body border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="#top">LLVM for e200 / VLE</a>
+    <ul class="navbar-nav d-none d-md-flex">
+      <li class="nav-item"><a class="nav-link" href="#problem">The problem</a></li>
+      <li class="nav-item"><a class="nav-link" href="#gcc">NXP's GCC</a></li>
+      <li class="nav-item"><a class="nav-link" href="#licences">Licences</a></li>
+      <li class="nav-item"><a class="nav-link" href="#scope">Scope</a></li>
+    </ul>
+    <a class="btn btn-sm btn-outline-dark"
+       href="https://github.com/dapperfu/llvm-project">Source</a>
+  </div>
+</nav>
+
+<header id="top" class="hero py-5">
+  <div class="container py-lg-5">
+    <p class="eyebrow mb-3">PowerPC e200 &middot; VLE &middot; bare metal</p>
+    <h1 class="display-4 fw-bold mb-4">
+      The e200 has no free compiler worth the name. This is one.
+    </h1>
+    <p class="lead prose mb-4">
+      A fork of LLVM that builds clang, lld and compiler-rt for the NXP e200
+      cores. No licence key, no licence server, no seat count, and nothing
+      from GCC needed to assemble or link a program.
+    </p>
+    <pre class="mb-0"><code>clang -mcpu=e200z4251n3 -Os -c main.c</code></pre>
+  </div>
+</header>
+
+<main>
+
+<section id="problem" class="py-5">
+  <div class="container">
+    <p class="eyebrow">The burning platform</p>
+    <h2 class="fw-bold mb-4">A whole processor family is stuck behind a paywall or a museum piece</h2>
+    <div class="row g-5">
+      <div class="col-lg-7 prose">
+        <p>
+          The e200 cores sit inside a great many automotive controllers: the
+          MPC55xx, MPC56xx and MPC57xx families. Those parts will be in
+          vehicles, and on the test benches behind them, for many years yet.
+        </p>
+        <p>
+          Anyone who wants to write code for one has two choices. Pay for a
+          commercial compiler, or use the one free toolchain, which stopped
+          moving a decade ago. A student, a hobbyist, an open-source project
+          or a small test team that only needs to build a bench image has no
+          good option.
+        </p>
+        <p>
+          Mainline does not help either. The e200 runs VLE, a mixed 16- and
+          32-bit encoding of the PowerPC instruction set, and many of the
+          newer parts run nothing else. VLE code generation was never
+          accepted into FSF GCC, and it is not in mainline LLVM. If you want
+          it, somebody has to carry it out of tree.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="rule-left ps-4 mb-4">
+          <div class="figure-num">4.9</div>
+          <div class="text-secondary">
+            the GCC release NXP's free toolchain is built on. The 4.9 series
+            opened in April 2014 and had its last release in August 2016.
+          </div>
+        </div>
+        <div class="rule-left ps-4 mb-4">
+          <div class="figure-num">0</div>
+          <div class="text-secondary">
+            mainline compilers, GCC or LLVM, that can generate VLE code.
+          </div>
+        </div>
+        <div class="rule-left ps-4">
+          <div class="figure-num">0</div>
+          <div class="text-secondary">
+            licences to buy, borrow or renew for this one.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gcc" class="py-5 bg-body-tertiary">
+  <div class="container">
+    <p class="eyebrow">How NXP fumbled it</p>
+    <h2 class="fw-bold mb-4">A GCC port that was shipped once and then left</h2>
+    <div class="row g-5">
+      <div class="col-lg-7 prose">
+        <p>
+          NXP does give away a compiler. It comes with S32 Design Studio as
+          <code>powerpc-eabivle-gcc</code>: GCC 4.9 and binutils 2.28 with a
+          large VLE patch set on top. It works, and for years it has been the
+          only way in for anyone without a budget.
+        </p>
+        <p>
+          The trouble is what happened next, which is nothing. The VLE code
+          generator was never merged into FSF GCC, so the port could not ride
+          along as GCC moved. Keeping it alive meant NXP rebasing its patches
+          onto each new release, and that work was not done. The toolchain
+          has stayed where it was while GCC went on for more than ten major
+          versions without it.
+        </p>
+        <p>
+          A silicon vendor that wants its parts used has every reason to keep
+          a current, open compiler pointed at them. Arm and RISC-V parts get
+          that as a matter of course. The e200 did not.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <h3 class="h6 text-uppercase text-secondary">What being frozen costs</h3>
+        <ul class="list-group list-group-flush border rounded">
+          <li class="list-group-item">
+            <strong>No current language standards.</strong>
+            C11 and partial C++14 are the ceiling. No C17 or C23, no C++17,
+            C++20 or C++23.
+          </li>
+          <li class="list-group-item">
+            <strong>No upstream.</strong>
+            There is nowhere to send a bug report or a fix and expect a
+            release to come back.
+          </li>
+          <li class="list-group-item">
+            <strong>A decade of compiler work missed.</strong>
+            Diagnostics, sanitizers, static analysis, link-time optimisation
+            and code-size work all carried on elsewhere.
+          </li>
+          <li class="list-group-item">
+            <strong>Harder to build every year.</strong>
+            Old sources and old host assumptions do not get easier to keep
+            running on a current Linux.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="licences" class="py-5">
+  <div class="container">
+    <p class="eyebrow">Free and available</p>
+    <h2 class="fw-bold mb-4">Nearly every other e200 compiler wants a licence first</h2>
+    <p class="prose mb-4">
+      The compilers the industry actually uses for these cores are commercial
+      products. That is reasonable for a production ECU, where a qualified
+      tool is part of the job. It is a wall for everyone else.
+    </p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Compiler</th>
+            <th scope="col">Cost of entry</th>
+            <th scope="col">Current C and C++</th>
+            <th scope="col">Source you can fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Green Hills MULTI</th>
+            <td>Commercial licence</td>
+            <td>Vendor's schedule</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Wind River Diab</th>
+            <td>Commercial licence</td>
+            <td>Vendor's schedule</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">HighTec, CodeWarrior and the rest</th>
+            <td>Commercial licence</td>
+            <td>Vendor's schedule</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">NXP <code>powerpc-eabivle</code> GCC</th>
+            <td>Free</td>
+            <td>No, frozen at GCC 4.9</td>
+            <td>Yes, but nowhere to send the fix</td>
+          </tr>
+          <tr class="table-warning">
+            <th scope="row">This fork</th>
+            <td>Free. No key, no server, no seats</td>
+            <td>Yes, it tracks upstream LLVM</td>
+            <td>Yes, Apache 2.0 with LLVM exceptions</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <h3 class="h5">Install it and go</h3>
+        <p class="text-secondary mb-0">
+          One statically linked Debian package with no dependencies. It runs
+          on a laptop, in a container and in CI without talking to a licence
+          server.
+        </p>
+      </div>
+      <div class="col-md-4">
+        <h3 class="h5">Stays current</h3>
+        <p class="text-secondary mb-0">
+          The e200 work is a linear stack of patches on upstream
+          <code>main</code>, rebased as upstream moves. New language
+          standards and new optimisations arrive with it.
+        </p>
+      </div>
+      <div class="col-md-4">
+        <h3 class="h5">Written from the manuals</h3>
+        <p class="text-secondary mb-0">
+          Every encoding, relocation and core feature is taken from the
+          public reference manuals and cited. The NXP GNU tools are only
+          something to compare output against.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scope" class="py-5 bg-body-tertiary">
+  <div class="container">
+    <p class="eyebrow">Where it stands</p>
+    <h2 class="fw-bold mb-4">One chip and one board, because that is the hardware there is</h2>
+    <div class="row g-5">
+      <div class="col-lg-7 prose">
+        <p>
+          The project targets the <strong>MPC5744P</strong> and its
+          evaluation board, the <strong>DEVKIT-MPC5744P</strong>. That is not
+          a judgement about which part matters most. It is the only e200
+          hardware the developer has on the desk, and a compiler nobody has
+          run on silicon is a compiler nobody should trust.
+        </p>
+        <p>
+          The MPC5744P core is the e200z4251n3: VLE only, no SPE, scalar
+          single-precision floating point (EFPU2). Select it with
+          <code>-mcpu=e200z4251n3</code>, which implies <code>-mvle</code>.
+          The DEVKIT example programs are the working corpus. They are built
+          with this toolchain and with NXP's GCC, and the two images are
+          compared before anything is flashed.
+        </p>
+        <p>
+          The other cores (e200z1, z3, z4, z6 and z7, with SPE and SPE2) are
+          implemented from their manuals and covered by LLVM's own tests, but
+          none of that code has run on a real part. Treat them as unproven
+          until someone with the hardware tries them. Reports and boards are
+          both welcome.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <h3 class="h6 text-uppercase text-secondary">
+          Code size on the DEVKIT examples
+        </h3>
+        <table class="table table-sm bg-body border">
+          <thead>
+            <tr>
+              <th scope="col">Level</th>
+              <th scope="col" class="text-end">This fork</th>
+              <th scope="col" class="text-end">NXP GCC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>-O0</code></th><td class="text-end">27,178</td><td class="text-end">40,008</td></tr>
+            <tr><th scope="row"><code>-O2</code></th><td class="text-end">20,728</td><td class="text-end">23,544</td></tr>
+            <tr><th scope="row"><code>-Os</code></th><td class="text-end">18,722</td><td class="text-end">21,932</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary">
+          Bytes of code in 118 DEVKIT source files, section sizes before
+          linking. Smaller is better. The examples are mostly register setup
+          with few loops, so they say little about speed.
+        </p>
+      </div>
+    </div>
+
+    <div class="alert alert-secondary mt-4 mb-0" role="note">
+      <strong>What this is not.</strong>
+      It is not an NXP or LLVM Foundation project, and the toolchain has had
+      no tool qualification, ISO 26262 or otherwise. It is meant for test
+      benches, development and learning, not for building production ECU
+      software.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="py-4 border-top">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small text-secondary">
+    <span>LLVM for PowerPC e200 / VLE. Apache License v2.0 with LLVM Exceptions.</span>
+    <a class="link-secondary" href="https://github.com/dapperfu/llvm-project">github.com/dapperfu/llvm-project</a>
+  </div>
+</footer>
+
+</body>
+</html>
