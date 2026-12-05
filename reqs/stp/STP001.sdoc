@@ -1,0 +1,363 @@
+[DOCUMENT]
+TITLE: MPC5744P LLVM Toolchain: Software Test Plan
+VERSION: 1.0
+DATE: 2026-12-04
+OPTIONS:
+  ENABLE_MID: False
+
+[[SECTION]]
+TITLE: 1 Scope
+
+[[SECTION]]
+TITLE: 1.1 Identification
+
+[TEXT]
+STATEMENT: >>>
+This Software Test Plan applies to the qualification testing of the MPC5744P LLVM toolchain software against its Software Requirements Specification and Interface Requirements Specification.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.2 System overview
+
+[TEXT]
+STATEMENT: >>>
+The software adds the e200z4251n3 core of the NXP MPC5744P, and its Variable-Length Encoding instruction set, to the LLVM compiler infrastructure.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.3 Document overview
+
+[TEXT]
+STATEMENT: >>>
+Section 3 states the requirements on the test environment. Section 4 states the requirements on the tests. The test cases are in the Software Test Description.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 2 Referenced documents
+
+[TEXT]
+STATEMENT: >>>
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3 Software test environment
+
+[REQUIREMENT]
+UID: STP001
+TITLE: Host test environment
+STATEMENT: >>>
+The test environment SHALL be the reference host of the release, with the operating system, host compiler and test tool versions recorded.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The test report states each version.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS033
+- TYPE: Parent
+  VALUE: SSS041
+
+[REQUIREMENT]
+UID: STP002
+TITLE: Target test environment
+STATEMENT: >>>
+Tests that execute generated code SHALL run on MPC5744P hardware, or on an instruction set simulator for which a recorded comparison against the hardware covers every instruction that the tests execute.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The test report names the platform of each executed test and, for a simulator, the comparison record.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS034
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP003
+TITLE: Simulator rejects unimplemented instructions
+STATEMENT: >>>
+A simulator used for testing SHALL stop with a failure on any instruction that MPC5744PRM does not list as implemented by the core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction outside the documented set stops the simulator.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4 Test identification
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4.1 General test requirements
+
+[REQUIREMENT]
+UID: STP004
+TITLE: Automation
+STATEMENT: >>>
+Every test SHALL be automated, repeatable and runnable with one command for the whole suite.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The suite is run twice with one command and gives the same verdicts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP005
+TITLE: Test records
+STATEMENT: >>>
+The test report SHALL record, for each test, its identifier, the requirements it verifies, the version of the item under test, the versions of the test tools, and the verdict.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each record has each field.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+- TYPE: Parent
+  VALUE: SSS041
+
+[REQUIREMENT]
+UID: STP006
+TITLE: Requirement coverage
+STATEMENT: >>>
+Every requirement of the SRS and IRS SHALL be verified by at least one test case of the Software Test Description, and every test case SHALL name the requirements it verifies.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The traceability matrix shows no requirement without a test case and no test case without a requirement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS040
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP007
+TITLE: Negative tests
+STATEMENT: >>>
+Every requirement that calls for an error or a diagnostic SHALL have a test that provokes it and checks the diagnostic, the exit status and the absence of output.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each such requirement has a negative test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: STP008
+TITLE: Boundary values
+STATEMENT: >>>
+Every requirement that involves a numeric range SHALL be tested just inside, at and just outside each limit.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each range has the three tests at each limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP009
+TITLE: Independence
+STATEMENT: >>>
+Test cases and their expected results SHALL be written or reviewed by a person who did not implement the item under test, with the degree of independence that the acquirer's safety plan requires.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each test case records its author and reviewer, and neither is the implementer where independence is required.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+- TYPE: Parent
+  VALUE: SSS030
+
+[REQUIREMENT]
+UID: STP010
+TITLE: Handling of failures
+STATEMENT: >>>
+Every test failure SHALL be recorded and SHALL be either corrected and retested or entered in the known defect list, and an expected result SHALL NOT be changed to make a failing test pass without a recorded and approved justification.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each failure in the test history has a closing record.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS028
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4.2 Test levels
+
+[REQUIREMENT]
+UID: STP011
+TITLE: Encoding tests
+STATEMENT: >>>
+The suite SHALL contain, for every instruction form, an assembly test and a disassembly test whose expected bytes were derived from the applicable documents independently of the implementation, covering the minimum, the maximum and each single-bit value of every operand field.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: A script that enumerates the instruction definitions finds a test for each form and field.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS030
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: STP012
+TITLE: Code generation tests
+STATEMENT: >>>
+The suite SHALL contain tests that check the instructions generated for each operation of the compiler's intermediate representation and each value type.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each operation and type has a test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP013
+TITLE: Execution tests
+STATEMENT: >>>
+The suite SHALL contain self-checking programs that are compiled, linked and executed on the target test environment at every optimisation level and with every floating-point option.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The report shows each program at each configuration.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP014
+TITLE: Language conformance suites
+STATEMENT: >>>
+The suite SHALL include a C language validation suite and C++ validation tests selected by the acquirer, and a floating-point test vector suite for IEC 60559 single and double precision.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The report shows the result of each.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS007
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: STP015
+TITLE: Differential testing
+STATEMENT: >>>
+The suite SHALL include randomly generated, well-defined C programs whose results are compared across all optimisation levels and against a reference execution, with the generator seed recorded.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The report states the number of programs, the seeds and the comparison results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP016
+TITLE: Regression suite
+STATEMENT: >>>
+The complete regression suite of the baseline LLVM release SHALL be run on every release candidate.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The report contains the result and the comparison with the baseline.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS035
+
+[REQUIREMENT]
+UID: STP017
+TITLE: Structural coverage of new code
+STATEMENT: >>>
+Statement and branch coverage of the source code added or changed for this specification SHALL be measured over the suite, with a target of 100 percent, and each uncovered item SHALL be covered by an added test, justified in the report or removed.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The coverage report lists no unexplained gap.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+
+[REQUIREMENT]
+UID: STP018
+TITLE: Reproducibility test
+STATEMENT: >>>
+The suite SHALL rebuild the qualification programs and the toolchain itself under varied time, directory, user, job count and memory layout and compare the outputs bit for bit.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The report shows identical outputs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS024
+- TYPE: Parent
+  VALUE: SSS041
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5 Test schedules
+
+[TEXT]
+STATEMENT: >>>
+Encoding tests are run as each group of instructions is completed. Code generation and execution tests are run as each capability of the SRS is completed. The complete suite is run on every release candidate.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6 Requirements traceability
+
+[TEXT]
+STATEMENT: >>>
+Each requirement of this plan names the system requirement it supports. The test cases that verify SRS and IRS requirements are in the Software Test Description.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 7 Notes
+
+[TEXT]
+STATEMENT: >>>
+The choice of validation suites and the required degree of independence are made by the acquirer in the safety plan.
+<<<
+
+[[/SECTION]]
