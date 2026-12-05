@@ -1,0 +1,819 @@
+[DOCUMENT]
+TITLE: MPC5744P LLVM Toolchain: Interface Requirements Specification
+VERSION: 1.0
+DATE: 2026-12-04
+OPTIONS:
+  ENABLE_MID: False
+
+[[SECTION]]
+TITLE: 1 Scope
+
+[[SECTION]]
+TITLE: 1.1 Identification
+
+[TEXT]
+STATEMENT: >>>
+This Interface Requirements Specification applies to the external interfaces of the MPC5744P LLVM toolchain software.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.2 System overview
+
+[TEXT]
+STATEMENT: >>>
+The toolchain translates C, C++ and assembly language source into executable images for the e200z4251n3 core of the NXP MPC5744P, which executes only the Variable-Length Encoding (VLE) instruction set. Its interfaces are those through which users, build systems, other tools, debuggers and the processor itself meet its inputs and outputs.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.3 Document overview
+
+[TEXT]
+STATEMENT: >>>
+Section 3 identifies each interface and states its requirements. Each requirement names as its parent the system or software requirement that it details. This document states what is required and does not describe any existing implementation.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 2 Referenced documents
+
+[TEXT]
+STATEMENT: >>>
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3 Requirements
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.1 Interface identification
+
+[TEXT]
+STATEMENT: >>>
+The software has these external interfaces.
+
+- Command line interface: between the user or build system and each tool.
+- Assembly language interface: the source language of the assembler and the output language of the compiler and disassembler.
+- Object file interface: relocatable and executable files exchanged between the assembler, the linker, the utilities and other conforming tools.
+- Binary interface: the conventions between separately compiled functions and between compiled code and the runtime library.
+- Debug information interface: between the toolchain and debuggers.
+- Linker script and image interface: between the user, the linker and device programming tools.
+- Hardware interface: between generated code and the e200z4251n3 core.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2 Command line interface
+
+[REQUIREMENT]
+UID: IRS001
+TITLE: Target triple
+STATEMENT: >>>
+The compiler driver SHALL select the 32-bit big-endian PowerPC embedded target for the target triple ``powerpc-unknown-eabi`` and for any triple with architecture ``powerpc`` and environment ``eabi``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each triple form selects the target.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS003
+
+[REQUIREMENT]
+UID: IRS002
+TITLE: Processor option
+STATEMENT: >>>
+The compiler driver SHALL select the e200z4251n3 processor for the option ``-mcpu=e200z4251n3`` and for the alias ``-mcpu=mpc5744p``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Both spellings give the same output.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS004
+
+[REQUIREMENT]
+UID: IRS003
+TITLE: VLE option
+STATEMENT: >>>
+The compiler driver SHALL accept ``-mvle`` as an option that selects VLE encoding, and SHALL report an error for ``-mno-vle`` when the processor is the e200z4251n3.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The first is accepted with no change of output for the processor; the second is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS001
+- TYPE: Parent
+  VALUE: SRS007
+
+[REQUIREMENT]
+UID: IRS004
+TITLE: Floating-point options
+STATEMENT: >>>
+The compiler driver SHALL use embedded single-precision floating-point instructions by default for the processor and SHALL select all-software floating point for ``-msoft-float``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Default output contains embedded floating-point instructions for float arithmetic; output with the option contains none.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS083
+- TYPE: Parent
+  VALUE: SRS077
+
+[REQUIREMENT]
+UID: IRS005
+TITLE: Small data options
+STATEMENT: >>>
+The compiler driver SHALL accept ``-msdata=none``, ``-msdata=eabi`` and ``-G`` followed by a byte count to control placement of objects in the small data areas.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Objects are placed according to each option value and threshold.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS071
+
+[REQUIREMENT]
+UID: IRS006
+TITLE: Optimisation level options
+STATEMENT: >>>
+The compiler driver SHALL accept the optimisation level options ``-O0``, ``-O1``, ``-O2``, ``-O3``, ``-Os`` and ``-Oz``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each level is accepted and the executable tests pass at each.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS075
+
+[REQUIREMENT]
+UID: IRS007
+TITLE: Options of the LLVM tools
+STATEMENT: >>>
+The standalone code generator and the standalone assembler SHALL select the target with ``-mtriple``, the processor with ``-mcpu`` and features with ``-mattr``; the disassembly utility SHALL accept ``--mcpu`` and ``--mattr``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each tool accepts the options and applies them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS008
+
+[REQUIREMENT]
+UID: IRS008
+TITLE: Linker options
+STATEMENT: >>>
+The linker SHALL accept the emulation name ``elf32ppc``, a script with ``-T``, a map file with ``-Map``, the entry symbol with ``-e``, and ``--gc-sections``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each option has its specified effect.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS122
+- TYPE: Parent
+  VALUE: SRS126
+- TYPE: Parent
+  VALUE: SRS125
+
+[REQUIREMENT]
+UID: IRS009
+TITLE: Exit status
+STATEMENT: >>>
+Each tool SHALL exit with status 0 when it completes without error and with a nonzero status otherwise.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Positive tests exit with 0 and negative tests with nonzero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS152
+
+[REQUIREMENT]
+UID: IRS010
+TITLE: Diagnostic format
+STATEMENT: >>>
+Each tool SHALL write diagnostics to the standard error stream in the form of file name, line, column where known, severity and message, with the severities ``error``, ``warning`` and ``note``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The diagnostics of the negative tests match the form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS021
+
+[REQUIREMENT]
+UID: IRS011
+TITLE: Predefined macros
+STATEMENT: >>>
+For the e200z4251n3 processor the compiler SHALL predefine ``__powerpc__``, ``__PPC__``, ``__BIG_ENDIAN__``, ``__ELF__``, ``__VLE__`` and ``__NO_FPRS__``; SHALL predefine ``_SOFT_FLOAT`` only with all-software floating point; and SHALL NOT predefine ``__powerpc64__``, ``__ALTIVEC__`` or ``__SPE__``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The macro dump for each floating-point option equals the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS104
+
+[REQUIREMENT]
+UID: IRS012
+TITLE: Version option
+STATEMENT: >>>
+Each tool SHALL print its version identification for the option ``--version``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each tool prints the release identification.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS157
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.3 Assembly language interface
+
+[REQUIREMENT]
+UID: IRS013
+TITLE: Instruction syntax
+STATEMENT: >>>
+The assembler and the instruction printer SHALL use the mnemonics and the operand order that VLEPEM, EREF, e200z4RM and MPC5744PRM give for each instruction, with the prefix ``se_`` for 16-bit and ``e_`` for 32-bit VLE instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction written as its document shows it assembles, and prints in the same form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS031
+- TYPE: Parent
+  VALUE: SRS049
+
+[REQUIREMENT]
+UID: IRS014
+TITLE: Register syntax
+STATEMENT: >>>
+The assembler SHALL accept general-purpose registers as ``r0`` to ``r31``, with an optional ``%`` prefix, and as plain numbers; condition register fields as ``cr0`` to ``cr7``; and special-purpose registers by number.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each spelling assembles to the same bytes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS012
+- TYPE: Parent
+  VALUE: SRS013
+- TYPE: Parent
+  VALUE: SRS014
+
+[REQUIREMENT]
+UID: IRS015
+TITLE: Operand modifiers
+STATEMENT: >>>
+The assembler SHALL accept the operand modifiers ``@l``, ``@h``, ``@ha``, ``@sdarel`` and ``@sda21`` on symbol expressions, and SHALL map each modifier and instruction field to the relocation type that PPC32ABI-EMB assigns to that combination.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each combination gives the relocation of the object file relocation table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS037
+- TYPE: Parent
+  VALUE: SRS045
+
+[REQUIREMENT]
+UID: IRS016
+TITLE: Directive set
+STATEMENT: >>>
+The assembler SHALL accept the directives ``.section``, ``.text``, ``.data``, ``.bss``, ``.globl``, ``.weak``, ``.local``, ``.hidden``, ``.type``, ``.size``, ``.set``, ``.equ``, ``.comm``, ``.lcomm``, ``.byte``, ``.short``, ``.long``, ``.quad``, ``.ascii``, ``.asciz``, ``.string``, ``.space``, ``.fill``, ``.align``, ``.balign``, ``.p2align``, ``.org``, ``.macro``, ``.endm``, ``.rept``, ``.endr``, ``.if`` with its related directives, ``.include``, ``.incbin``, ``.file``, ``.loc`` and the ``.cfi_`` call frame directives.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A source that uses every directive assembles to the expected object.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS041
+
+[REQUIREMENT]
+UID: IRS017
+TITLE: VLE section notation
+STATEMENT: >>>
+The assembler SHALL provide a section flag character in the ``.section`` directive that requests the VLE section flag, and the compiler SHALL emit it for every code section.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A section declared with the character carries the flag, and compiler output uses it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS042
+
+[REQUIREMENT]
+UID: IRS018
+TITLE: Lexical conventions
+STATEMENT: >>>
+The assembler SHALL treat ``#`` as the start of a comment, ``;`` as a statement separator, and a name followed by ``:`` as a label.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A source using each convention assembles as expected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS031
+
+[REQUIREMENT]
+UID: IRS019
+TITLE: Compiler assembly output
+STATEMENT: >>>
+The assembly language that the compiler writes SHALL use only syntax that this interface defines.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The assembly output of the qualification programs assembles without diagnostics.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS046
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.4 Object file interface
+
+[REQUIREMENT]
+UID: IRS020
+TITLE: File header
+STATEMENT: >>>
+Object and executable files SHALL be ELF files of class ELFCLASS32 and data encoding ELFDATA2MSB with machine type EM_PPC (20), of type ET_REL for relocatable and ET_EXEC for executable files, with the processor-specific flags that PPC32ABI-EMB specifies for embedded objects.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Header fields of test files equal these values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS044
+- TYPE: Parent
+  VALUE: SRS130
+
+[REQUIREMENT]
+UID: IRS021
+TITLE: VLE flags
+STATEMENT: >>>
+A section that contains VLE instructions SHALL have the flag SHF_PPC_VLE (0x10000000), and a segment that contains such a section SHALL have the flag PF_PPC_VLE (0x10000000).
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Flags of test files equal these values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS042
+- TYPE: Parent
+  VALUE: SRS120
+
+[REQUIREMENT]
+UID: IRS022
+TITLE: Relocation types
+STATEMENT: >>>
+The toolchain SHALL use the relocation types of PPC32ABI-EMB with their numbers, fields and calculations: the VLE types R_PPC_VLE_REL8 (216) to R_PPC_VLE_SDAREL_HA16D (232) and R_PPC_VLE_ADDR20 (233); the embedded types R_PPC_EMB_NADDR32 (101) to R_PPC_EMB_RELSDA (116); and the base types R_PPC_ADDR32, R_PPC_ADDR16, R_PPC_ADDR16_LO, R_PPC_ADDR16_HI, R_PPC_ADDR16_HA, R_PPC_REL32 and R_PPC_NONE.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each type is emitted by the assembler under its number and applied by the linker with its calculation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS045
+- TYPE: Parent
+  VALUE: SRS116
+
+[REQUIREMENT]
+UID: IRS023
+TITLE: Relocation entry form
+STATEMENT: >>>
+Relocatable files SHALL carry relocations in sections of type SHT_RELA with explicit addends.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Test objects contain only relocation sections of that type.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS045
+
+[REQUIREMENT]
+UID: IRS024
+TITLE: APU information section
+STATEMENT: >>>
+The APU information SHALL be in a section named ``.PPC.EMB.apuinfo`` in the note format of PPC32ABI-EMB, with the APU identifiers and revisions that VLEPIM and PPC32ABI-EMB assign.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The section of a test object parses as the format and holds the assigned identifiers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS043
+- TYPE: Parent
+  VALUE: SRS129
+
+[REQUIREMENT]
+UID: IRS025
+TITLE: Section names
+STATEMENT: >>>
+The compiler SHALL place code in ``.text``, read-only data in ``.rodata``, initialised data in ``.data``, zero-initialised data in ``.bss``, small data in ``.sdata`` and ``.sbss``, read-only small data in ``.sdata2`` and ``.sbss2``, and constructor and destructor pointers in ``.init_array`` and ``.fini_array``, unless the source names another section.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each kind of object of a test file is in the named section.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS071
+- TYPE: Parent
+  VALUE: SRS110
+- TYPE: Parent
+  VALUE: SRS131
+
+[REQUIREMENT]
+UID: IRS026
+TITLE: Small data base symbols
+STATEMENT: >>>
+The linker SHALL define ``_SDA_BASE_`` and ``_SDA2_BASE_`` with the values that PPCEABI specifies.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The symbols of a test image have the specified values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS119
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.5 Binary interface
+
+[REQUIREMENT]
+UID: IRS027
+TITLE: Register roles
+STATEMENT: >>>
+Compiled code SHALL use r1 as the stack pointer, r2 as the read-only small data base, r13 as the small data base, r3 to r10 for arguments, r3 and r4 for return values, r0 and r3 to r12 as volatile registers, r14 to r31 as nonvolatile registers, r31 as the frame pointer when one is needed, condition register fields 2 to 4 as nonvolatile, and the link register, count register, fixed-point exception register and the other condition register fields as volatile.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The calling convention and preservation tests pass against hand-written assembly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS086
+- TYPE: Parent
+  VALUE: SRS087
+- TYPE: Parent
+  VALUE: SRS088
+- TYPE: Parent
+  VALUE: SRS092
+- TYPE: Parent
+  VALUE: SRS017
+
+[REQUIREMENT]
+UID: IRS028
+TITLE: Scalar types
+STATEMENT: >>>
+The C types SHALL have these sizes and alignments in bytes: char 1 and 1, unsigned by default; short 2 and 2; int, long and pointers 4 and 4; long long 8 and 8; float 4 and 4 in IEC 60559 binary32 format; double 8 and 8 in IEC 60559 binary64 format. All multi-byte types SHALL be stored most significant byte first.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Compile-time assertions and memory images of each type agree.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS094
+- TYPE: Parent
+  VALUE: SRS103
+- TYPE: Parent
+  VALUE: SRS009
+
+[REQUIREMENT]
+UID: IRS029
+TITLE: Long double
+STATEMENT: >>>
+The type long double SHALL have the format that PPC32ABI-EMB specifies for embedded processors, and the safety manual SHALL state it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The size, alignment and format of the type equal the ABI values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS094
+- TYPE: Parent
+  VALUE: SRS164
+
+[REQUIREMENT]
+UID: IRS030
+TITLE: Aggregates and bit-fields
+STATEMENT: >>>
+Structures, unions, arrays and bit-fields SHALL be laid out as SVR4ABI-PPC specifies, as amended by PPCEABI.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Member offsets, sizes and alignments of the layout test structures equal the values computed from the ABI rules.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS094
+
+[REQUIREMENT]
+UID: IRS031
+TITLE: Parameter passing rules
+STATEMENT: >>>
+Arguments and return values SHALL be passed as PPC32ABI-EMB specifies for a processor without floating-point registers: floating-point values in general-purpose registers, 64-bit values in register pairs, and aggregates by the rules of PPCEABI.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Calling convention tests for every class pass.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS086
+- TYPE: Parent
+  VALUE: SRS087
+- TYPE: Parent
+  VALUE: SRS078
+- TYPE: Parent
+  VALUE: SRS079
+
+[REQUIREMENT]
+UID: IRS032
+TITLE: Stack
+STATEMENT: >>>
+The stack SHALL grow toward lower addresses, the stack pointer SHALL be aligned to 8 bytes at all times as PPCEABI requires, the word at the stack pointer SHALL hold the back chain, and the word above it SHALL be the link register save word of the caller's frame.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Frame tests find the alignment and the chain at every instruction boundary.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS089
+- TYPE: Parent
+  VALUE: SRS090
+
+[REQUIREMENT]
+UID: IRS033
+TITLE: Variable argument list
+STATEMENT: >>>
+The type va_list SHALL have the layout that SVR4ABI-PPC specifies, used as PPC32ABI-EMB specifies for a processor without floating-point registers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Variadic functions interoperate with hand-written assembly that follows the ABI.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS069
+
+[REQUIREMENT]
+UID: IRS034
+TITLE: Runtime library functions
+STATEMENT: >>>
+Compiler-generated code SHALL call runtime functions only by the names and with the signatures of the LLVM compiler runtime interface for 64-bit integer arithmetic, floating-point arithmetic, comparison and conversion, and atomic operations, and the standard C functions memcpy, memmove, memset and memcmp.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The undefined symbols of the compiled qualification programs are all in the documented list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS133
+- TYPE: Parent
+  VALUE: SRS058
+- TYPE: Parent
+  VALUE: SRS079
+- TYPE: Parent
+  VALUE: SRS066
+- TYPE: Parent
+  VALUE: SRS067
+- TYPE: Parent
+  VALUE: SRS135
+
+[REQUIREMENT]
+UID: IRS035
+TITLE: C++
+STATEMENT: >>>
+C++ code SHALL follow the Itanium C++ ABI.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The C++ ABI tests pass.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS112
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.6 Debug information interface
+
+[REQUIREMENT]
+UID: IRS036
+TITLE: DWARF versions
+STATEMENT: >>>
+The compiler SHALL generate DWARF version 4 by default and version 5 on request, in 32-bit DWARF format.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The unit headers show the version, and a DWARF verifier accepts both.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS148
+
+[REQUIREMENT]
+UID: IRS037
+TITLE: DWARF register numbers
+STATEMENT: >>>
+Debug information SHALL number registers as PPC32ABI-EMB specifies.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Location and call frame entries use the ABI numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS018
+- TYPE: Parent
+  VALUE: SRS095
+
+[REQUIREMENT]
+UID: IRS038
+TITLE: Call frame information section
+STATEMENT: >>>
+Call frame information for debuggers SHALL be in the ``.debug_frame`` section, and SHALL also be in ``.eh_frame`` when C++ exception handling is enabled.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each section is present under its condition and is accepted by a DWARF verifier.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS095
+- TYPE: Parent
+  VALUE: SRS113
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.7 Linker script and image interface
+
+[REQUIREMENT]
+UID: IRS039
+TITLE: Linker script language
+STATEMENT: >>>
+The linker SHALL accept the linker script commands MEMORY, SECTIONS, ENTRY, PROVIDE, KEEP, ASSERT, AT, ALIGN, FILL, SORT, symbol assignment and the location counter, with the meaning that the baseline LLVM linker documents.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A script using each command gives the specified layout.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS122
+
+[REQUIREMENT]
+UID: IRS040
+TITLE: Device boot header
+STATEMENT: >>>
+It SHALL be possible, with a linker script and source attributes alone, to place the boot header that MPC5744PRM specifies at its required flash address, followed by the address of the entry point.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: An image built this way starts on MPC5744P hardware from reset.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS122
+- TYPE: Parent
+  VALUE: SRS110
+- TYPE: Parent
+  VALUE: SSS034
+- TYPE: Parent
+  VALUE: SSS021
+
+[REQUIREMENT]
+UID: IRS041
+TITLE: Image formats
+STATEMENT: >>>
+The toolchain SHALL deliver an executable image as an ELF file, and SHALL convert it to Motorola S-record with 32-bit addresses, to Intel HEX and to raw binary.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each form reads back to the loadable contents.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS145
+
+[REQUIREMENT]
+UID: IRS042
+TITLE: Map file
+STATEMENT: >>>
+The link map SHALL be a text file that lists, in address order, each output section with its load address, run address and size, each contributing input section with its file, and each global symbol.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The map of a test link parses and agrees with the image.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS126
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.8 Hardware interface
+
+[REQUIREMENT]
+UID: IRS043
+TITLE: Executable on the core
+STATEMENT: >>>
+Every instruction in an image built for the e200z4251n3 SHALL be one that MPC5744PRM lists as implemented by the core, in VLE encoding.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The qualification images decode completely within the documented set and run on the hardware.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS073
+- TYPE: Parent
+  VALUE: SRS026
+- TYPE: Parent
+  VALUE: SRS134
+
+[REQUIREMENT]
+UID: IRS044
+TITLE: No privileged instructions from the compiler
+STATEMENT: >>>
+The compiler SHALL NOT generate a privileged instruction from C or C++ code; privileged instructions SHALL arise only from assembly language written by the user.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: No privileged instruction is found in compiled code of the qualification programs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS073
+- TYPE: Parent
+  VALUE: SRS160
+
+[REQUIREMENT]
+UID: IRS045
+TITLE: Machine state required
+STATEMENT: >>>
+Compiled code that uses embedded floating-point instructions SHALL require only that the machine state register bit that enables them is set, and this SHALL be stated in the start-up contract.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The floating-point tests run with only that bit set beyond the reset state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS142
+- TYPE: Parent
+  VALUE: SRS077
+
+[REQUIREMENT]
+UID: IRS046
+TITLE: Byte order
+STATEMENT: >>>
+All code and data SHALL be big-endian.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Memory images of multi-byte constants are most significant byte first.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS003
+- TYPE: Parent
+  VALUE: SRS009
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4 Qualification provisions
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names its qualification method in its comment. The Software Test Description states the test cases.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5 Requirements traceability
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names as its parent the system or software requirement that it details. The traceability matrix is generated by StrictDoc.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6 Notes
+
+[TEXT]
+STATEMENT: >>>
+Option and directive spellings follow the conventions of the baseline LLVM release, so that existing build systems for the architecture need no new vocabulary.
+<<<
+
+[[/SECTION]]
