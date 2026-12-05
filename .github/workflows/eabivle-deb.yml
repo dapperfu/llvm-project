@@ -1,0 +1,131 @@
+# Build the e200/VLE toolchain package with "make deb" (see the top-level
+# Makefile) and make it downloadable.
+#
+# Every run uploads powerpc-vle-llvm_<version>_<arch>.deb as a workflow
+# artifact. Pushing a tag named powerpc-vle-llvm-* also attaches the package
+# to a GitHub release of that name.
+#
+# This workflow is specific to the e200/VLE fork and is not meant for
+# upstream LLVM.
+
+name: e200/VLE Debian package
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - eabivle/main
+      - ppc-e200-vle-claude
+    tags:
+      - 'powerpc-vle-llvm-*'
+    paths:
+      - 'llvm/**'
+      - 'clang/**'
+      - 'lld/**'
+      - 'compiler-rt/**'
+      - 'cmake/**'
+      - 'Makefile'
+      - 'plans/tools/build_e200_runtimes.sh'
+      - '.github/workflows/eabivle-deb.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-deb:
+    name: Build powerpc-vle-llvm.deb
+    # Upstream LLVM has no "make deb"; do not run there.
+    if: github.repository_owner != 'llvm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    outputs:
+      deb: ${{ steps.package.outputs.deb }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          # The static zlib and zstd are for DEB_STATIC=ON.
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build ccache dpkg-dev zlib1g-dev libzstd-dev
+          cmake --version
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          key: eabivle-deb
+          max-size: 2G
+
+      - name: make deb
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          make deb \
+            DEB_MAINTAINER="$OWNER <$OWNER@users.noreply.github.com>" \
+            DEB_CMAKE_ARGS="-DLLVM_CCACHE_BUILD=ON"
+
+      - name: Name the package
+        id: package
+        run: |
+          mkdir dist
+          mv powerpc-vle-llvm.deb dist/
+          # Renames to <package>_<version>_<arch>.deb.
+          dpkg-name dist/powerpc-vle-llvm.deb
+          deb=$(basename dist/*.deb)
+          dpkg-deb --info "dist/$deb"
+          (cd dist && sha256sum "$deb" > "$deb.sha256")
+          echo "deb=$deb" >> "$GITHUB_OUTPUT"
+
+      - name: Test the package
+        env:
+          DEB: ${{ steps.package.outputs.deb }}
+        run: |
+          sudo dpkg -i "dist/$DEB"
+          bin=/opt/nxp/powerpc-vle-llvm/bin
+          "$bin/clang" --version
+          printf 'int add(int a, int b) { return a + b; }\n' > smoke.c
+          "$bin/clang" -mcpu=e200z4 -mvle -Os -c smoke.c -o smoke.o
+          "$bin/llvm-objdump" -d smoke.o
+          # The multilib selection finds the builtins of the variant.
+          test -f "$("$bin/clang" -mcpu=e200z4 -mvle -print-libgcc-file-name)"
+
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: powerpc-vle-llvm-deb
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Attach the package to a release
+    needs: build-deb
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # To create the release and upload its assets.
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: powerpc-vle-llvm-deb
+          path: dist
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --verify-tag \
+              --notes "LLVM toolchain for PowerPC e200 cores with VLE. Install with \`sudo dpkg -i\`; the tools are in /opt/nxp/powerpc-vle-llvm/bin."
+          fi
+          gh release upload "$TAG" dist/* --clobber
