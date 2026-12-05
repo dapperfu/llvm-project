@@ -1,0 +1,7097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8"/>
+  <meta name="keywords" content="strictdoc, documentation, documentation-tool, requirements-management, requirements, documentation-generator, requirement-specifications, requirements-engineering, technical-documentation, requirements-specification"/>
+  <meta name="description" content="strictdoc. Software for technical documentation and requirements management."/>
+  <meta name="strictdoc-export-type" content="static">
+  <meta name="strictdoc-document-level" content="2">
+
+  <link rel="shortcut icon" href="../../_static/favicon.svg" type="image/svg+xml" />
+
+  
+  
+  <link rel="stylesheet" href="../../_static/base.css"/>
+  <link rel="stylesheet" href="../../_static/layout.css"/>
+  <link rel="stylesheet" href="../../_static/content.css"/>
+  <link rel="stylesheet" href="../../_static/node.css"/>
+  <link rel="stylesheet" href="../../_static/node_content.css"/>
+  <link rel="stylesheet" href="../../_static/element.css"/>
+  <link rel="stylesheet" href="../../_static/form.css"/>
+  <link rel="stylesheet" href="../../_static/autocomplete.css"/>
+  <link rel="stylesheet" href="../../_static/requirement__temporary.css"/>
+  <link rel="stylesheet" href="../../_static/autogen.css"/>
+  <link rel="stylesheet" href="../../_static/pygments.css"/>
+  
+  <link rel="stylesheet" href="../../_static/media_zoom.css"/>
+
+
+  
+  
+  
+  
+
+  
+  
+  <script src="../../_static/app_core.js"></script>
+
+  <script src="../../_static/media_zoom.js"></script>
+
+  <script src="../../_static/dropdown_menu.js"></script>
+
+  <script src="../../_static/resizable_bar.js"></script>
+  <script src="../../_static/collapsible_toc.js"></script>
+  <script src="../../_static/project_tree_preserve_scroll.js"></script>
+  <script src="../../_static/toc_highlighting.js"></script><script src="../../_static/copy_to_clipboard.js"></script>
+
+  <meta name="strictdoc-project-hash" content="553481fd524bf276eaf3f846c5972faa">
+<meta name="strictdoc-search-index-timestamp" content="1796442458.537076">
+<meta name="strictdoc-search-index-path" content="../../_static/static_html_search_index.js">
+
+
+<script src="../../_static/app_core.js"></script>
+<script src="../../_static/static_html_search.js" defer></script><script>
+  // configure mathjax to show equation numbers
+  window.MathJax = {
+    tex: {
+      tags: 'ams',
+    },
+    startup: {
+      // Defer the initial typeset off the critical render path:
+      // it is kicked at browser idle time below.
+      typeset: false,
+    },
+  };
+  // Typeset when the browser is idle instead of blocking first paint.
+  // Race handling: the MathJax script is loaded async, so when the idle
+  // callback fires it can be in one of three states:
+  // 1. fully started:    typesetPromise exists -> typeset directly;
+  // 2. loaded, starting: startup.promise exists -> typeset once startup
+  //                      is complete;
+  // 3. not executed yet: window.MathJax is still the plain config object
+  //                      above (no startup.promise) -> re-check shortly.
+  window.addEventListener('load', () => {
+    const kickMathJax = () => {
+      if (window.MathJax?.typesetPromise) {
+        MathJax.typesetPromise().catch(console.error);
+      } else if (window.MathJax?.startup?.promise) {
+        MathJax.startup.promise
+          .then(() => MathJax.typesetPromise())
+          .catch(console.error);
+      } else {
+        setTimeout(kickMathJax, 100);
+      }
+    };
+    ('requestIdleCallback' in window)
+      ? requestIdleCallback(kickMathJax, { timeout: 2000 })
+      : setTimeout(kickMathJax, 0);
+  });
+  </script>
+  <script id="MathJax-script" async src="../../_static/mathjax/tex-mml-chtml.js"></script><script src="../../_static/mermaid/mermaid.min.js"></script>
+    <script type="module">
+      // Defer the initial diagram rendering off the critical render path.
+      // mermaid.min.js is a classic script loaded before this module, so
+      // the mermaid global is guaranteed to exist here (no load race,
+      // unlike the async MathJax script above).
+      mermaid.initialize({ startOnLoad: false });
+      window.addEventListener('load', () => {
+        const kickMermaid = () => mermaid.run().catch(console.error);
+        ('requestIdleCallback' in window)
+          ? requestIdleCallback(kickMermaid, { timeout: 2000 })
+          : setTimeout(kickMermaid, 0);
+      });
+    </script>
+    <script>
+      // Re-render mermaid diagrams; idempotent for already rendered
+      // diagrams thanks to mermaid's data-processed marker.
+      function rerunMermaid() {
+        requestAnimationFrame(() => mermaid.run());
+      }// Lazily loaded document chunks (see frame_document_content.jinja.html)
+      // arrive after the initial idle-time rendering; re-run when one loads.
+      document.addEventListener("turbo:frame-load", (event) => {
+        if (!event.target.id?.startsWith("document-chunk-")) return;
+        rerunMermaid();
+      });
+    </script><script src="../../_static/plantuml/viz-global.js"></script>
+    <script src="../../_static/plantuml/plantuml-core.js"></script>
+    <script src="../../_static/plantuml/plantuml.js"></script>
+    <script>
+      const kickPlantUML = () => window.strictdocRenderPlantUML().catch(console.error);
+      window.addEventListener('load', () => {
+        ('requestIdleCallback' in window)
+          ? requestIdleCallback(kickPlantUML, { timeout: 2000 })
+          : setTimeout(kickPlantUML, 0);
+      });// Lazily loaded document chunks (see frame_document_content.jinja.html)
+      // arrive after the initial idle-time rendering; re-run when one loads.
+      document.addEventListener("turbo:frame-load", (event) => {
+        if (!event.target.id?.startsWith("document-chunk-")) return;
+        requestAnimationFrame(kickPlantUML);
+      });
+    </script>
+  
+  
+
+
+  <title>MPC5744P LLVM Toolchain: Operational Concept Description - Document</title>
+
+  
+</head>
+
+<body data-viewtype="document" data-turbo="false"><div class="mars">
+  
+</div>
+
+  <div class="layout" id="layout">
+
+    <nav class="layout_nav">
+      
+  <div class="nav">
+
+
+
+  <a
+    data-link="index"
+    class="nav_button"
+    
+    href="../../index.html"
+    title="Project index"
+    data-testid="project-tree-link-project-index"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="9" y1="4" x2="7" y2="4"></line>
+  <line x1="12" y1="9" x2="12" y2="7"></line>
+  <line x1="6" y1="10" x2="10" y2="6"></line>
+  <circle cx="4" cy="12" r="2.25"></circle>
+  <circle cx="12" cy="4" r="2.25"></circle>
+  <circle cx="4" cy="4" r="2.25"></circle>
+  <circle cx="12" cy="12" r="2.25"></circle>
+</svg>
+  </a><a
+    data-link="traceability-matrix"
+    class="nav_button"
+    
+    href="../../traceability_matrix.html"
+    title="Traceability matrix"
+    data-testid="project-tree-link-requirements-coverage"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="2" y1="11" x2="14" y2="11"></line>
+  <line x1="10" y1="8" x2="14" y2="8"></line>
+  <line x1="2" y1="14" x2="14" y2="14"></line>
+  <polyline points="2 6 4.5 8 9.5 2"></polyline>
+</svg>
+  </a><a
+    data-link="project_configuration"
+    class="nav_button nav_bottom_group"
+    
+    href="../../project_configuration.html"
+    title="Project configuration"
+    data-testid="project-configuration-link"
+  >
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,1 C8.56595772,1 9.11622811,1.06716542 9.64327511,1.19396018 C9.27781264,2.10325869 9.62708769,3.16589683 10.5,3.66987298 C11.372148,4.17340786 12.4659042,3.94541131 13.0707641,3.17626249 C13.8269351,3.96873681 14.3981481,4.94006734 14.7160129,6.01990491 C13.7451026,6.15884208 13,6.99240703 13,8 C13,9.00759297 13.7451026,9.84115792 14.7143711,9.97975825 C14.3981481,11.0599327 13.8269351,12.0312632 13.0711579,12.8253027 C12.4659042,12.0545887 11.372148,11.8265921 10.5,12.330127 C9.62708769,12.8341032 9.27781264,13.8967413 9.64305495,14.8056672 C9.11622811,14.9328346 8.56595772,15 8,15 C7.43404228,15 6.88377189,14.9328346 6.35672489,14.8060398 C6.72218736,13.8967413 6.37291231,12.8341032 5.5,12.330127 C4.62785201,11.8265921 3.53409577,12.0545887 2.9292359,12.8237375 C2.1730649,12.0312632 1.60185189,11.0599327 1.28398706,9.98009509 C2.25486237,9.84119716 3,9.00761669 3,8 C3,6.99238331 2.25486237,6.15880284 1.2855605,6.02023197 C1.60185189,4.94006734 2.1730649,3.96873681 2.9288421,3.17469733 C3.53409577,3.94541131 4.62785201,4.17340786 5.5,3.66987298 C6.37291231,3.16589683 6.72218736,2.10325869 6.35694505,1.19433282 C6.88377189,1.06716542 7.43404228,1 8,1 Z M8,6 C6.8954305,6 6,6.8954305 6,8 C6,9.1045695 6.8954305,10 8,10 C9.1045695,10 10,9.1045695 10,8 C10,6.8954305 9.1045695,6 8,6 Z"></path>
+</svg>
+  </a>
+</div>
+
+    </nav>
+
+    <aside class="layout_tree">
+      
+  
+
+
+
+<div
+  js-resizable_bar="tree"
+  data-state="open"
+  data-position="left"
+>
+
+<div class="project_tree_with_ad">
+  <turbo-frame id="frame_aside_project_tree">
+  <div
+    class="tree"
+    js-project_tree_preserve_scroll="tree"
+    data-project-title="MPC5744P LLVM Toolchain Requirements"
+    data-testid="aside-project-tree"
+  >
+    
+        
+          <div
+            class="tree_folder"
+            data-level="0"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/</span>
+          </div>
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/irs/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/irs/IRS001.sdoc.html"
+          class="tree_item"
+          
+          data-folder="irs"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: Interface Requirements Specification"
+            data-file_name="IRS001.sdoc"
+          >MPC5744P LLVM Toolchain: Interface Requirements Specification</div>
+        </a>
+        
+        
+        
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/ocd/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/ocd/OCD001.sdoc.html"
+          class="tree_item"
+          
+          active="true"
+          
+          data-folder="ocd"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: Operational Concept Description"
+            data-file_name="OCD001.sdoc"
+          >MPC5744P LLVM Toolchain: Operational Concept Description</div>
+        </a>
+        
+        
+        
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/srs/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/srs/SRS001.sdoc.html"
+          class="tree_item"
+          
+          data-folder="srs"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: Software Requirements Specification"
+            data-file_name="SRS001.sdoc"
+          >MPC5744P LLVM Toolchain: Software Requirements Specification</div>
+        </a>
+        
+        
+        
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/sss/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/sss/SSS001.sdoc.html"
+          class="tree_item"
+          
+          data-folder="sss"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: System/Subsystem Specification"
+            data-file_name="SSS001.sdoc"
+          >MPC5744P LLVM Toolchain: System/Subsystem Specification</div>
+        </a>
+        
+        
+        
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/std/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/std/STD001.sdoc.html"
+          class="tree_item"
+          
+          data-folder="std"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: Software Test Description"
+            data-file_name="STD001.sdoc"
+          >MPC5744P LLVM Toolchain: Software Test Description</div>
+        </a>
+        
+        
+        
+        
+      
+        
+          <div
+            class="tree_folder"
+            data-level="1"
+            data-testid="tree-folder-item"
+          >
+          <span class="tree_folder_path">/stp/</span>
+          </div>
+        
+      
+        
+        <a
+          href="../../reqs/stp/STP001.sdoc.html"
+          class="tree_item"
+          
+          data-folder="stp"
+          data-testid="tree-document-link"
+        >
+          <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+          <div
+            class="document_title"
+            title="MPC5744P LLVM Toolchain: Software Test Plan"
+            data-file_name="STP001.sdoc"
+          >MPC5744P LLVM Toolchain: Software Test Plan</div>
+        </a>
+        
+        
+        
+        
+      </div>
+</turbo-frame>
+  
+  <div id="ethical-ad-placement"></div>
+</div>
+</div>
+
+    </aside><aside
+        data-position="right"
+        class="layout_toc"
+      >
+        
+  
+
+
+
+<div
+  js-resizable_bar="toc"
+  data-state="open"
+  data-position="right"
+>
+<turbo-frame
+  id="frame-toc"
+  style="display: contents"
+>
+      <ul
+      data-testid="toc-list"
+      js-collapsible_list="list"
+      class="toc"
+      id="toc"
+      data-js-draggable-list><li data-nodeid="0361150e72f14b5dadd9223b270a4831">
+        <a
+          href="#1-1-Scope"
+          anchor="1-1-Scope"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            1
+          </span>1 Scope
+            </a><ul><li data-nodeid="33ae577d191d40b6a95a26005a7807ce">
+        <a
+          href="#1.1-1-1-Identification"
+          anchor="1.1-1-1-Identification"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            1.1
+          </span>1.1 Identification
+            </a></li><li data-nodeid="a30bcd458f8f47338c3074f406c5388d">
+        <a
+          href="#1.2-1-2-System-overview"
+          anchor="1.2-1-2-System-overview"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            1.2
+          </span>1.2 System overview
+            </a></li><li data-nodeid="43f75449c5af484abc38225f54721a61">
+        <a
+          href="#1.3-1-3-Document-overview"
+          anchor="1.3-1-3-Document-overview"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            1.3
+          </span>1.3 Document overview
+            </a></li></ul>
+            </li><li data-nodeid="5c819e3c918848ada72cb557a26a601d">
+        <a
+          href="#2-2-Referenced-documents"
+          anchor="2-2-Referenced-documents"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            2
+          </span>2 Referenced documents
+            </a></li><li data-nodeid="cd13e05f0f5d4bfaa8b26c5798517fc3">
+        <a
+          href="#3-3-Current-system-or-situation"
+          anchor="3-3-Current-system-or-situation"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            3
+          </span>3 Current system or situation
+            </a><ul><li data-nodeid="5918197a76f34036a73510b27652fb13">
+        <a
+          href="#3.1-3-1-Background"
+          anchor="3.1-3-1-Background"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            3.1
+          </span>3.1 Background
+            </a></li><li data-nodeid="0c9b5c92f357486e86b42c5e73e18fec">
+        <a
+          href="#3.2-3-2-Users"
+          anchor="3.2-3-2-Users"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            3.2
+          </span>3.2 Users
+            </a></li></ul>
+            </li><li data-nodeid="db8d58575975487a87f3462e43bc369e">
+        <a
+          href="#4-4-Justification-for-and-nature-of-changes"
+          anchor="4-4-Justification-for-and-nature-of-changes"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4
+          </span>4 Justification for and nature of changes
+            </a><ul><li data-nodeid="b5d8a27e92144f918c5a4e83bc5132e4">
+        <a
+          href="#4.1-4-1-Justification"
+          anchor="4.1-4-1-Justification"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4.1
+          </span>4.1 Justification
+            </a></li><li data-nodeid="c0a05b0870b7485ca4d755649427e206">
+        <a
+          href="#4.2-4-2-Description-of-needed-changes"
+          anchor="4.2-4-2-Description-of-needed-changes"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4.2
+          </span>4.2 Description of needed changes
+            </a></li><li data-nodeid="db837cc5ddce4b879e0573caa1d05cd4">
+        <a
+          href="#4.3-4-3-Priorities"
+          anchor="4.3-4-3-Priorities"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4.3
+          </span>4.3 Priorities
+            </a></li><li data-nodeid="4c09805d5e3f4c7ab0ce284aa5191869">
+        <a
+          href="#4.4-4-4-Changes-considered-but-not-included"
+          anchor="4.4-4-4-Changes-considered-but-not-included"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            4.4
+          </span>4.4 Changes considered but not included
+            </a></li></ul>
+            </li><li data-nodeid="7234c80ac5744221944e061eaa844337">
+        <a
+          href="#5-5-Concept-for-a-new-or-modified-system"
+          anchor="5-5-Concept-for-a-new-or-modified-system"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            5
+          </span>5 Concept for a new or modified system
+            </a><ul><li data-nodeid="10f3b50ab5e849728f1448ea8b68b0ae">
+        <a
+          href="#5.1-5-1-Description"
+          anchor="5.1-5-1-Description"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            5.1
+          </span>5.1 Description
+            </a></li><li data-nodeid="4c3ccfa5d42247779d304095c3a9f06d">
+        <a
+          href="#5.2-5-2-Operational-environment"
+          anchor="5.2-5-2-Operational-environment"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            5.2
+          </span>5.2 Operational environment
+            </a></li><li data-nodeid="da9067a85a03471d8250b2ea3b22d5b8">
+        <a
+          href="#5.3-5-3-Support-concept"
+          anchor="5.3-5-3-Support-concept"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            5.3
+          </span>5.3 Support concept
+            </a></li></ul>
+            </li><li data-nodeid="ea440f7296174617bbf2ded62ecdbfb7">
+        <a
+          href="#6-6-Operational-scenarios"
+          anchor="6-6-Operational-scenarios"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6
+          </span>6 Operational scenarios
+            </a><ul><li data-nodeid="38a50f33e66f445fb7b05a37430584e5">
+        <a
+          href="#6.1-6-1-Building-an-application"
+          anchor="6.1-6-1-Building-an-application"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.1
+          </span>6.1 Building an application
+            </a></li><li data-nodeid="0f6108198b184c68a397ae38a29c8932">
+        <a
+          href="#6.2-6-2-Writing-start-up-and-interrupt-code"
+          anchor="6.2-6-2-Writing-start-up-and-interrupt-code"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.2
+          </span>6.2 Writing start-up and interrupt code
+            </a></li><li data-nodeid="7e0547d708384aeca78934deacde02a3">
+        <a
+          href="#6.3-6-3-Inspecting-an-image"
+          anchor="6.3-6-3-Inspecting-an-image"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.3
+          </span>6.3 Inspecting an image
+            </a></li><li data-nodeid="7b7218d7144a42c09a30e1746acd6777">
+        <a
+          href="#6.4-6-4-Debugging"
+          anchor="6.4-6-4-Debugging"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.4
+          </span>6.4 Debugging
+            </a></li><li data-nodeid="2c92bd2cc6854b42b4cf89637d824f41">
+        <a
+          href="#6.5-6-5-Qualifying-the-tool"
+          anchor="6.5-6-5-Qualifying-the-tool"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.5
+          </span>6.5 Qualifying the tool
+            </a></li><li data-nodeid="d113791c233848509648b20deb04d34c">
+        <a
+          href="#6.6-6-6-Handling-an-error"
+          anchor="6.6-6-6-Handling-an-error"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            6.6
+          </span>6.6 Handling an error
+            </a></li></ul>
+            </li><li data-nodeid="2587645f81e54b5fb50d8d7be2bfb0a3">
+        <a
+          href="#7-7-Summary-of-impacts"
+          anchor="7-7-Summary-of-impacts"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            7
+          </span>7 Summary of impacts
+            </a></li><li data-nodeid="6cfd547e55e54d4dba7b413911f66d9f">
+        <a
+          href="#8-8-Analysis-of-the-proposed-system"
+          anchor="8-8-Analysis-of-the-proposed-system"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            8
+          </span>8 Analysis of the proposed system
+            </a><ul><li data-nodeid="f32110ab6e814add83f593ca0be48e18">
+        <a
+          href="#8.1-8-1-Advantages"
+          anchor="8.1-8-1-Advantages"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            8.1
+          </span>8.1 Advantages
+            </a></li><li data-nodeid="666ac3eb98904da2b6ceb55b609df948">
+        <a
+          href="#8.2-8-2-Limitations"
+          anchor="8.2-8-2-Limitations"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            8.2
+          </span>8.2 Limitations
+            </a></li></ul>
+            </li><li data-nodeid="b1b2d315943d45ac94b6dc4770a80479">
+        <a
+          href="#9-9-Notes"
+          anchor="9-9-Notes"
+          data-turbo="false"
+        >
+          <span class="toc-section-number">
+            9
+          </span>9 Notes
+            </a></li></ul>
+</turbo-frame>
+</div>
+
+      </aside><header class="layout_header">
+      <div class="header">
+
+  
+  <div
+    class="header__project_name"
+    id="header-project-name"
+    title="MPC5744P LLVM Toolchain Requirements"
+  >MPC5744P LLVM Toolchain Requirements
+  </div>
+
+  
+      <svg
+  class="svg_icon"
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  >
+  <path d="M12.5 4.5l-5 11"></path>
+</svg>
+      <turbo-frame id="header_document_title">
+  <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d=" M13,13 L13,8 C13,7.5 12.6,7 12,7 L9,7 C8.5,7 8,6.5 8,6 L8,3 C8,2.5 7.5,2 7,2 L4,2 C3.5,2 3,2.5 3,3 L3,13 C3,13.5 3.5,14 4,14 L12,14 C12.6,14 13,13.5 13,13 Z M13,9 L13,8 C13,7.5 13,7 12.5,6.5 L8.5,2.5 C8,2 7.5,2 7,2 L6,2"></path>
+</svg>
+  <div
+    class="header__document_title"
+    title="MPC5744P LLVM Toolchain: Operational Concept Description"
+  >
+    MPC5744P LLVM Toolchain: Operational Concept Description
+  </div>
+</turbo-frame>
+    
+      <svg
+  class="svg_icon"
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  >
+  <path d="M12.5 4.5l-5 11"></path>
+</svg>
+      <turbo-frame
+  id="frame-viewtype-menu"
+  style="display: contents"
+>
+  <div class="viewtype">
+  <div
+    id="viewtype_handler"
+    class="viewtype__handler"
+    data-dropdown-handler
+    aria-expanded="false"
+    aria-controls="viewtype_menu"
+  >
+    <span>Document</span>
+    <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 10l3 3 3-3M5 6l3-3 3 3"></path>
+</svg>
+  </div>
+  <menu
+    id="viewtype_menu"
+    class="dropdown_menu"
+    aria-hidden="true"
+    aria-labelledby="viewtype_handler"
+  >
+    <li class="dropdown_menu_header">VIEWS</li>
+    <li>
+      <a
+        data-viewtype_link="document"
+        class="dropdown_menu_item"
+        title="Go to Document view"
+        href="../../reqs/ocd/OCD001.sdoc.html">
+      Document</a>
+    </li><li>
+      <a
+        data-viewtype_link="table"
+        class="dropdown_menu_item"
+        title="Go to Table view"
+        href="../../reqs/ocd/OCD001.sdoc-TABLE.html">
+      Table</a>
+    </li><li>
+      <a
+        data-viewtype_link="traceability"
+        class="dropdown_menu_item"
+        title="Go to Traceability view"
+        href="../../reqs/ocd/OCD001.sdoc-TRACE.html">
+      Traceability</a>
+    </li><li>
+      <a
+        data-viewtype_link="deep_traceability"
+        class="dropdown_menu_item"
+        title="Go to Deep Traceability view"
+        href="../../reqs/ocd/OCD001.sdoc-DEEP-TRACE.html">
+      Deep Traceability</a>
+    </li></menu>
+</div>
+</turbo-frame>
+    
+  <div class="header__placeholder" data-testid="header-placeholder" id="header-placeholder"></div>
+
+  <div id="search" class="search-box">
+  <div class="search-input">
+      <input type="text" id="userinput" tabindex="2" placeholder="Search" autocorrect="off" spellcheck="false" autocomplete="off" data-testid="static-html-search-input">
+  </div>
+  <div id="search_results" class="search-results">
+    <div id="results_navigation" class="search-results-navigation">
+      <div id="results_count" class="search-results-count"></div>
+      <div class="search-results-navigation-buttons">
+        <span class="search-results-navigation-button" id="start" data-testid="static-html-search-button-start"></span>
+        <span class="search-results-navigation-button" id="previous" data-testid="static-html-search-button-previous"></span>
+        <span class="search-results-navigation-button" id="next" data-testid="static-html-search-button-next"></span>
+        <span class="search-results-navigation-button" id="end" data-testid="static-html-search-button-end"></span>
+      </div>
+    </div>
+    <div id="suggestions" class="search-suggestions"></div>
+  </div>
+</div></div>
+    </header>
+
+    <main class="layout_main">
+      
+  <div
+  class="main"
+  js-toc_highlighting-content_root
+  js-content-viewport
+>
+  <turbo-frame id="frame_document_content">
+      <div
+        class="content"
+      >
+        
+        
+
+        
+
+<turbo-frame id="article-8fd254659b8a40a0b8e8eb87c999565e">
+
+  <sdoc-node
+    data-editable_node="on"
+    node-role="root"
+    data-testid="node-root"
+  >
+
+    
+    
+
+  
+<h1 data-testid="document-title">
+  MPC5744P LLVM Toolchain: Operational Concept Description
+  <span style="position: absolute; left: 0;" id="None-MPC5744P-LLVM-Toolchain-Operational-Concept-Description" data-uid="None-MPC5744P-LLVM-Toolchain-Operational-Concept-Description" data-anchor="None-MPC5744P-LLVM-Toolchain-Operational-Concept-Description"></span>
+</h1>
+  <sdoc-meta><sdoc-meta-label data-testid="document-config-version-label">VERSION:</sdoc-meta-label>
+    <sdoc-meta-field data-testid="document-config-version-field"><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>1.0</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-meta-field><sdoc-meta-label data-testid="document-config-date-label">DATE:</sdoc-meta-label>
+    <sdoc-meta-field data-testid="document-config-date-field"><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>2026-12-04</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-meta-field>
+
+  </sdoc-meta>
+
+
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-0361150e72f14b5dadd9223b270a4831">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="1-1-Scope"
+  data-anchor="1-1-Scope"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="1"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>1.&nbsp;1 Scope</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-33ae577d191d40b6a95a26005a7807ce">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="1.1-1-1-Identification"
+  data-anchor="1.1-1-1-Identification"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="1.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="1.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>1.1.&nbsp;1.1 Identification</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-e71aa94029c04ee5bef55acacfbed699">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="e71aa94029c04ee5bef55acacfbed699"
+  data-anchor="e71aa94029c04ee5bef55acacfbed699"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>This Operational Concept Description applies to the MPC5744P LLVM toolchain: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, for the NXP MPC5744P microcontroller.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-a30bcd458f8f47338c3074f406c5388d">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="1.2-1-2-System-overview"
+  data-anchor="1.2-1-2-System-overview"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="1.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="1.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>1.2.&nbsp;1.2 System overview</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-7f64b990d4ae442492c2f077a8ecfc5a">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="7f64b990d4ae442492c2f077a8ecfc5a"
+  data-anchor="7f64b990d4ae442492c2f077a8ecfc5a"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The MPC5744P is a microcontroller for safety-related automotive and industrial control. Its main core, the e200z4251n3, is a 32-bit big-endian Power Architecture core that executes only the Variable-Length Encoding (VLE) instruction set, a re-encoding of the Book E instruction set in 16-bit and 32-bit instructions. The toolchain lets developers of software for this device compile, assemble, link and inspect their programs with LLVM-based tools.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-43f75449c5af484abc38225f54721a61">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="1.3-1-3-Document-overview"
+  data-anchor="1.3-1-3-Document-overview"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="1.3"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="1.3"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>1.3.&nbsp;1.3 Document overview</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-3f8dec006e1940678214b3637b4dfde6">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="3f8dec006e1940678214b3637b4dfde6"
+  data-anchor="3f8dec006e1940678214b3637b4dfde6"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>This document describes how the toolchain is to be used and why it is needed. It informs the System/Subsystem Specification. It contains no requirements.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-5c819e3c918848ada72cb557a26a601d">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="2-2-Referenced-documents"
+  data-anchor="2-2-Referenced-documents"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="2"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>2.&nbsp;2 Referenced documents</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-b6b579e7ecdf4742a662f9379eb63623">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="b6b579e7ecdf4742a662f9379eb63623"
+  data-anchor="b6b579e7ecdf4742a662f9379eb63623"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-cd13e05f0f5d4bfaa8b26c5798517fc3">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="3-3-Current-system-or-situation"
+  data-anchor="3-3-Current-system-or-situation"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="3"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="3"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>3.&nbsp;3 Current system or situation</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-5918197a76f34036a73510b27652fb13">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="3.1-3-1-Background"
+  data-anchor="3.1-3-1-Background"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="3.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="3.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>3.1.&nbsp;3.1 Background</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-f163b5e032924837986ae76d9ec193d8">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="f163b5e032924837986ae76d9ec193d8"
+  data-anchor="f163b5e032924837986ae76d9ec193d8"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The baseline LLVM release supports 32-bit PowerPC processors with the Book E encoding. It has no support for VLE. A device that executes only VLE cannot run any code that the baseline release produces.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-0c9b5c92f357486e86b42c5e73e18fec">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="3.2-3-2-Users"
+  data-anchor="3.2-3-2-Users"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="3.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="3.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>3.2.&nbsp;3.2 Users</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-bfe83a9fbd29438c9a9946bdee225716">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="bfe83a9fbd29438c9a9946bdee225716"
+  data-anchor="bfe83a9fbd29438c9a9946bdee225716"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The users are embedded software developers who build safety-related applications for the MPC5744P, the integrators who maintain their build systems, and the functional safety engineers who must justify the use of each software tool in the development of safety-related software.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-db8d58575975487a87f3462e43bc369e">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4-4-Justification-for-and-nature-of-changes"
+  data-anchor="4-4-Justification-for-and-nature-of-changes"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="4"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="4"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>4.&nbsp;4 Justification for and nature of changes</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-b5d8a27e92144f918c5a4e83bc5132e4">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4.1-4-1-Justification"
+  data-anchor="4.1-4-1-Justification"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="4.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="4.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>4.1.&nbsp;4.1 Justification</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-7356bdb7aba2473f9d8b7ce144d18638">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="7356bdb7aba2473f9d8b7ce144d18638"
+  data-anchor="7356bdb7aba2473f9d8b7ce144d18638"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>Developers need a toolchain for the device that is maintained with a current compiler infrastructure, that gives current language support and static analysis, and for which qualification evidence can be produced and repeated for each release.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-c0a05b0870b7485ca4d755649427e206">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4.2-4-2-Description-of-needed-changes"
+  data-anchor="4.2-4-2-Description-of-needed-changes"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="4.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="4.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>4.2.&nbsp;4.2 Description of needed changes</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-96e571045b164378b778e85259cd008f">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="96e571045b164378b778e85259cd008f"
+  data-anchor="96e571045b164378b778e85259cd008f"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>LLVM needs the e200z4251n3 as a processor: its VLE instruction set in the assembler, disassembler and code generator; the embedded application binary interface in the compiler and linker; a runtime library built for the core; and binary utilities that understand VLE files.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-db837cc5ddce4b879e0573caa1d05cd4">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4.3-4-3-Priorities"
+  data-anchor="4.3-4-3-Priorities"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="4.3"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="4.3"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>4.3.&nbsp;4.3 Priorities</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-58d809897ff6402b822dbd5ae29a3dba">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="58d809897ff6402b822dbd5ae29a3dba"
+  data-anchor="58d809897ff6402b822dbd5ae29a3dba"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>Correctness of generated code comes first, then completeness of the instruction set, then code size, then execution speed.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-4c09805d5e3f4c7ab0ce284aa5191869">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4.4-4-4-Changes-considered-but-not-included"
+  data-anchor="4.4-4-4-Changes-considered-but-not-included"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="4.4"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="4.4"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>4.4.&nbsp;4.4 Changes considered but not included</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-f92395068f2144e4b03371fdac932b65">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="f92395068f2144e4b03371fdac932b65"
+  data-anchor="f92395068f2144e4b03371fdac932b65"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>Other e200 cores, the signal processing extension of the core, an operating system port, a C library and a debugger are not part of this system.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-7234c80ac5744221944e061eaa844337">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5-5-Concept-for-a-new-or-modified-system"
+  data-anchor="5-5-Concept-for-a-new-or-modified-system"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="5"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="5"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>5.&nbsp;5 Concept for a new or modified system</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-10f3b50ab5e849728f1448ea8b68b0ae">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5.1-5-1-Description"
+  data-anchor="5.1-5-1-Description"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="5.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="5.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>5.1.&nbsp;5.1 Description</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-4b0530ae720143029d9abc89e813f64e">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="4b0530ae720143029d9abc89e813f64e"
+  data-anchor="4b0530ae720143029d9abc89e813f64e"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The toolchain is a set of command line tools installed on a development host. The user selects the processor once, on the command line or by build configuration. From then on every tool works in VLE: the compiler emits only instructions the core implements, the assembler accepts only such instructions, and the linker refuses to build an image that contains anything else.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-4c3ccfa5d42247779d304095c3a9f06d">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5.2-5-2-Operational-environment"
+  data-anchor="5.2-5-2-Operational-environment"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="5.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="5.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>5.2.&nbsp;5.2 Operational environment</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-5c7af68b7f3b4ecbb7b64c266dab4e14">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5c7af68b7f3b4ecbb7b64c266dab4e14"
+  data-anchor="5c7af68b7f3b4ecbb7b64c266dab4e14"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The tools run on a Linux host, in interactive use and in automated builds. The images run on the MPC5744P without an operating system, started from reset by start-up code that the user supplies.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-da9067a85a03471d8250b2ea3b22d5b8">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5.3-5-3-Support-concept"
+  data-anchor="5.3-5-3-Support-concept"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="5.3"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="5.3"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>5.3.&nbsp;5.3 Support concept</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-305c4387f2204345a9312876f0f27f62">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="305c4387f2204345a9312876f0f27f62"
+  data-anchor="305c4387f2204345a9312876f0f27f62"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>Each release is built reproducibly from tagged source, is delivered with its validation suite and results, and is accompanied by a safety manual and a known defect list.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-ea440f7296174617bbf2ded62ecdbfb7">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6-6-Operational-scenarios"
+  data-anchor="6-6-Operational-scenarios"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.&nbsp;6 Operational scenarios</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-38a50f33e66f445fb7b05a37430584e5">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.1-6-1-Building-an-application"
+  data-anchor="6.1-6-1-Building-an-application"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.1.&nbsp;6.1 Building an application</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-5225fde80e914d619b6a94005ef44724">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="5225fde80e914d619b6a94005ef44724"
+  data-anchor="5225fde80e914d619b6a94005ef44724"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A developer compiles C sources with the processor selected, links them with a linker script that describes the flash and RAM of the device and places the boot header, converts the image to S-record form and programs the device. The application starts from reset.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-0f6108198b184c68a397ae38a29c8932">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.2-6-2-Writing-start-up-and-interrupt-code"
+  data-anchor="6.2-6-2-Writing-start-up-and-interrupt-code"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.2.&nbsp;6.2 Writing start-up and interrupt code</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-6dfbe0ca477047f0b97bf3ef1aa9614f">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6dfbe0ca477047f0b97bf3ef1aa9614f"
+  data-anchor="6dfbe0ca477047f0b97bf3ef1aa9614f"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A developer writes start-up code and interrupt entry code in assembly language with VLE mnemonics, including system instructions. The assembler rejects any instruction that the core does not implement.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-7e0547d708384aeca78934deacde02a3">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.3-6-3-Inspecting-an-image"
+  data-anchor="6.3-6-3-Inspecting-an-image"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.3"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.3"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.3.&nbsp;6.3 Inspecting an image</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-0689d46afeac44a48542710fb47d6caf">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="0689d46afeac44a48542710fb47d6caf"
+  data-anchor="0689d46afeac44a48542710fb47d6caf"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A developer or reviewer disassembles an image, reads its map file and looks up the source line of an address, to review generated code or to investigate a fault.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-7b7218d7144a42c09a30e1746acd6777">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.4-6-4-Debugging"
+  data-anchor="6.4-6-4-Debugging"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.4"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.4"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.4.&nbsp;6.4 Debugging</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-53228676379c4bbb8867748b98ab757d">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="53228676379c4bbb8867748b98ab757d"
+  data-anchor="53228676379c4bbb8867748b98ab757d"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A developer loads the image and its debug information into a debugger connected to the device, sets breakpoints by source line, inspects variables and walks the call stack.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-2c92bd2cc6854b42b4cf89637d824f41">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.5-6-5-Qualifying-the-tool"
+  data-anchor="6.5-6-5-Qualifying-the-tool"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.5"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.5"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.5.&nbsp;6.5 Qualifying the tool</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-f1147ab0eb4c48c29c5ae2482b2683df">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="f1147ab0eb4c48c29c5ae2482b2683df"
+  data-anchor="f1147ab0eb4c48c29c5ae2482b2683df"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A safety engineer installs a release, runs the delivered validation suite on the installation, compares the results with the delivered results, reads the safety manual and the known defect list, and records the evidence in the tool qualification report of the project.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-d113791c233848509648b20deb04d34c">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6.6-6-6-Handling-an-error"
+  data-anchor="6.6-6-6-Handling-an-error"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="6.6"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="6.6"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>6.6.&nbsp;6.6 Handling an error</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-ceaaa81a19da41f4b41d061899a5b86c">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="ceaaa81a19da41f4b41d061899a5b86c"
+  data-anchor="ceaaa81a19da41f4b41d061899a5b86c"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>A tool meets input it cannot translate. It reports the location and the reason, returns a failing status and leaves no output file, so that an automated build cannot continue with a wrong or stale result.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-2587645f81e54b5fb50d8d7be2bfb0a3">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="7-7-Summary-of-impacts"
+  data-anchor="7-7-Summary-of-impacts"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="7"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="7"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>7.&nbsp;7 Summary of impacts</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-61724b8ff87f4603a2fab27908c3eb08">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="61724b8ff87f4603a2fab27908c3eb08"
+  data-anchor="61724b8ff87f4603a2fab27908c3eb08"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>Users replace their existing build commands with those of the toolchain and supply their own start-up code, linker script and C library. Existing objects that conform to the embedded ABI can be linked. Users of other LLVM targets are not affected.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-6cfd547e55e54d4dba7b413911f66d9f">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="8-8-Analysis-of-the-proposed-system"
+  data-anchor="8-8-Analysis-of-the-proposed-system"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="8"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="8"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>8.&nbsp;8 Analysis of the proposed system</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-f32110ab6e814add83f593ca0be48e18">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="8.1-8-1-Advantages"
+  data-anchor="8.1-8-1-Advantages"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="8.1"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="8.1"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>8.1.&nbsp;8.1 Advantages</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-6288c9ad8b1f4449bf18bc661d93024a">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="6288c9ad8b1f4449bf18bc661d93024a"
+  data-anchor="6288c9ad8b1f4449bf18bc661d93024a"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>One compiler infrastructure for host and target code; current language standards; reproducible builds; qualification evidence that can be regenerated for each release.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-666ac3eb98904da2b6ceb55b609df948">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="8.2-8-2-Limitations"
+  data-anchor="8.2-8-2-Limitations"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="8.2"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="8.2"
+  >
+    <h3><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>8.2.&nbsp;8.2 Limitations</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h3>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-510fc1b6fd1346458a66a42143c31042">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="510fc1b6fd1346458a66a42143c31042"
+  data-anchor="510fc1b6fd1346458a66a42143c31042"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>The signal processing extension of the core is not available to programs until its encodings are published to the project. Position-independent code and thread-local storage are not offered, because the embedded ABI excludes them.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-b1b2d315943d45ac94b6dc4770a80479">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="narrative"
+      node-type="SECTION"
+      show-node-type-name="SECTION"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="9-9-Notes"
+  data-anchor="9-9-Notes"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="narrative"
+  data-level="9"
+  show-node-type-name="SECTION"
+  data-testid="requirement-style-narrative"
+>
+  
+  
+  
+  <sdoc-node-title
+    data-level="9"
+  >
+    <h2><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen>9.&nbsp;9 Notes</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></h2>
+  </sdoc-node-title>
+
+
+
+  
+    
+    <sdoc-scope class="node_fields_group-secondary">
+      
+      
+      
+    </sdoc-scope>
+    
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+  
+  
+    
+
+
+
+
+
+
+
+
+<turbo-frame id="article-56083cfdd1754534bde50334cb78e435">
+
+  <sdoc-node
+    data-editable_node="on"
+    show-anchors
+    node-role="requirement"
+    
+      node-view="plain"
+      node-type="TEXT"
+      show-node-type-name="TEXT"
+    data-included-document="False"
+    data-testid="node-requirement"
+  >
+
+    
+    <sdoc-anchor
+  id="56083cfdd1754534bde50334cb78e435"
+  data-anchor="56083cfdd1754534bde50334cb78e435"
+  node-role="requirement"
+  
+  
+>
+  </sdoc-anchor>
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+<sdoc-node-content
+  node-view="plain"
+  data-level=""
+  show-node-type-name="TEXT"
+  data-testid="requirement-style-plain"
+>
+  
+  
+  
+
+
+
+  
+    
+    <sdoc-node-field-label>STATEMENT:</sdoc-node-field-label>
+    <sdoc-node-field
+      data-field-label="statement"
+    ><sdoc-field>
+  <sdoc-field-content>
+    <sdoc-autogen><div class="document">
+<p>VLE: Variable-Length Encoding. ABI: application binary interface.</p>
+</div>
+</sdoc-autogen>
+  </sdoc-field-content>
+  <sdoc-field-service>
+
+    <div class="copy_to_clipboard">
+      <div class="copy_to_clipboard-cover" data-copy-clipboard-target="cover">
+        <div title="Click to copy" class="copy_to_clipboard-button action_button" data-copy-clipboard-target="button">
+          <span data-copy-clipboard-target="copyIcon">
+            <svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8,2 L12,2 C13,2 14,3 14,4 L14,8 C14,9 13,10 12,10 L8,10 C7,10 6,9 6,8 L6,4 C6,3 7,2 8,2 Z"/>
+  <path d="M10,12 C10,13 9,14 8,14 L4,14 C3,14 2,13 2,12 L2,8 C2,7 3,6 4,6"/>
+</svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </sdoc-field-service>
+</sdoc-field></sdoc-node-field>
+    
+    
+    
+
+
+
+  
+    
+
+
+
+  
+
+</sdoc-node-content>
+
+
+    
+    
+
+  </sdoc-node>
+</turbo-frame>
+  
+
+      </div>
+</turbo-frame>
+</div><template id="copy_to_clipboard-done_icon"><svg
+  class="svg_icon"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.5,8.5 C2.5,8.5 3.5,9.5 6,12 C11,7 13.5,4.5 13.5,4.5" />
+</svg></template>
+
+    </main>
+
+    <footer class="layout_footer">
+      <div class="footer">
+        Built with
+        <a
+          class="strictdoc__link"
+          href="https://github.com/strictdoc-project/strictdoc"
+          target="_blank"
+        ><svg
+  height="16px"
+  width="16px"
+  viewBox="0 0 100 100"
+  xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .line {
+      fill: none;
+      stroke-width: 6;
+      stroke: currentColor;
+    }
+    .node {
+      fill: currentColor;
+      stroke: none;
+    }
+  </style>
+
+  <path
+    class="line"
+    d="M 76,35 50,20 24,35 76,65 50,80 24,65"/>
+
+  <circle id="sdoc_n_7" class="node" cx="24" cy="65" r="9.0"/>
+  <circle id="sdoc_n_6" class="node" cx="50" cy="80" r="9.0"/>
+  <circle id="sdoc_n_5" class="node" cx="76" cy="65" r="9.0"/>
+  <circle id="sdoc_n_4" class="node" cx="50" cy="50" r="9.0"/>
+  <circle id="sdoc_n_3" class="node" cx="24" cy="35" r="9.0"/>
+  <circle id="sdoc_n_2" class="node" cx="50" cy="20" r="9.0"/>
+  <circle id="sdoc_n_1" class="node" cx="76" cy="35" r="9.0"/>
+</svg>StrictDoc</a>
+        <a
+          class="strictdoc__version"
+          href="https://github.com/strictdoc-project/strictdoc/releases/tag/0.33.0"
+          target="_blank"
+        >
+          <svg height="16" viewBox="0 0 16 16" version="1.1" width="16" >
+            <path fill-rule="evenodd" d="M2.5 7.775V2.75a.25.25 0 01.25-.25h5.025a.25.25 0 01.177.073l6.25 6.25a.25.25 0 010 .354l-5.025 5.025a.25.25 0 01-.354 0l-6.25-6.25a.25.25 0 01-.073-.177zm-1.5 0V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 010 2.474l-5.026 5.026a1.75 1.75 0 01-2.474 0l-6.25-6.25A1.75 1.75 0 011 7.775zM6 5a1 1 0 100 2 1 1 0 000-2z"/>
+          </svg>
+          0.33.0
+        </a>
+      </div>
+    </footer>
+
+    <aside class="layout_aside">
+      
+    </aside>
+
+  </div>
+  
+  <div id="modal"></div>
+  <div id="confirm"></div>
+  
+
+</body>
+</html>

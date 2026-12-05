@@ -4,7 +4,7 @@
 # directory as "make <target>". "make strictdoc-help" lists the targets.
 #
 # The .sdoc files under this directory are the source. HTML is generated
-# into requirements_html/ at the repository root and is never edited by hand.
+# into docs/requirements_html/ and is never edited by hand.
 
 VENV      ?= /keg/cursor/venv_cursor
 STRICTDOC := $(VENV)/bin/strictdoc
@@ -12,7 +12,7 @@ PYTHON    := $(VENV)/bin/python
 
 REQS := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 ROOT := $(abspath $(REQS)/..)
-OUT  := $(ROOT)/requirements_html
+OUT  := $(ROOT)/docs/requirements_html
 EXPORT_FORMATS ?= html,json,rst
 PORT ?= 5111
 
@@ -67,4 +67,4 @@ strictdoc-tree:
 	@$(PYTHON) -I $(REQS)/check_reqs.py --tree $(REQS)
 
 clean:
-	rm -r $(ROOT)/requirements_html
+	rm -r $(ROOT)/docs/requirements_html

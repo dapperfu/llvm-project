@@ -9,7 +9,7 @@
 top=$(git rev-parse --show-toplevel) || exit 1
 [ -f "$top/reqs/Makefile" ] || exit 0
 
-stamp="$top/requirements_html/.stamp"
+stamp="$top/docs/requirements_html/.stamp"
 staged=$(git diff --cached --name-only -- 'reqs/*.sdoc')
 stale=
 if [ -e "$stamp" ]; then
