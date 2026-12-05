@@ -1,0 +1,2843 @@
+[DOCUMENT]
+TITLE: MPC5744P LLVM Toolchain: Software Requirements Specification
+VERSION: 1.0
+DATE: 2026-12-04
+OPTIONS:
+  ENABLE_MID: False
+
+[[SECTION]]
+TITLE: 1 Scope
+
+[[SECTION]]
+TITLE: 1.1 Identification
+
+[TEXT]
+STATEMENT: >>>
+This Software Requirements Specification applies to the software of the MPC5744P LLVM toolchain: the changes and additions to the LLVM compiler infrastructure that are needed to add the e200z4251n3 core of the NXP MPC5744P, and its Variable-Length Encoding (VLE) instruction set, as a target.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.2 System overview
+
+[TEXT]
+STATEMENT: >>>
+The software is organised by the steps needed to add an instruction set to LLVM: identify the target and its features; describe its registers; describe its instructions; assemble and disassemble them; select them from the compiler's intermediate representation; implement the binary interface; exploit the short encodings; configure the C and C++ front end and driver; link; supply the runtime library; adapt the binary utilities; and emit debug information. Each step is a capability in section 3.2 and can be planned and measured as one unit of work.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.3 Document overview
+
+[TEXT]
+STATEMENT: >>>
+Section 3 states the software requirements. Each requirement names the system requirement it is allocated from as its parent, and its comment names the qualification method and the acceptance criterion. Interface details are in the Interface Requirements Specification (IRS). This document states what is required and does not describe any existing implementation.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 2 Referenced documents
+
+[TEXT]
+STATEMENT: >>>
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3 Requirements
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.1 Required states and modes
+
+[REQUIREMENT]
+UID: SRS001
+TITLE: VLE is the only mode for the MPC5744P
+STATEMENT: >>>
+When the e200z4251n3 processor is selected, every tool SHALL operate in VLE mode without any further option.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: With only the processor selected, the compiler emits, the assembler accepts and the disassembler decodes VLE code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS002
+
+[REQUIREMENT]
+UID: SRS002
+TITLE: Mode is per target
+STATEMENT: >>>
+When a processor without VLE is selected, no tool SHALL accept, generate or decode VLE instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A VLE mnemonic is rejected and no VLE instruction is generated for a non-VLE PowerPC processor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS035
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2 Capability requirements
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.1 Target identification and subtarget configuration
+
+[REQUIREMENT]
+UID: SRS003
+TITLE: Subtarget of 32-bit PowerPC
+STATEMENT: >>>
+The software SHALL implement the MPC5744P as a processor of the 32-bit big-endian PowerPC architecture of LLVM, so that its objects carry the ELF machine type of that architecture.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The processor is selected under the 32-bit PowerPC architecture name and produces EM_PPC objects.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+- TYPE: Parent
+  VALUE: SSS037
+
+[REQUIREMENT]
+UID: SRS004
+TITLE: Processor model
+STATEMENT: >>>
+The software SHALL define a processor model for the e200z4251n3 core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The processor name of the IRS is accepted and appears in the list of supported processors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+
+[REQUIREMENT]
+UID: SRS005
+TITLE: Subtarget features
+STATEMENT: >>>
+The software SHALL define one separately selectable subtarget feature for each of: VLE encoding; scalar single-precision embedded floating point (EFPU2); the core memory protection unit instructions; the decorated storage instructions; the cache-bypass storage instructions; the conditional select instruction; and the VLE system call instruction.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each feature can be enabled and disabled on its own and gates exactly its instructions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS006
+TITLE: Features implied by the processor
+STATEMENT: >>>
+Selecting the e200z4251n3 processor SHALL enable exactly the features that MPC5744PRM documents for the core and SHALL disable every other feature of the architecture.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The feature set reported for the processor equals the documented set.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+- TYPE: Parent
+  VALUE: SSS005
+
+[REQUIREMENT]
+UID: SRS007
+TITLE: Contradictory features are rejected
+STATEMENT: >>>
+The software SHALL report an error when a feature that the e200z4251n3 core does not have is enabled together with that processor, or when VLE is disabled for it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Enabling a floating-point register, vector, 64-bit or double-precision embedded floating-point feature, or disabling VLE, with the processor gives an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS008
+TITLE: Target registered in every tool
+STATEMENT: >>>
+The processor and its features SHALL be available in the compiler driver, the standalone code generator, the standalone assembler, the disassembler, the linker and the link-time optimiser of a default build.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each tool accepts the processor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+
+[REQUIREMENT]
+UID: SRS009
+TITLE: Data layout
+STATEMENT: >>>
+The software SHALL describe the target data layout to the optimiser as big-endian with 32-bit pointers and with the type sizes and alignments of the IRS binary interface.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The data layout of a generated module matches the IRS type table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS010
+TITLE: Per-function processor selection
+STATEMENT: >>>
+The code generator SHALL honour the processor and features recorded on each function of a module, including when modules are combined at link time.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A link-time optimised program whose modules record the processor generates only VLE code with no processor option on the link command.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS002
+- TYPE: Parent
+  VALUE: SSS015
+
+[REQUIREMENT]
+UID: SRS011
+TITLE: Processor cost model
+STATEMENT: >>>
+The software SHALL provide the optimiser with a cost model of the e200z4251n3 pipeline taken from e200z4RM, and the correctness of generated code SHALL NOT depend on that model.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The model cites its source for each value; the executable tests pass with the model removed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.2 Register model
+
+[REQUIREMENT]
+UID: SRS012
+TITLE: General-purpose registers
+STATEMENT: >>>
+The software SHALL define the 32 general-purpose registers of the core as 32-bit registers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each register assembles and disassembles in every instruction form that takes a general-purpose register.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS013
+TITLE: Condition and special registers
+STATEMENT: >>>
+The software SHALL define the condition register with its eight 4-bit fields and their individual bits, the link register, the count register and the fixed-point exception register with its carry bit.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Instructions that read or write each of these registers assemble, disassemble and are modelled with the correct implicit operands.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS014
+TITLE: Special-purpose registers by number and name
+STATEMENT: >>>
+The software SHALL accept every special-purpose register that MPC5744PRM documents for the core, by number and by the mnemonic forms listed in VLEPIM.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A move to and from each documented register assembles to the documented register number.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS015
+TITLE: Absent registers are not allocatable
+STATEMENT: >>>
+The code generator SHALL NOT allocate, save or restore floating-point registers, vector registers or the upper halves of 64-bit general-purpose registers for this processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: No generated code refers to such a register.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+
+[REQUIREMENT]
+UID: SRS016
+TITLE: Register classes of the 16-bit forms
+STATEMENT: >>>
+The software SHALL define the register classes that the 16-bit VLE instruction forms can encode: the primary set of r0 to r7 and r24 to r31, and the alternate set of r8 to r23 reachable only through the alternate-register move instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each 16-bit form accepts exactly the registers its field can encode.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS017
+TITLE: Reserved registers
+STATEMENT: >>>
+The code generator SHALL reserve the stack pointer r1 and the small data base registers r2 and r13 from allocation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: No generated code writes r2 or r13, and r1 is written only by stack frame code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS018
+TITLE: Debug register numbers
+STATEMENT: >>>
+The software SHALL map every register that can hold a variable or a saved value to its DWARF register number of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Call frame and location descriptions use the IRS numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.3 Instruction set definition
+
+[REQUIREMENT]
+UID: SRS019
+TITLE: 16-bit VLE instructions
+STATEMENT: >>>
+The software SHALL define every 16-bit VLE instruction listed in VLEPEM.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction of the VLEPEM mnemonic index with a 16-bit form assembles to its documented encoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS020
+TITLE: 32-bit VLE instructions
+STATEMENT: >>>
+The software SHALL define every 32-bit VLE instruction listed in VLEPEM.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction of the VLEPEM mnemonic index with a 32-bit form assembles to its documented encoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS021
+TITLE: Instructions shared with Book E
+STATEMENT: >>>
+The software SHALL make available in VLE mode every Book E instruction that VLEPEM lists as shared with VLE and that MPC5744PRM lists as implemented by the core, with the Book E encoding.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each such instruction assembles in VLE mode to its Book E encoding; each shared instruction the core does not implement is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS022
+TITLE: Scalar single-precision embedded floating point
+STATEMENT: >>>
+The software SHALL define every scalar single-precision embedded floating-point instruction that MPC5744PRM lists as implemented by the core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each listed instruction assembles to its documented encoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS023
+TITLE: Core-specific instructions
+STATEMENT: >>>
+The software SHALL define the memory protection unit instructions, the decorated storage instructions, the cache-bypass storage instructions, the debug notify halt instructions, the volatile-context multiple load and store instructions and the VLE system call instruction, as MPC5744PRM and e200z4RM define them for the core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction assembles to its documented encoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS024
+TITLE: System instructions
+STATEMENT: >>>
+The software SHALL define the machine state register moves, the external interrupt enable instructions, the special-purpose register moves, the return-from-interrupt instructions for each interrupt class of the core, the wait instruction and the cache and synchronisation instructions that MPC5744PRM lists as implemented.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction assembles to its documented encoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS025
+TITLE: Simplified mnemonics
+STATEMENT: >>>
+The software SHALL define the simplified mnemonics that VLEPIM lists for VLE instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each simplified mnemonic assembles to the same bytes as its documented expansion.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS026
+TITLE: Unimplemented instructions are unavailable
+STATEMENT: >>>
+For the e200z4251n3 processor the software SHALL NOT make available any instruction that MPC5744PRM does not list as implemented by the core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each instruction of the architecture outside the documented set is rejected by the assembler and is not decoded by the disassembler when the processor is selected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+
+[REQUIREMENT]
+UID: SRS027
+TITLE: Operand kinds
+STATEMENT: >>>
+The software SHALL define each immediate, displacement and branch-target operand kind of the VLE instruction formats in VLEPEM with its width, signedness, scaling, alignment and field placement.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: For each operand kind the minimum, the maximum and each single-bit value encode to the documented field bits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS028
+TITLE: Instruction effects
+STATEMENT: >>>
+Each instruction definition SHALL record the registers it reads and writes implicitly, whether it reads or writes memory, whether it is a branch, call, return or trap, and whether it has other side effects.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: A review table compares the recorded effects of every definition with the instruction description in the applicable document.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS015
+
+[REQUIREMENT]
+UID: SRS029
+TITLE: One definition per instruction
+STATEMENT: >>>
+The assembler, the disassembler, the instruction printer and the code generator SHALL take the encoding and syntax of each instruction from one shared definition.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: No instruction encoding appears in more than one place in the source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS003
+- TYPE: Parent
+  VALUE: SSS036
+
+[REQUIREMENT]
+UID: SRS030
+TITLE: Each definition cites its source
+STATEMENT: >>>
+Each instruction definition SHALL cite the applicable document and the section or table that defines the instruction.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every definition carries a citation that resolves to the stated place.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS038
+- TYPE: Parent
+  VALUE: SSS040
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.4 Assembler
+
+[REQUIREMENT]
+UID: SRS031
+TITLE: Instruction parsing
+STATEMENT: >>>
+The assembler SHALL accept every defined instruction and simplified mnemonic in the syntax of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A source with every instruction form assembles without error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS032
+TITLE: Instruction encoding
+STATEMENT: >>>
+The assembler SHALL emit each instruction as the 2-byte or 4-byte big-endian encoding that the applicable document defines.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The bytes of every instruction form equal the independently derived expected bytes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS030
+
+[REQUIREMENT]
+UID: SRS033
+TITLE: Operand range checking
+STATEMENT: >>>
+The assembler SHALL report an error for an operand value that is outside the range, or does not meet the alignment, of its field, and SHALL NOT truncate or round it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: For each operand kind, the values one below the minimum, one above the maximum and one misaligned value are each rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS034
+TITLE: Register checking of 16-bit forms
+STATEMENT: >>>
+The assembler SHALL report an error when a 16-bit instruction is written with a register that its field cannot encode.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each 16-bit form with each unencodable register is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS035
+TITLE: Non-VLE mnemonics rejected in VLE code
+STATEMENT: >>>
+In VLE mode the assembler SHALL report an error for an instruction that has no VLE encoding and is not shared with VLE.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each Book E instruction that VLEPEM does not list as shared is rejected in VLE mode.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS036
+TITLE: Alignment and padding of code
+STATEMENT: >>>
+The assembler SHALL align VLE instructions to 2 bytes and SHALL fill alignment padding in a VLE code section with VLE no-operation instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Padding of 2, 4 and 6 bytes in a VLE code section decodes as no-operation instructions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS037
+TITLE: Symbolic operands
+STATEMENT: >>>
+The assembler SHALL accept symbol expressions with the operand modifiers of the IRS in every instruction field for which PPC32ABI-EMB defines a relocation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each modifier in each permitted field produces the relocation of the IRS relocation table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS038
+TITLE: Resolution of local references
+STATEMENT: >>>
+The assembler SHALL resolve at assembly time each reference whose value is known within the section, and SHALL emit a relocation for each other reference.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Local branches carry no relocation; references to other sections and undefined symbols carry the specified relocation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS039
+TITLE: Branch size selection
+STATEMENT: >>>
+For a branch written without an explicit size prefix choice, and for every branch the compiler emits, the assembler SHALL select the shortest encoding whose range reaches the target, and the selection SHALL terminate.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Branches to targets just inside and just outside each range limit get the shorter and the longer form respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS040
+TITLE: Unreachable branch targets
+STATEMENT: >>>
+The assembler SHALL report an error for a resolved branch whose target is outside the range of the longest encoding of that branch.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A conditional and an unconditional branch one step beyond the longest range are rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS041
+TITLE: Directives
+STATEMENT: >>>
+The assembler SHALL accept the directives of the IRS for sections, symbols, data, alignment, macros, conditionals, call frame information and source line information.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A source using each directive assembles to the expected object contents.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS042
+TITLE: VLE section marking
+STATEMENT: >>>
+The assembler SHALL mark every section into which it assembles a VLE instruction with the VLE section flag of PPC32ABI-EMB.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Sections with VLE code carry the flag; data-only sections do not.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS043
+TITLE: APU information
+STATEMENT: >>>
+The assembler SHALL emit the APU information section of PPC32ABI-EMB with one entry for each APU whose instructions the object uses.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The section lists VLE for any VLE object and the embedded floating-point APU only when its instructions are present.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS044
+TITLE: Object file header
+STATEMENT: >>>
+The assembler SHALL write a relocatable ELF object with the class, byte order, machine type and flags of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The header fields equal the IRS values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS045
+TITLE: Relocation emission
+STATEMENT: >>>
+The assembler SHALL emit, for each unresolved reference, the relocation type that PPC32ABI-EMB defines for the instruction field and modifier, with the symbol and addend.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each row of the IRS relocation table is produced by a test instruction.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS046
+TITLE: Compiler output round trip
+STATEMENT: >>>
+The object produced by the compiler directly SHALL be identical to the object produced by assembling the compiler's assembly output for the same input.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Both routes give identical section contents, symbols and relocations for the qualification programs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+- TYPE: Parent
+  VALUE: SSS024
+
+[REQUIREMENT]
+UID: SRS047
+TITLE: Symbols
+STATEMENT: >>>
+The assembler SHALL record the type, size, binding and visibility given for each symbol, and the value of a function symbol SHALL be the address of its first instruction.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The symbol table of a test object equals the expected table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS008
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS048
+TITLE: Line information for assembly sources
+STATEMENT: >>>
+The assembler SHALL generate source line information for assembly language sources on request.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A debugger line table maps each instruction of an assembly source to its line.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.5 Disassembler and instruction printer
+
+[REQUIREMENT]
+UID: SRS049
+TITLE: Instruction decoding
+STATEMENT: >>>
+The disassembler SHALL decode every defined instruction from its encoding into its mnemonic and operands.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The encoding of every instruction form decodes to the expected text.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+
+[REQUIREMENT]
+UID: SRS050
+TITLE: Instruction length
+STATEMENT: >>>
+The disassembler SHALL determine whether an instruction is 2 or 4 bytes long from its primary opcode as VLEPEM specifies.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A stream that alternates 16-bit and 32-bit instructions decodes with the correct boundaries.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS051
+TITLE: Selection of VLE decoding
+STATEMENT: >>>
+The disassembler SHALL decode a section as VLE when the section or its segment carries the VLE flag, or when the user selects a VLE processor, and not otherwise.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A file with a VLE section and a non-VLE section is decoded correctly with no option; a raw binary is decoded as VLE when the processor is given.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS052
+TITLE: Undecodable input
+STATEMENT: >>>
+The disassembler SHALL report a byte sequence that is not a defined instruction as data, SHALL continue at the next 2-byte boundary, and SHALL NOT terminate abnormally.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every 16-bit value and a sample of 32-bit values that are not defined instructions are reported as data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS053
+TITLE: Disassembly round trip
+STATEMENT: >>>
+The text that the disassembler prints for an instruction SHALL assemble to the bytes it was decoded from.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Round trip holds for every instruction form and operand boundary value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+
+[REQUIREMENT]
+UID: SRS054
+TITLE: Printing of simplified mnemonics
+STATEMENT: >>>
+The instruction printer SHALL print a simplified mnemonic where VLEPIM defines one for the encoding, and SHALL provide an option to print the base mnemonic instead.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each simplified form prints by default and its base form prints with the option.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+
+[REQUIREMENT]
+UID: SRS055
+TITLE: Branch targets and relocations
+STATEMENT: >>>
+The disassembler SHALL print the target address of each branch, the symbol at that address where one exists, and the relocations that apply to each instruction of a relocatable file.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Disassembly of a test object shows the expected targets, symbols and relocations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS009
+- TYPE: Parent
+  VALUE: SSS017
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.6 Code generation: instruction selection
+
+[REQUIREMENT]
+UID: SRS056
+TITLE: Legal value types
+STATEMENT: >>>
+The code generator SHALL treat 32-bit integers and, with EFPU2, 32-bit floating-point values as register values, SHALL widen narrower integers, SHALL split 64-bit integers into two registers, and SHALL reduce every other value type to these.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Code generation tests for each scalar and vector type of the intermediate representation produce valid code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS057
+TITLE: Integer arithmetic and logic
+STATEMENT: >>>
+The code generator SHALL select VLE instructions for 32-bit integer addition, subtraction, multiplication, signed and unsigned division and remainder, negation, bitwise operations, shifts, rotates, bit-field insertion and extraction, sign and zero extension, leading-zero count and byte reversal.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each operation with register and immediate operands generates the expected instructions and executes correctly over boundary values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS058
+TITLE: 64-bit integer operations
+STATEMENT: >>>
+The code generator SHALL implement 64-bit integer addition, subtraction, multiplication, comparison, shifts and bitwise operations with inline instruction sequences, and 64-bit division and remainder with calls to the runtime library.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each operation executes correctly over boundary values, including carries across the word boundary and shift counts of 0, 31, 32 and 63.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS011
+
+[REQUIREMENT]
+UID: SRS059
+TITLE: Constant materialisation
+STATEMENT: >>>
+The code generator SHALL load any 32-bit constant into a register, using the shortest instruction sequence that VLEPEM provides for the value.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Constants at each immediate-range boundary use the expected instruction and yield the correct value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS060
+TITLE: Addresses of global objects
+STATEMENT: >>>
+The code generator SHALL form the address of any global object or function with an absolute high and low part, or relative to a small data base register when the object is in a small data area.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each addressing form generates the expected instructions and relocations and resolves to the correct address after linking.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS010
+
+[REQUIREMENT]
+UID: SRS061
+TITLE: Loads and stores
+STATEMENT: >>>
+The code generator SHALL select loads and stores of 8, 16 and 32 bits, with sign and zero extension on load, using the displacement, indexed and update addressing forms of VLE.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each width, extension and addressing form generates the expected instruction and executes correctly at displacement boundaries.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS062
+TITLE: Comparison and selection
+STATEMENT: >>>
+The code generator SHALL select signed and unsigned comparisons against registers and immediates, SHALL produce a comparison result as an integer value, and SHALL select a value on a condition.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each predicate executes correctly for operands equal, adjacent and at the type limits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS063
+TITLE: Branches
+STATEMENT: >>>
+The code generator SHALL select unconditional branches, conditional branches on any condition register bit that VLE branch instructions can test, counted loops, indirect branches and jump tables.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each control-flow form generates the expected instructions and executes correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS064
+TITLE: Branch reach within a function
+STATEMENT: >>>
+The code generator SHALL ensure that every branch it emits reaches its target, by replacing a conditional branch whose target is out of range with an inverted branch around an unconditional branch.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Functions sized just below and just above each conditional branch range compile and execute correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS065
+TITLE: Calls and returns
+STATEMENT: >>>
+The code generator SHALL select direct calls, indirect calls through the count register or link register, and returns through the link register.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Direct, indirect and nested calls execute correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS066
+TITLE: Block memory operations
+STATEMENT: >>>
+The code generator SHALL implement copying, moving and setting of memory blocks with inline code or with calls to the functions of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Block operations of each size from 0 to 64 bytes and one large size execute correctly, including unaligned operands.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+
+[REQUIREMENT]
+UID: SRS067
+TITLE: Atomic operations
+STATEMENT: >>>
+The code generator SHALL implement atomic load, store, exchange, compare-exchange and read-modify-write operations on 8-bit, 16-bit and 32-bit objects with the load-and-reserve and store-conditional instructions of the core, and on larger objects with calls to the functions of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each atomic operation generates a reservation loop of the correct width and executes correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+
+[REQUIREMENT]
+UID: SRS068
+TITLE: Compiler intrinsics
+STATEMENT: >>>
+The code generator SHALL implement the target-independent intrinsics of the intermediate representation for bit manipulation, overflow-checked arithmetic, saturating arithmetic, trap, return address, frame address, stack save and restore, and variable-sized stack allocation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each intrinsic generates valid code and executes correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+
+[REQUIREMENT]
+UID: SRS069
+TITLE: Variable argument lists
+STATEMENT: >>>
+The code generator SHALL implement variable argument functions with the argument list layout of the IRS binary interface.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Variadic callers and callees exchange arguments of every scalar type and of aggregates correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS070
+TITLE: Inline assembly
+STATEMENT: >>>
+The code generator SHALL accept inline assembly that uses the target instruction set, with register, immediate and memory operand constraints and with clobber lists.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Inline assembly with each constraint kind assembles and executes correctly, and clobbered registers are preserved around it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS008
+
+[REQUIREMENT]
+UID: SRS071
+TITLE: Small data areas
+STATEMENT: >>>
+The code generator SHALL place eligible objects in the small data areas and SHALL access them relative to the base registers, as PPCEABI specifies, under the control of the options of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Objects at, below and above the size threshold are placed and addressed as specified.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS072
+TITLE: Unsupported code models
+STATEMENT: >>>
+The compiler SHALL report an error for position-independent code, thread-local storage and any other code model that PPCEABI excludes.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each excluded model requested by option or source construct gives an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS073
+TITLE: Only available instructions are emitted
+STATEMENT: >>>
+The code generator SHALL emit only instructions that are available with the selected processor and features, at every optimisation level and for every input.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: No word outside the documented instruction set appears in the code of the qualification programs, of the randomly generated programs or of the runtime library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS074
+TITLE: Operations without hardware support
+STATEMENT: >>>
+For an operation of the intermediate representation that needs hardware the core does not have, including a read of the time base, the compiler SHALL call a documented runtime function or report an error.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each such operation gives a call or an error and never an unimplemented instruction.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS075
+TITLE: Optimisation levels
+STATEMENT: >>>
+The compiler SHALL generate code with the same observable behaviour at the optimisation levels of the IRS for no optimisation, speed and size.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every executable test gives the same result at each level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+
+[REQUIREMENT]
+UID: SRS076
+TITLE: Link-time optimisation
+STATEMENT: >>>
+The toolchain SHALL support link-time optimisation of programs for the MPC5744P.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A multi-module program built with link-time optimisation runs correctly and contains only VLE code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+- TYPE: Parent
+  VALUE: SSS010
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.7 Floating point
+
+[REQUIREMENT]
+UID: SRS077
+TITLE: Single-precision operations
+STATEMENT: >>>
+With EFPU2 enabled, the code generator SHALL select embedded floating-point instructions for single-precision addition, subtraction, multiplication, division, negation, absolute value, square root, comparison and conversion to and from 32-bit integers, wherever the instruction gives the result that ISO/IEC 9899 requires.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each operation generates the expected instruction and gives the correct result for the floating-point test vectors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS003
+
+[REQUIREMENT]
+UID: SRS078
+TITLE: Floating-point values in general-purpose registers
+STATEMENT: >>>
+The code generator SHALL hold, pass and return single-precision values in general-purpose registers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Functions exchange float arguments and results correctly with the IRS register assignment.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS079
+TITLE: Double-precision operations
+STATEMENT: >>>
+The code generator SHALL implement every double-precision operation, and every conversion to or from double precision, with calls to the runtime library, and SHALL hold double-precision values in pairs of general-purpose registers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each operation gives a call to the IRS function and the correct result; no double-precision instruction is emitted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS005
+
+[REQUIREMENT]
+UID: SRS080
+TITLE: Comparisons with NaN operands
+STATEMENT: >>>
+Floating-point comparisons SHALL give the results that ISO/IEC 9899 specifies for every pair of operands, including NaN, infinities, zeros of either sign and subnormal values.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every relational and equality operator gives the specified result for each pair from the special-value set.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS081
+TITLE: Special operands and results
+STATEMENT: >>>
+Single-precision arithmetic SHALL give the results that IEC 60559 specifies in round-to-nearest mode for NaN, infinite and subnormal operands and for results that overflow or underflow, by software handling where the embedded floating-point instruction gives another result.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The floating-point test vectors for special operands and for overflow and underflow pass with the hardware configuration.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS082
+TITLE: Conversion to integer
+STATEMENT: >>>
+Conversion of a floating-point value to an integer type SHALL truncate toward zero.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Conversions of values on both sides of each integer and at the type limits give the truncated result.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS083
+TITLE: All-software floating point
+STATEMENT: >>>
+The compiler SHALL provide an option under which it emits no embedded floating-point instruction and implements all floating-point operations with calls to the runtime library.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: With the option, the floating-point tests pass and no embedded floating-point instruction is present.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS011
+
+[REQUIREMENT]
+UID: SRS084
+TITLE: No value-changing floating-point transformations by default
+STATEMENT: >>>
+Without an explicit option, the compiler SHALL NOT apply a transformation that changes the value of a floating-point result, including contraction of a multiplication and an addition into one operation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Expressions sensitive to contraction and reassociation give the unoptimised result at every optimisation level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS085
+TITLE: Floating-point status and control
+STATEMENT: >>>
+Generated code SHALL NOT change the rounding mode or the exception enable bits of the embedded floating-point status and control register.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The register is unchanged across the floating-point tests except for its status flags.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS012
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.8 Binary interface: calling convention and stack frame
+
+[REQUIREMENT]
+UID: SRS086
+TITLE: Argument passing
+STATEMENT: >>>
+The code generator SHALL pass arguments in registers and on the stack as the IRS binary interface specifies for integers, pointers, 64-bit integers, floating-point values, aggregates and variable arguments.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Caller and callee tests for every argument class and every register and stack position pass, including against hand-written assembly callees.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS087
+TITLE: Return values
+STATEMENT: >>>
+The code generator SHALL return values as the IRS binary interface specifies for each type, including aggregates.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Return tests for every type class pass against hand-written assembly callers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS088
+TITLE: Register preservation
+STATEMENT: >>>
+A compiled function SHALL preserve the registers and condition register fields that the IRS binary interface designates as nonvolatile.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A harness that fills every nonvolatile register before a call finds each unchanged after it, for functions that use every register.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS089
+TITLE: Stack frame layout
+STATEMENT: >>>
+The code generator SHALL lay out each stack frame as the IRS binary interface specifies, with the back chain word, the link register save word and the stack alignment.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Frames of leaf, non-leaf, large and variable-sized functions are walked correctly through the back chain.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS014
+
+[REQUIREMENT]
+UID: SRS090
+TITLE: Stack frame validity at every instruction
+STATEMENT: >>>
+The code generator SHALL allocate and release a stack frame so that, at every instruction boundary, the stack pointer is aligned, the back chain is valid and no live data lies below the stack pointer.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: An interrupt injected at each instruction of prologue and epilogue test functions, whose handler uses the stack, leaves the interrupted function's data intact.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS091
+TITLE: Prologue and epilogue
+STATEMENT: >>>
+The code generator SHALL emit code that saves each nonvolatile register a function uses and the link register when the function makes a call, and restores them before return.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Prologue and epilogue tests for each count of saved registers generate matching saves and restores.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS092
+TITLE: Frame pointer
+STATEMENT: >>>
+The code generator SHALL use the frame pointer register of the IRS binary interface in a function that allocates stack space of variable size or that is compiled with frame pointers requested.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Functions with variable-sized allocation address their locals correctly after allocation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS093
+TITLE: Large stack frames
+STATEMENT: >>>
+The code generator SHALL generate correct frame allocation and correct addressing of locals for a frame of any size up to 2 GiB less one alignment unit.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Frames just below and just above each displacement-range boundary compile and execute correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS094
+TITLE: Type layout
+STATEMENT: >>>
+The compiler SHALL lay out scalar types, structures, unions, arrays, bit-fields and enumerations with the sizes and alignments of the IRS binary interface.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Size, alignment and member offset of each construct equal the values computed from the IRS tables.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS095
+TITLE: Call frame information
+STATEMENT: >>>
+The code generator SHALL emit call frame information that is correct at every instruction of every function.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Unwinding from a breakpoint at each instruction of the frame test functions recovers the caller's registers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS096
+TITLE: Stack usage report
+STATEMENT: >>>
+The compiler SHALL report, on request, the stack frame size of every function it compiles and whether that size is static or dynamic.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The reported size of each test function equals the frame size found in its code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS027
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.9 Use of the 16-bit encodings
+
+[REQUIREMENT]
+UID: SRS097
+TITLE: Selection of 16-bit instructions
+STATEMENT: >>>
+When optimising, the code generator SHALL emit the 16-bit form of an instruction whenever VLEPEM provides one that has the same effect for the operation, operand values and registers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: For each 16-bit instruction, a test whose operands fit generates the 16-bit form and a test whose operands do not fit generates the 32-bit form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS098
+TITLE: Register preference for 16-bit forms
+STATEMENT: >>>
+When optimising for size, the register allocator SHALL prefer the registers that the 16-bit forms can encode.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Size benchmark functions use encodable registers for values that have 16-bit uses whenever such a register is free.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS099
+TITLE: 16-bit selection preserves effects
+STATEMENT: >>>
+The code generator SHALL replace a 32-bit instruction by a 16-bit instruction only when both have the same effect on every register, condition register field and status bit that is read afterwards.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Tests in which the condition register or the carry bit is live across a candidate instruction keep the correct value; the executable tests give identical results with 16-bit selection on and off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS100
+TITLE: 16-bit selection can be disabled
+STATEMENT: >>>
+The compiler SHALL provide an option that disables the optional use of 16-bit instructions.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: With the option, only the 16-bit instructions that have no 32-bit equivalent are present.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS101
+TITLE: Multiple-register save and restore
+STATEMENT: >>>
+When optimising for size, the code generator SHALL use the multiple-word load and store instructions for saving and restoring registers where they make the function smaller.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A function that saves a run of nonvolatile registers uses the multiple-word instructions at the size optimisation levels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS102
+TITLE: Code size report
+STATEMENT: >>>
+The size of the code sections, and the count of 16-bit and of 32-bit instructions, of the acquirer's benchmark programs at each optimisation level SHALL be measured and reported for each release.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The release report contains the measurements for each benchmark and level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS016
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.10 C and C++ front end and compiler driver
+
+[REQUIREMENT]
+UID: SRS103
+TITLE: Target type properties
+STATEMENT: >>>
+The front end SHALL use the type sizes, alignments, signedness and floating-point formats of the IRS binary interface, and the predefined limit macros and the freestanding headers SHALL agree with them.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Compile-time assertions on every limit macro and on the size, alignment and signedness of every standard type hold.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS007
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS104
+TITLE: Predefined macros
+STATEMENT: >>>
+The front end SHALL predefine the target identification macros of the IRS and SHALL NOT predefine a macro that identifies a feature the processor does not have.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The set of predefined target macros equals the IRS list for each floating-point option.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS007
+
+[REQUIREMENT]
+UID: SRS105
+TITLE: Language modes
+STATEMENT: >>>
+The front end SHALL provide the C and C++ language modes of the system specification in freestanding form.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A program in each mode compiles with only the compiler's own headers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS007
+
+[REQUIREMENT]
+UID: SRS106
+TITLE: Bare-metal driver configuration
+STATEMENT: >>>
+For the MPC5744P the compiler driver SHALL use the toolchain's own assembler, linker and runtime library by default, and SHALL NOT search for or invoke components of another toolchain.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The command lines the driver constructs name only toolchain components, on a host with another cross toolchain on the search path.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS019
+- TYPE: Parent
+  VALUE: SSS001
+
+[REQUIREMENT]
+UID: SRS107
+TITLE: Target options
+STATEMENT: >>>
+The compiler driver SHALL accept the target options of the IRS and SHALL report an error for a target option that it does not implement for this processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each IRS option is accepted; each PowerPC option that selects an absent feature is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS002
+
+[REQUIREMENT]
+UID: SRS108
+TITLE: Runtime library selection
+STATEMENT: >>>
+The compiler driver SHALL link the variant of the runtime library that matches the selected processor and floating-point option.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The link line names the matching variant for each floating-point option.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS019
+
+[REQUIREMENT]
+UID: SRS109
+TITLE: Volatile accesses
+STATEMENT: >>>
+The compiler SHALL translate each read and each write of a volatile-qualified object of scalar type into exactly one load or store instruction of the object's width, in source order, and SHALL NOT add, remove, merge, split, widen or narrow such accesses.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Generated code for volatile reads, writes, compound assignments and structure members of each width shows the specified accesses at every optimisation level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS031
+
+[REQUIREMENT]
+UID: SRS110
+TITLE: Placement and linkage attributes
+STATEMENT: >>>
+The front end SHALL implement attributes and pragmas that place an object or function in a named section, set its alignment, mark it weak, mark it used and prevent its inlining.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each attribute has its effect in the object file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+- TYPE: Parent
+  VALUE: SSS010
+
+[REQUIREMENT]
+UID: SRS111
+TITLE: Inline assembly validation
+STATEMENT: >>>
+The front end SHALL check the register names, constraints and clobbers of inline assembly against the registers of the processor and SHALL report an error for one that does not exist.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Valid names are accepted; names of absent registers are rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS112
+TITLE: C++ binary interface
+STATEMENT: >>>
+The front end SHALL implement the Itanium C++ ABI for name mangling, object layout and virtual dispatch, with exception handling and run-time type information each separately disableable.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: C++ ABI tests for mangling and layout pass; programs compile and run with exceptions and run-time type information disabled.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS007
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS113
+TITLE: C++ exception handling
+STATEMENT: >>>
+When exception handling is enabled, the compiler SHALL emit the unwind tables and exception tables that the toolchain's unwinder uses.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Programs that throw across frames with destructors run correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS007
+
+[REQUIREMENT]
+UID: SRS114
+TITLE: Compiler headers
+STATEMENT: >>>
+The toolchain SHALL supply the freestanding headers that ISO/IEC 9899 requires of a freestanding implementation, correct for the target.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every macro and type the standard requires of each freestanding header is present with a correct value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS006
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.11 Linker
+
+[REQUIREMENT]
+UID: SRS115
+TITLE: Input files
+STATEMENT: >>>
+The linker SHALL accept relocatable objects and archives in the object format of the IRS, including sections that carry the VLE flag.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Objects and archives produced by the assembler, and hand-constructed conforming objects, link.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS020
+
+[REQUIREMENT]
+UID: SRS116
+TITLE: Relocation processing
+STATEMENT: >>>
+The linker SHALL apply every relocation type of the IRS relocation table with the calculation and the field encoding that PPC32ABI-EMB defines.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: For each relocation type, links with values at the field minimum, maximum and single-bit positions give the expected instruction bytes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS117
+TITLE: Relocation overflow
+STATEMENT: >>>
+The linker SHALL report an error that names the relocation, the symbol and the input section when a relocated value does not fit its field or does not meet its alignment, and SHALL NOT truncate the value.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: For each relocation type, values one step beyond each limit are rejected with the specified message.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS118
+TITLE: Unknown relocations
+STATEMENT: >>>
+The linker SHALL report an error for a relocation type that it does not implement.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: An object with an unassigned relocation number is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS119
+TITLE: Small data areas
+STATEMENT: >>>
+The linker SHALL define the small data base symbols and SHALL resolve small-data relocations, including the insertion of the base register number, as PPCEABI and PPC32ABI-EMB specify.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: References to objects in each small data area resolve with the correct base register and offset; a reference to a symbol outside every small data area is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS010
+
+[REQUIREMENT]
+UID: SRS120
+TITLE: VLE marking of the output
+STATEMENT: >>>
+The linker SHALL set the VLE flag on each output section that contains VLE code and on each segment that contains such a section.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Output section and program headers carry the flag for code and not for data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS004
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS121
+TITLE: Mixed encodings
+STATEMENT: >>>
+The linker SHALL report an error when an executable input section without the VLE flag is linked into an image for the e200z4251n3 processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A link that includes a non-VLE code section is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS122
+TITLE: Linker scripts
+STATEMENT: >>>
+The linker SHALL accept linker scripts in the language of the IRS that define memory regions, assign sections to regions, set separate load and run addresses, keep named sections, define symbols and set the entry point.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A script for a flash and RAM layout with a boot header and an initialised data image produces the specified layout.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+
+[REQUIREMENT]
+UID: SRS123
+TITLE: Memory region overflow
+STATEMENT: >>>
+The linker SHALL report an error when the contents assigned to a memory region exceed its length.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A region one byte too small is reported.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS124
+TITLE: Defined fill
+STATEMENT: >>>
+The linker SHALL fill every gap inside an output section with a value that is defined by default and that the user can set.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Gaps hold the default value and, with a fill setting, the set value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS024
+
+[REQUIREMENT]
+UID: SRS125
+TITLE: Removal of unused sections
+STATEMENT: >>>
+The linker SHALL remove, on request, the input sections that are not reachable from the entry point or from a kept section, and SHALL NOT remove a section that is reachable.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Unreferenced functions are absent, kept sections present and the program runs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS016
+
+[REQUIREMENT]
+UID: SRS126
+TITLE: Link map
+STATEMENT: >>>
+The linker SHALL write, on request, a map that gives the address and size of every output section, input section and global symbol.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The map of a test link agrees with the symbol and section tables of the image.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS017
+
+[REQUIREMENT]
+UID: SRS127
+TITLE: Calls beyond branch range
+STATEMENT: >>>
+The linker SHALL make a call or branch reach a target that is outside the range of its instruction by a range-extension sequence, or SHALL report an error.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A call just inside the range links directly; a call just outside it links through an extension or is rejected, and in the first case executes correctly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS128
+TITLE: Undefined and duplicate symbols
+STATEMENT: >>>
+The linker SHALL report an error for an undefined strong reference and for a duplicate strong definition.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each case is rejected with a message that names the symbol and the files.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+
+[REQUIREMENT]
+UID: SRS129
+TITLE: APU information merging
+STATEMENT: >>>
+The linker SHALL merge the APU information sections of its inputs into one section without duplicate entries.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The output section has one entry per APU used.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+
+[REQUIREMENT]
+UID: SRS130
+TITLE: Executable file header
+STATEMENT: >>>
+The linker SHALL write an executable ELF file with the class, byte order, machine type, flags and entry address of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The header fields equal the IRS values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS013
+- TYPE: Parent
+  VALUE: SSS010
+
+[REQUIREMENT]
+UID: SRS131
+TITLE: Initialisation arrays
+STATEMENT: >>>
+The linker SHALL collect constructor and destructor entries into contiguous arrays in priority order and SHALL define the symbols that bound them.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Constructors of several objects with priorities run in the specified order.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS010
+- TYPE: Parent
+  VALUE: SSS007
+
+[REQUIREMENT]
+UID: SRS132
+TITLE: Debug information
+STATEMENT: >>>
+The linker SHALL relocate and preserve debug information sections, and SHALL remove them on request without changing any loaded section.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Images with and without debug information have identical loaded contents.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+- TYPE: Parent
+  VALUE: SSS010
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.12 Runtime support library
+
+[REQUIREMENT]
+UID: SRS133
+TITLE: Completeness
+STATEMENT: >>>
+The runtime library SHALL define every function of the IRS runtime interface that compiler-generated code can call.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A program that references every helper the code generator can emit links with only the runtime library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS019
+
+[REQUIREMENT]
+UID: SRS134
+TITLE: Built for the processor
+STATEMENT: >>>
+The runtime library SHALL consist only of VLE code that is built for the e200z4251n3 processor by the toolchain itself.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every code section of the library carries the VLE flag and decodes within the documented instruction set.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS019
+
+[REQUIREMENT]
+UID: SRS135
+TITLE: No external dependencies
+STATEMENT: >>>
+The runtime library SHALL NOT depend on an operating system, on a C library or on any symbol it does not define, except the block memory functions of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The undefined symbols of the library are exactly the documented set.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS034
+
+[REQUIREMENT]
+UID: SRS136
+TITLE: Integer helpers
+STATEMENT: >>>
+The integer helper functions SHALL return the mathematically correct result for all operands for which ISO/IEC 9899 defines the operation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each helper passes boundary and randomised tests against a reference computation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+
+[REQUIREMENT]
+UID: SRS137
+TITLE: Floating-point helpers
+STATEMENT: >>>
+The floating-point helper functions SHALL return the result that IEC 60559 specifies in round-to-nearest mode for every operand.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each helper passes the floating-point test vectors, including special values and every rounding case.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS138
+TITLE: Library variants
+STATEMENT: >>>
+The runtime library SHALL be delivered in one variant for each floating-point option of the IRS.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The package contains each variant, and each is built with its option.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS012
+
+[REQUIREMENT]
+UID: SRS139
+TITLE: Re-entrancy
+STATEMENT: >>>
+Every runtime library function that compiler-generated code can call implicitly SHALL be re-entrant and SHALL NOT use writable static storage.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The library objects have no writable data section, and a test that interrupts each helper and calls it again from the handler passes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS011
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS140
+TITLE: Documented stack use
+STATEMENT: >>>
+The stack use of each runtime library function SHALL be documented.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The safety manual lists a stack size for each function, and it equals the measured value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS027
+
+[REQUIREMENT]
+UID: SRS141
+TITLE: Unwinder
+STATEMENT: >>>
+When C++ exception handling is used, the toolchain SHALL supply the unwinding library that it needs.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The exception tests link with only toolchain libraries.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS007
+- TYPE: Parent
+  VALUE: SSS019
+
+[REQUIREMENT]
+UID: SRS142
+TITLE: Start-up contract
+STATEMENT: >>>
+The toolchain documentation SHALL state the machine state that compiled code requires at entry: the stack pointer, the small data base registers, the machine state register bits that enable the instructions used, initialised data, zeroed data and the calling of constructors.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: A start-up file written from the documentation alone brings the qualification programs to a correct run.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS034
+- TYPE: Parent
+  VALUE: SSS027
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.13 Binary utilities
+
+[REQUIREMENT]
+UID: SRS143
+TITLE: Object and image inspection
+STATEMENT: >>>
+The inspection utilities SHALL display the headers, sections, segments, symbols, relocations and APU information of target files, with the VLE flags and every relocation type of the IRS shown by name.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The display of a test object shows each IRS name.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS017
+
+[REQUIREMENT]
+UID: SRS144
+TITLE: Disassembly utility
+STATEMENT: >>>
+The disassembly utility SHALL disassemble target files with VLE decoding selected from the file as the disassembler requirements specify.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A VLE image is disassembled correctly with no target option.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS017
+- TYPE: Parent
+  VALUE: SSS009
+
+[REQUIREMENT]
+UID: SRS145
+TITLE: Image conversion
+STATEMENT: >>>
+The conversion utility SHALL convert an executable image to raw binary, Motorola S-record and Intel HEX form using the load addresses of the image.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each converted form, read back, equals the loadable contents of the image at the load addresses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS017
+- TYPE: Parent
+  VALUE: SSS001
+
+[REQUIREMENT]
+UID: SRS146
+TITLE: Archives and symbols
+STATEMENT: >>>
+The utilities SHALL create and update archives with a symbol index, list symbols, report section sizes and remove symbols and debug information from target files.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each operation gives the expected result on test objects.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS017
+
+[REQUIREMENT]
+UID: SRS147
+TITLE: Address to source mapping
+STATEMENT: >>>
+The utilities SHALL map an address of a target image to its function, source file and line.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Addresses of known instructions map to the expected lines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS017
+- TYPE: Parent
+  VALUE: SSS014
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2.14 Debug information
+
+[REQUIREMENT]
+UID: SRS148
+TITLE: DWARF generation
+STATEMENT: >>>
+The compiler SHALL generate, on request, DWARF debug information in the versions of the IRS that describes compilation units, functions, types, variables and their locations.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A DWARF verifier accepts the information of the qualification programs, and variables at known points have the expected locations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+
+[REQUIREMENT]
+UID: SRS149
+TITLE: Line table
+STATEMENT: >>>
+The compiler SHALL generate a line table in which every instruction address maps to a source line and the minimum instruction length is 2 bytes.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The table of a test program maps each instruction, 16-bit and 32-bit, to the expected line.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+- TYPE: Parent
+  VALUE: SSS004
+
+[REQUIREMENT]
+UID: SRS150
+TITLE: Debug information does not change code
+STATEMENT: >>>
+The code and data that the compiler generates SHALL be identical with and without debug information.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Loaded sections of every qualification program are identical in both builds at every optimisation level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS014
+- TYPE: Parent
+  VALUE: SSS024
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.3 External interface requirements
+
+[TEXT]
+STATEMENT: >>>
+The external interfaces of the software are specified in the Interface Requirements Specification.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.4 Internal interface requirements
+
+[TEXT]
+STATEMENT: >>>
+Internal interfaces are left to design. They follow the interfaces between components of the baseline LLVM release.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.5 Internal data requirements
+
+[TEXT]
+STATEMENT: >>>
+Internal data are left to design.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.6 Adaptation requirements
+
+[REQUIREMENT]
+UID: SRS151
+TITLE: Build configuration
+STATEMENT: >>>
+The MPC5744P support SHALL be included in a build by the standard target selection of the LLVM build system, and the default target and processor of the built tools SHALL be settable by build configuration.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: A build with the default set compiles for the MPC5744P with no target option; a build without the PowerPC target has no trace of the feature.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS022
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.7 Safety requirements
+
+[TEXT]
+STATEMENT: >>>
+These requirements make malfunctions of the toolchain detectable or prevent them. They do not, by themselves, establish compliance with any standard. The integrity level against which the toolchain is qualified is stated by the acquirer; until then the most demanding level is assumed.
+<<<
+
+[REQUIREMENT]
+UID: SRS152
+TITLE: Failure status and no output on error
+STATEMENT: >>>
+Each tool SHALL return a nonzero exit status and SHALL leave no output file, complete or partial, when it reports an error.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every negative test returns nonzero and leaves no output file, including when a previous output file existed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS153
+TITLE: Internal errors
+STATEMENT: >>>
+Each tool SHALL treat an internal consistency failure as an error: it SHALL print a message that identifies the failure, return a nonzero exit status and leave no output file.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: An injected internal failure in each tool gives a message, a nonzero status and no output.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS154
+TITLE: Check of emitted instructions
+STATEMENT: >>>
+The code generator SHALL check, in every build of the toolchain and at every optimisation level, that each instruction it is about to emit is available for the selected processor and that its operands are encodable, and SHALL treat a failure as an internal error.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: An injected selection of an unavailable instruction and of an unencodable operand each stop the compilation with an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS005
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS155
+TITLE: Unsupported constructs
+STATEMENT: >>>
+The compiler SHALL report an error for every source construct, attribute, builtin and option that it does not implement for this processor, and SHALL NOT ignore it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each listed unsupported construct gives an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS156
+TITLE: Reproducible output
+STATEMENT: >>>
+Each tool SHALL produce bit-identical output for identical input contents, options and tool version, independent of the time, the host name, the user, the process environment, the directory of the build when path mapping is used, the number of parallel jobs and the order of memory allocation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Builds repeated at another time, in another directory, as another user, with another job count and with address randomisation give identical files.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS024
+- TYPE: Parent
+  VALUE: SSS041
+
+[REQUIREMENT]
+UID: SRS157
+TITLE: Version reporting
+STATEMENT: >>>
+Each tool SHALL print, on request, a version that includes the source revision and the build configuration, and the runtime library SHALL contain the same identification.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The printed version of each tool and the string in each library equal the release record.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS025
+
+[REQUIREMENT]
+UID: SRS158
+TITLE: Record of tool and options in outputs
+STATEMENT: >>>
+The compiler and the linker SHALL record, on request, their version and the options used in a non-loaded section of the output file.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The section is present with the expected text and absent from the loaded image.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS025
+- TYPE: Parent
+  VALUE: SSS041
+
+[REQUIREMENT]
+UID: SRS159
+TITLE: Qualified configuration mode
+STATEMENT: >>>
+The compiler driver SHALL provide an option that makes it report an error for any option, language mode or processor that is not in the qualified configuration list delivered with the toolchain.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: With the option, each listed item is accepted and each sampled unlisted item is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS029
+
+[REQUIREMENT]
+UID: SRS160
+TITLE: No executable data
+STATEMENT: >>>
+Generated code SHALL NOT execute code from the stack or from a data section and SHALL NOT modify code.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: No language feature of the qualified configuration generates a trampoline or a write to a code section; the qualification programs run with the memory protection unit set to forbid both.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS034
+- TYPE: Parent
+  VALUE: SSS023
+
+[REQUIREMENT]
+UID: SRS161
+TITLE: Defined padding
+STATEMENT: >>>
+Every byte of every output file SHALL have a value that is determined by the inputs, including padding between sections, between structure members in initialised data and in file headers.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Output files built with memory pre-filled with different patterns are identical.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS024
+
+[REQUIREMENT]
+UID: SRS162
+TITLE: Malformed input
+STATEMENT: >>>
+Each tool SHALL report a malformed input file as an error and SHALL NOT terminate abnormally or produce an output file from it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A corpus of truncated and corrupted objects, archives, scripts and sources gives only error exits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS032
+
+[REQUIREMENT]
+UID: SRS163
+TITLE: Diagnostics for doubtful translation
+STATEMENT: >>>
+The compiler SHALL issue a diagnostic wherever it knowingly translates a construct in a way that the safety manual lists as a limitation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each limitation of the safety manual has a test that triggers its diagnostic.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS018
+- TYPE: Parent
+  VALUE: SSS027
+
+[REQUIREMENT]
+UID: SRS164
+TITLE: Safety manual contents
+STATEMENT: >>>
+The safety manual SHALL state the qualified host, processor, options and language modes; the implementation-defined behaviour that ISO/IEC 9899 and ISO/IEC 14882 require to be documented; the deviations from IEC 60559; the start-up contract; the stack use of the runtime library; and every known limitation.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each item is present and agrees with the tested behaviour.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS027
+
+[REQUIREMENT]
+UID: SRS165
+TITLE: Known defect list contents
+STATEMENT: >>>
+The known defect list SHALL give, for each defect, an identifier, the affected versions, the triggering conditions, the effect on generated code and a detection or avoidance measure.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every entry has every field.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS028
+
+[REQUIREMENT]
+UID: SRS166
+TITLE: Qualification kit
+STATEMENT: >>>
+The delivery SHALL include the validation suite, the procedure to run it on the user's installation and the expected results, so that the user can confirm the installed toolchain.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The procedure is run on a fresh installation and reports the expected results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS026
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.8 Security and privacy requirements
+
+[REQUIREMENT]
+UID: SRS167
+TITLE: File and network access
+STATEMENT: >>>
+No tool SHALL open a network connection, start a program other than a documented toolchain component, or read a file that is not named on its command line, reachable by a documented search path or part of its installation.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A system call trace of the qualification build shows only the documented accesses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS032
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.9 Environment requirements
+
+[REQUIREMENT]
+UID: SRS168
+TITLE: Host
+STATEMENT: >>>
+The tools SHALL build with the host compiler versions that the baseline LLVM release supports and SHALL run on a 64-bit x86 Linux host.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The reference build and the qualification run complete on the reference host.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS033
+
+[REQUIREMENT]
+UID: SRS169
+TITLE: Target assumptions
+STATEMENT: >>>
+Compiled code SHALL assume only the start-up contract, and SHALL NOT assume an operating system, a file system or a particular memory map.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The qualification programs run with two different memory layouts and no operating system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS034
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.10 Computer resource requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.11 Software quality factors
+
+[REQUIREMENT]
+UID: SRS170
+TITLE: Baseline regression suite
+STATEMENT: >>>
+All regression tests of the baseline LLVM release SHALL pass with the MPC5744P support present.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The suite result equals the baseline result.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS035
+
+[REQUIREMENT]
+UID: SRS171
+TITLE: Unchanged output for other processors
+STATEMENT: >>>
+For every processor other than the e200z4251n3, the output of every tool SHALL be identical to the output of the baseline LLVM release for the same input and options.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Outputs for a corpus of inputs and each existing PowerPC processor are identical to baseline outputs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS035
+
+[REQUIREMENT]
+UID: SRS172
+TITLE: Regression tests for new behaviour
+STATEMENT: >>>
+Every requirement of this specification that is verified by test SHALL have regression tests in the test format of the LLVM project, placed with the tests of the component they exercise.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each tested requirement identifier appears in at least one test file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS036
+- TYPE: Parent
+  VALUE: SSS040
+
+[REQUIREMENT]
+UID: SRS173
+TITLE: Coding standard
+STATEMENT: >>>
+New and changed source code SHALL conform to the LLVM Coding Standards and SHALL build without compiler warnings.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The format check and a warning-free build pass.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS036
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.12 Design and implementation constraints
+
+[REQUIREMENT]
+UID: SRS174
+TITLE: Baseline
+STATEMENT: >>>
+The software SHALL be a set of changes to the baseline LLVM release, and SHALL use the instruction description, code generation, assembler and linker frameworks of that release.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: No parallel framework is introduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS037
+- TYPE: Parent
+  VALUE: SSS036
+
+[REQUIREMENT]
+UID: SRS175
+TITLE: Permitted sources
+STATEMENT: >>>
+Each encoding, relocation calculation and binary interface rule in the software SHALL be taken from an applicable document, and no part of the software SHALL be copied or translated from another toolchain for this instruction set.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every such item cites its document, and the developers' source declarations are on file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS038
+
+[REQUIREMENT]
+UID: SRS176
+TITLE: Licence headers
+STATEMENT: >>>
+Every new source file SHALL carry the licence header of the baseline LLVM release.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: A scan finds the header in every new file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS039
+
+[REQUIREMENT]
+UID: SRS177
+TITLE: Requirement links in code and tests
+STATEMENT: >>>
+Each function that implements a requirement and each test that verifies one SHALL carry a comment with the requirement identifier.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: A search for each requirement identifier finds its implementation and its test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS040
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.13 Personnel-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.14 Training-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.15 Logistics-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.16 Other requirements
+
+[TEXT]
+STATEMENT: >>>
+None.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.17 Packaging requirements
+
+[REQUIREMENT]
+UID: SRS178
+TITLE: Installation tree
+STATEMENT: >>>
+The software SHALL install into one directory tree that can be moved to any path and that holds the tools, the runtime library variants, the compiler headers, the documentation and the licence texts.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The tree is moved and a program is built from the new location.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS042
+- TYPE: Parent
+  VALUE: SSS019
+
+[REQUIREMENT]
+UID: SRS179
+TITLE: Manifest
+STATEMENT: >>>
+The package SHALL contain a manifest that lists every file with a SHA-256 checksum.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every file matches its manifest entry and no file is unlisted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS042
+- TYPE: Parent
+  VALUE: SSS041
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.18 Precedence and criticality of requirements
+
+[TEXT]
+STATEMENT: >>>
+The safety requirements of section 3.7 take precedence. Among the capabilities, the instruction set definition, the assembler and the check of emitted instructions are the most critical, because an error there can produce an image that the core cannot execute as intended.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4 Qualification provisions
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names its qualification method in its comment: Test, Demonstration, Analysis or Inspection. The Software Test Plan states how the tests are organised, and the Software Test Description states the test cases and the requirements each verifies.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5 Requirements traceability
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names its parent system requirement in its relations. Each test case of the Software Test Description names the requirements it verifies. The traceability matrix is generated by StrictDoc.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6 Notes
+
+[TEXT]
+STATEMENT: >>>
+The capabilities of section 3.2 are ordered as a development sequence. Sections 3.2.1 to 3.2.5 can be completed and verified without a code generator. Sections 3.2.6 to 3.2.9 depend on them. Sections 3.2.10 to 3.2.14 depend on the code generator and can proceed in parallel with one another.
+<<<
+
+[[/SECTION]]
