@@ -90,12 +90,12 @@ jobs:
         run: |
           sudo dpkg -i "dist/$DEB"
           bin=/opt/e200-toolchain/bin
-          "$bin/clang" --version
+          "$bin/powerpc-unknown-eabi-clang" --version
           printf 'int add(int a, int b) { return a + b; }\n' > smoke.c
-          "$bin/clang" -mcpu=e200z4 -mvle -Os -c smoke.c -o smoke.o
-          "$bin/llvm-objdump" -d smoke.o
+          "$bin/powerpc-unknown-eabi-clang" -mcpu=e200z4 -mvle -Os -c smoke.c -o smoke.o
+          "$bin/powerpc-unknown-eabi-llvm-objdump" -d smoke.o
           # The multilib selection finds the builtins of the variant.
-          test -f "$("$bin/clang" -mcpu=e200z4 -mvle -print-libgcc-file-name)"
+          test -f "$("$bin/powerpc-unknown-eabi-clang" -mcpu=e200z4 -mvle -print-libgcc-file-name)"
 
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

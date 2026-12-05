@@ -87,8 +87,13 @@ sudo dpkg -i powerpc-vle-llvm.deb
 Then, for an MPC5744P:
 
 ```bash
-/opt/e200-toolchain/bin/clang -mcpu=e200z4251n3 -Os -c main.c
+/opt/e200-toolchain/bin/powerpc-unknown-eabi-clang -mcpu=e200z4251n3 -Os -c main.c
 ```
+
+Every tool in `/opt/e200-toolchain/bin` has the `powerpc-unknown-eabi-` prefix
+(`powerpc-unknown-eabi-ld.lld`, `powerpc-unknown-eabi-llvm-objdump`, ...), so
+the directory can be added to `PATH` without hiding the LLVM tools of the
+system.
 
 For a development build, configure LLVM as usual with
 `-DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_TARGETS_TO_BUILD=PowerPC` and run

@@ -8,13 +8,13 @@
 # puts nothing else on the system except its copyright file, so
 # "dpkg -r powerpc-vle-llvm" removes it completely.
 #
-# The tools in /opt/nxp/powerpc-vle-llvm/bin carry the target triple as a
-# prefix (powerpc-unknown-eabi-clang, powerpc-unknown-eabi-ld.lld,
+# The tools in the bin directory of the package carry the target triple as
+# a prefix (powerpc-unknown-eabi-clang, powerpc-unknown-eabi-ld.lld,
 # powerpc-unknown-eabi-llvm-objdump, ...), so that directory can be put in
 # PATH without hiding the clang, lld and llvm-* tools of the system. They
-# are links to the LLVM install tree in /opt/nxp/powerpc-vle-llvm/lib/llvm,
-# whose bin directory has the same tools under their plain names; keep that
-# one out of PATH.
+# are links to the LLVM install tree in lib/llvm of the package, whose bin
+# directory has the same tools under their plain names; keep that one out
+# of PATH.
 #
 # The tools are linked statically (DEB_STATIC=ON), so the package has no
 # dependencies and runs on any Debian based system of the build
@@ -23,6 +23,11 @@
 
 DEB_NAME    ?= powerpc-vle-llvm
 DEB_PREFIX  ?= /opt/e200-toolchain
+# Default target of the tools and the prefix of their names in
+# $(DEB_PREFIX)/bin. clang takes its target from this prefix.
+DEB_TRIPLE  ?= powerpc-unknown-eabi
+# The LLVM install tree, with the tools under their plain names.
+DEB_LLVM_DIR ?= $(DEB_PREFIX)/lib/llvm
 DEB_BUILD   ?= build-deb
 DEB_STATIC  ?= ON
 DEB_OUT     ?= $(DEB_NAME).deb
