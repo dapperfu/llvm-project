@@ -106,6 +106,13 @@ for the builtins.
 
 `reference/`, `plans/` and the packaging are specific to this fork.
 
+## Contributing
+
+The fork has one developer and one board, a DEVKIT-MPC5744P, so the other
+cores have never run on silicon. The most useful help is testing: build your
+existing GCC, Diab or Green Hills code base with it, or run it on your own
+e200 board, and report what happens. See [CONTRIBUTE.md](CONTRIBUTE.md).
+
 ## Upstream LLVM
 
 Everything that is not about e200 is unchanged LLVM. See the
