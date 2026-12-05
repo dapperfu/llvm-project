@@ -1,0 +1,266 @@
+[DOCUMENT]
+TITLE: MPC5744P LLVM Toolchain: Operational Concept Description
+VERSION: 1.0
+DATE: 2026-12-04
+OPTIONS:
+  ENABLE_MID: False
+
+[[SECTION]]
+TITLE: 1 Scope
+
+[[SECTION]]
+TITLE: 1.1 Identification
+
+[TEXT]
+STATEMENT: >>>
+This Operational Concept Description applies to the MPC5744P LLVM toolchain: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, for the NXP MPC5744P microcontroller.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.2 System overview
+
+[TEXT]
+STATEMENT: >>>
+The MPC5744P is a microcontroller for safety-related automotive and industrial control. Its main core, the e200z4251n3, is a 32-bit big-endian Power Architecture core that executes only the Variable-Length Encoding (VLE) instruction set, a re-encoding of the Book E instruction set in 16-bit and 32-bit instructions. The toolchain lets developers of software for this device compile, assemble, link and inspect their programs with LLVM-based tools.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.3 Document overview
+
+[TEXT]
+STATEMENT: >>>
+This document describes how the toolchain is to be used and why it is needed. It informs the System/Subsystem Specification. It contains no requirements.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 2 Referenced documents
+
+[TEXT]
+STATEMENT: >>>
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3 Current system or situation
+
+[[SECTION]]
+TITLE: 3.1 Background
+
+[TEXT]
+STATEMENT: >>>
+The baseline LLVM release supports 32-bit PowerPC processors with the Book E encoding. It has no support for VLE. A device that executes only VLE cannot run any code that the baseline release produces.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2 Users
+
+[TEXT]
+STATEMENT: >>>
+The users are embedded software developers who build safety-related applications for the MPC5744P, the integrators who maintain their build systems, and the functional safety engineers who must justify the use of each software tool in the development of safety-related software.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4 Justification for and nature of changes
+
+[[SECTION]]
+TITLE: 4.1 Justification
+
+[TEXT]
+STATEMENT: >>>
+Developers need a toolchain for the device that is maintained with a current compiler infrastructure, that gives current language support and static analysis, and for which qualification evidence can be produced and repeated for each release.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4.2 Description of needed changes
+
+[TEXT]
+STATEMENT: >>>
+LLVM needs the e200z4251n3 as a processor: its VLE instruction set in the assembler, disassembler and code generator; the embedded application binary interface in the compiler and linker; a runtime library built for the core; and binary utilities that understand VLE files.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4.3 Priorities
+
+[TEXT]
+STATEMENT: >>>
+Correctness of generated code comes first, then completeness of the instruction set, then code size, then execution speed.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4.4 Changes considered but not included
+
+[TEXT]
+STATEMENT: >>>
+Other e200 cores, the signal processing extension of the core, an operating system port, a C library and a debugger are not part of this system.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5 Concept for a new or modified system
+
+[[SECTION]]
+TITLE: 5.1 Description
+
+[TEXT]
+STATEMENT: >>>
+The toolchain is a set of command line tools installed on a development host. The user selects the processor once, on the command line or by build configuration. From then on every tool works in VLE: the compiler emits only instructions the core implements, the assembler accepts only such instructions, and the linker refuses to build an image that contains anything else.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5.2 Operational environment
+
+[TEXT]
+STATEMENT: >>>
+The tools run on a Linux host, in interactive use and in automated builds. The images run on the MPC5744P without an operating system, started from reset by start-up code that the user supplies.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5.3 Support concept
+
+[TEXT]
+STATEMENT: >>>
+Each release is built reproducibly from tagged source, is delivered with its validation suite and results, and is accompanied by a safety manual and a known defect list.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6 Operational scenarios
+
+[[SECTION]]
+TITLE: 6.1 Building an application
+
+[TEXT]
+STATEMENT: >>>
+A developer compiles C sources with the processor selected, links them with a linker script that describes the flash and RAM of the device and places the boot header, converts the image to S-record form and programs the device. The application starts from reset.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.2 Writing start-up and interrupt code
+
+[TEXT]
+STATEMENT: >>>
+A developer writes start-up code and interrupt entry code in assembly language with VLE mnemonics, including system instructions. The assembler rejects any instruction that the core does not implement.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.3 Inspecting an image
+
+[TEXT]
+STATEMENT: >>>
+A developer or reviewer disassembles an image, reads its map file and looks up the source line of an address, to review generated code or to investigate a fault.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.4 Debugging
+
+[TEXT]
+STATEMENT: >>>
+A developer loads the image and its debug information into a debugger connected to the device, sets breakpoints by source line, inspects variables and walks the call stack.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.5 Qualifying the tool
+
+[TEXT]
+STATEMENT: >>>
+A safety engineer installs a release, runs the delivered validation suite on the installation, compares the results with the delivered results, reads the safety manual and the known defect list, and records the evidence in the tool qualification report of the project.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.6 Handling an error
+
+[TEXT]
+STATEMENT: >>>
+A tool meets input it cannot translate. It reports the location and the reason, returns a failing status and leaves no output file, so that an automated build cannot continue with a wrong or stale result.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 7 Summary of impacts
+
+[TEXT]
+STATEMENT: >>>
+Users replace their existing build commands with those of the toolchain and supply their own start-up code, linker script and C library. Existing objects that conform to the embedded ABI can be linked. Users of other LLVM targets are not affected.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 8 Analysis of the proposed system
+
+[[SECTION]]
+TITLE: 8.1 Advantages
+
+[TEXT]
+STATEMENT: >>>
+One compiler infrastructure for host and target code; current language standards; reproducible builds; qualification evidence that can be regenerated for each release.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 8.2 Limitations
+
+[TEXT]
+STATEMENT: >>>
+The signal processing extension of the core is not available to programs until its encodings are published to the project. Position-independent code and thread-local storage are not offered, because the embedded ABI excludes them.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 9 Notes
+
+[TEXT]
+STATEMENT: >>>
+VLE: Variable-Length Encoding. ABI: application binary interface.
+<<<
+
+[[/SECTION]]
