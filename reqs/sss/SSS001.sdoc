@@ -1,0 +1,675 @@
+[DOCUMENT]
+TITLE: MPC5744P LLVM Toolchain: System/Subsystem Specification
+VERSION: 1.0
+DATE: 2026-12-04
+OPTIONS:
+  ENABLE_MID: False
+
+[[SECTION]]
+TITLE: 1 Scope
+
+[[SECTION]]
+TITLE: 1.1 Identification
+
+[TEXT]
+STATEMENT: >>>
+This System/Subsystem Specification applies to the MPC5744P LLVM toolchain: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, that produces executable images for the NXP MPC5744P microcontroller. The MPC5744P main core is an e200z4251n3, a 32-bit big-endian Power Architecture core that executes only the Variable-Length Encoding (VLE) instruction set.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.2 System overview
+
+[TEXT]
+STATEMENT: >>>
+The system consists of a compiler driver and C/C++ front end, a code generator, an assembler, a disassembler, a linker, a runtime support library and a set of binary utilities. It runs on a development host and produces code for the MPC5744P. The toolchain is intended for use in the development of safety-related embedded software; the toolchain itself is therefore an off-line software tool whose output becomes part of the executable code of a safety-related system, and it is specified so that it can be qualified as such a tool.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 1.3 Document overview
+
+[TEXT]
+STATEMENT: >>>
+Section 3 states the system requirements. Each requirement has a unique identifier, one normative statement that uses SHALL, and a comment that names the qualification method and the acceptance criterion. Software requirements allocated from this document are in the Software Requirements Specification (SRS) and the Interface Requirements Specification (IRS). This document describes what is required. It does not describe any existing implementation.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 2 Referenced documents
+
+[[SECTION]]
+TITLE: 2.1 Applicable documents
+
+[TEXT]
+STATEMENT: >>>
+The documents below are the only technical sources for the target. Where a requirement cites a document by its short name, this list identifies it.
+
+- MPC5744PRM: NXP Semiconductors, MPC5744P Reference Manual.
+- e200z4RM: Freescale Semiconductor, e200z4 Power Architecture Core Reference Manual.
+- VLEPEM: Freescale Semiconductor, Variable-Length Encoding (VLE) Programming Environments Manual.
+- VLEPIM: Freescale Semiconductor, Variable-Length Encoding (VLE) Extension Programming Interface Manual.
+- EREF: Freescale Semiconductor, EREF 2.0: A Programmer's Reference Manual for Freescale Power Architecture Processors.
+- PowerISA: Power.org, Power ISA Version 2.07 B, including Book VLE and Book III-E.
+- PPCEABI: PowerPC Embedded Application Binary Interface, Version 1.0.
+- PPC32ABI-EMB: Power.org, Power Architecture 32-bit Application Binary Interface Supplement 1.0 - Embedded.
+- SVR4ABI-PPC: System V Application Binary Interface, PowerPC Processor Supplement.
+- ELF: Tool Interface Standard, Executable and Linking Format Specification, Version 1.2.
+- DWARF: DWARF Debugging Information Format, Version 4 and Version 5.
+- ISO/IEC 9899: Programming languages - C.
+- ISO/IEC 14882: Programming languages - C++.
+- IEC 60559: Floating-point arithmetic.
+- ISO 26262-8:2018, Clause 11: Confidence in the use of software tools.
+- IEC 61508-3:2010, 7.4.4: Requirements for support tools, including programming languages.
+- MIL-STD-498: Software Development and Documentation.
+- LLVM Project documentation: The LLVM Target-Independent Code Generator; Writing an LLVM Backend; LLVM Coding Standards; LLVM Testing Infrastructure Guide.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3 Requirements
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.1 Required states and modes
+
+[REQUIREMENT]
+UID: SSS001
+TITLE: Tool operating modes
+STATEMENT: >>>
+The toolchain SHALL provide compile, assemble, link, archive, inspect and image-conversion operations, each of which can be run on its own from the command line and all of which can be run in sequence from the compiler driver.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: Each operation is run alone on a prepared input and produces its output; one driver invocation takes C source to a linked image.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.2 System capability requirements
+
+[REQUIREMENT]
+UID: SSS002
+TITLE: MPC5744P as a selectable target
+STATEMENT: >>>
+The toolchain SHALL provide the MPC5744P main core, the e200z4251n3, as a selectable target processor in every tool that takes a target processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each tool accepts the processor selection and reports it in its list of supported processors.
+<<<
+
+[REQUIREMENT]
+UID: SSS003
+TITLE: Target instruction set
+STATEMENT: >>>
+The compiler SHALL implement the target instruction set: every instruction that MPC5744PRM lists as implemented by the e200z4251n3 core SHALL be defined with its encoding, operands and effects, with the exception recorded in the Notes section for instructions whose encoding no applicable document publishes.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A table drawn from MPC5744PRM lists every implemented instruction; each row assembles to the documented encoding and disassembles back.
+<<<
+
+[REQUIREMENT]
+UID: SSS004
+TITLE: Variable-Length Encoding
+STATEMENT: >>>
+The compiler SHALL implement VLE: all code that the toolchain generates, assembles, links or disassembles for the MPC5744P SHALL use the 16-bit and 32-bit VLE instruction encodings defined in VLEPEM and Book VLE of PowerISA.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every instruction word in every executable section of the qualification programs decodes as a VLE instruction.
+<<<
+
+[REQUIREMENT]
+UID: SSS005
+TITLE: No unimplemented instructions
+STATEMENT: >>>
+The compiler SHALL NOT generate an instruction that the e200z4251n3 core does not implement, including non-VLE Book E encodings, floating-point register instructions, vector instructions, double-precision embedded floating-point instructions and time base accesses.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A decoder that accepts only the instructions MPC5744PRM lists as implemented finds no other word in any executable section of the qualification programs.
+<<<
+
+[REQUIREMENT]
+UID: SSS006
+TITLE: C language
+STATEMENT: >>>
+The compiler SHALL translate freestanding programs written in ISO C as defined by ISO/IEC 9899:1990, 1999, 2011 and 2018 into code for the MPC5744P.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The selected C validation suite passes in each language mode on the target or on a validated simulator.
+<<<
+
+[REQUIREMENT]
+UID: SSS007
+TITLE: C++ language
+STATEMENT: >>>
+The compiler SHALL translate freestanding programs written in ISO C++ as defined by ISO/IEC 14882:2014 and 2017 into code for the MPC5744P.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The selected C++ validation tests pass in each language mode on the target or on a validated simulator.
+<<<
+
+[REQUIREMENT]
+UID: SSS008
+TITLE: Assembler
+STATEMENT: >>>
+The toolchain SHALL assemble assembly language source that uses the target instruction set into relocatable object files.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Assembly sources covering every instruction and directive produce objects with the expected contents.
+<<<
+
+[REQUIREMENT]
+UID: SSS009
+TITLE: Disassembler
+STATEMENT: >>>
+The toolchain SHALL disassemble object files and executable images that contain target code into assembly language text that the assembler accepts.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Disassembly of each test object re-assembles to identical section contents.
+<<<
+
+[REQUIREMENT]
+UID: SSS010
+TITLE: Linker
+STATEMENT: >>>
+The toolchain SHALL link relocatable object files and archives into an executable image whose memory layout is under the control of the user.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A multi-object program with a user memory layout links and runs on the target.
+<<<
+
+[REQUIREMENT]
+UID: SSS011
+TITLE: Runtime support library
+STATEMENT: >>>
+The toolchain SHALL include a runtime support library that provides every helper routine that compiler-generated code can call.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Programs that exercise every helper link without undefined symbols and produce correct results on the target.
+<<<
+
+[REQUIREMENT]
+UID: SSS012
+TITLE: Floating-point arithmetic
+STATEMENT: >>>
+The compiler SHALL implement the ISO C types float and double for the MPC5744P, using the single-precision embedded floating-point instructions of the core where they give the required result and software routines otherwise.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The floating-point conformance tests pass for float and double on the target.
+<<<
+
+[REQUIREMENT]
+UID: SSS013
+TITLE: Application binary interface
+STATEMENT: >>>
+The toolchain SHALL generate, assemble and link code that conforms to PPCEABI and to PPC32ABI-EMB for a VLE, embedded floating-point processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: ABI conformance tests for data layout, calling convention, stack frame and object format pass.
+<<<
+
+[REQUIREMENT]
+UID: SSS014
+TITLE: Debug information
+STATEMENT: >>>
+The toolchain SHALL produce debugging information in DWARF format that describes the source lines, types, variables and call frames of the generated code.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A DWARF consumer reads the information of the test programs without error and reports the expected lines, variables and frames.
+<<<
+
+[REQUIREMENT]
+UID: SSS015
+TITLE: Optimisation
+STATEMENT: >>>
+The compiler SHALL provide optimisation levels for no optimisation, for speed and for size, and SHALL preserve the meaning of the source program at every level.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each executable test produces the same observable result at every optimisation level.
+<<<
+
+[REQUIREMENT]
+UID: SSS016
+TITLE: Code density
+STATEMENT: >>>
+The compiler SHALL use the 16-bit VLE encodings to reduce code size wherever an operation can be expressed in a 16-bit instruction without changing program behaviour.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Code size tests show the 16-bit form chosen in each case where VLEPEM provides one for the operation and operands.
+<<<
+
+[REQUIREMENT]
+UID: SSS017
+TITLE: Binary utilities
+STATEMENT: >>>
+The toolchain SHALL include utilities to archive object files, to inspect object files and images, and to convert an executable image into the formats used to program the device.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: Each utility is run on a test image and produces the expected output.
+<<<
+
+[REQUIREMENT]
+UID: SSS018
+TITLE: Diagnostics
+STATEMENT: >>>
+Each tool SHALL report every input that it cannot translate correctly as an error that identifies the input location and the reason.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each negative test produces the specified diagnostic and a failing exit status.
+<<<
+
+[REQUIREMENT]
+UID: SSS019
+TITLE: Self-contained toolchain
+STATEMENT: >>>
+The toolchain SHALL compile, assemble and link a complete program for the MPC5744P using only its own components, with no dependency on any other compiler, assembler, linker or compiler support library.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: A complete program is built on a host on which no other cross toolchain is installed.
+<<<
+
+[REQUIREMENT]
+UID: SSS020
+TITLE: Interoperability of object files
+STATEMENT: >>>
+The toolchain SHALL produce and accept relocatable object files that conform to the object file format of PPC32ABI-EMB, so that conforming objects from another conforming tool can be linked with its own.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Hand-constructed conforming objects link with toolchain objects and the resulting program runs.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.3 System external interface requirements
+
+[REQUIREMENT]
+UID: SSS021
+TITLE: External interfaces
+STATEMENT: >>>
+The toolchain SHALL implement the command line, assembly language, object file, binary, debug information, linker and hardware interfaces specified in the Interface Requirements Specification.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every IRS requirement is verified.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.4 System internal interface requirements
+
+[TEXT]
+STATEMENT: >>>
+No system-level requirement is placed on interfaces between the components of the toolchain. They are left to design.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.5 System internal data requirements
+
+[TEXT]
+STATEMENT: >>>
+No system-level requirement is placed on internal data. It is left to design.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.6 Adaptation requirements
+
+[REQUIREMENT]
+UID: SSS022
+TITLE: Build-time selection
+STATEMENT: >>>
+The toolchain SHALL be buildable with the MPC5744P target as its default target, by build configuration alone and without source changes.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: A build configured for the default target compiles a program for the MPC5744P with no target option given.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.7 Safety requirements
+
+[TEXT]
+STATEMENT: >>>
+The automotive safety integrity level or safety integrity level of the software developed with the toolchain, and the resulting tool confidence level, are determined by the safety plan of the user of the toolchain. Until the acquirer states them, the most demanding case is assumed: a tool whose malfunction can introduce an error into safety-related software of the highest integrity level and whose errors are not assumed to be detected by other measures. No statement in this document is a claim of compliance with any standard.
+<<<
+
+[REQUIREMENT]
+UID: SSS023
+TITLE: No silent incorrect output
+STATEMENT: >>>
+The toolchain SHALL NOT produce an output file when it has detected an error, and SHALL terminate with a failing exit status in that case.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every error test leaves no output file and returns a failing status.
+<<<
+
+[REQUIREMENT]
+UID: SSS024
+TITLE: Deterministic output
+STATEMENT: >>>
+The toolchain SHALL produce bit-identical output for identical inputs, options and tool version.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Repeated and relocated builds of the qualification programs are bit-identical.
+<<<
+
+[REQUIREMENT]
+UID: SSS025
+TITLE: Tool identification
+STATEMENT: >>>
+Each tool and each library of the toolchain SHALL report a version that identifies the exact source revision and build configuration from which it was built.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The reported version of each delivered item matches the configuration record of the release.
+<<<
+
+[REQUIREMENT]
+UID: SSS026
+TITLE: Tool qualification evidence
+STATEMENT: >>>
+The toolchain SHALL be delivered with the evidence needed to qualify it as a software tool under ISO 26262-8 Clause 11 and under IEC 61508-3 7.4.4 as a class T3 tool: a requirements-based validation suite, its results for the delivered version, and the traceability between requirements and tests.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The delivery contains the validation suite, the test report for the delivered version and a traceability matrix with no unverified requirement.
+<<<
+
+[REQUIREMENT]
+UID: SSS027
+TITLE: Safety manual
+STATEMENT: >>>
+The toolchain SHALL be delivered with a safety manual that states the qualified configuration, the qualified options, the constraints on use, the implementation-defined behaviour and the known limitations.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The manual is present and contains each listed item.
+<<<
+
+[REQUIREMENT]
+UID: SSS028
+TITLE: Known defect list
+STATEMENT: >>>
+Each release of the toolchain SHALL be delivered with a list of the known defects of that release and, for each defect, the conditions under which it occurs and a way to avoid or detect it.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The list is present and every open failure of the test report appears in it.
+<<<
+
+[REQUIREMENT]
+UID: SSS029
+TITLE: Qualified configuration enforcement
+STATEMENT: >>>
+The toolchain SHALL provide a mode of operation that rejects any option that is outside the qualified configuration stated in the safety manual.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: With the mode enabled, each option outside the qualified set is rejected and each option inside it is accepted.
+<<<
+
+[REQUIREMENT]
+UID: SSS030
+TITLE: Independent verification of encodings
+STATEMENT: >>>
+Every instruction encoding SHALL be verified against expected values that were derived from the applicable documents independently of the implementation.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The expected values of the encoding tests carry a record of independent derivation.
+<<<
+
+[REQUIREMENT]
+UID: SSS031
+TITLE: Exact access to volatile objects
+STATEMENT: >>>
+The compiler SHALL perform each access to a volatile-qualified object exactly as many times, in the same order and with the same access width as the source program specifies.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Generated code for volatile access tests shows one access of the declared width per source access, in source order, at every optimisation level.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.8 Security and privacy requirements
+
+[REQUIREMENT]
+UID: SSS032
+TITLE: Confined operation
+STATEMENT: >>>
+The tools SHALL read only the inputs named on the command line or reachable from them by documented search rules, SHALL write only the outputs requested, and SHALL NOT open network connections.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A system call trace of the qualification build shows no network activity and no file access outside the documented set.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.9 System environment requirements
+
+[REQUIREMENT]
+UID: SSS033
+TITLE: Host environment
+STATEMENT: >>>
+The toolchain SHALL build and run on a 64-bit x86 Linux host.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The toolchain is built and the qualification suite run on the reference host.
+<<<
+
+[REQUIREMENT]
+UID: SSS034
+TITLE: Target environment
+STATEMENT: >>>
+Code produced by the toolchain SHALL execute on the MPC5744P without an operating system.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The qualification programs run on MPC5744P hardware started from reset.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.10 Computer resource requirements
+
+[TEXT]
+STATEMENT: >>>
+No requirement is placed on host computer resources.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.11 System quality factors
+
+[REQUIREMENT]
+UID: SSS035
+TITLE: No effect on other targets
+STATEMENT: >>>
+The addition of the MPC5744P target SHALL NOT change the behaviour of the baseline LLVM toolchain for any other target.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The complete baseline regression suite passes, and output for other targets is identical to the baseline.
+<<<
+
+[REQUIREMENT]
+UID: SSS036
+TITLE: Maintainability
+STATEMENT: >>>
+The target implementation SHALL follow the structure, conventions and test practices of the LLVM project, so that it can be maintained across LLVM releases.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Inspection against the LLVM Coding Standards and the LLVM testing guide finds no deviation without a recorded reason.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.12 Design and construction constraints
+
+[REQUIREMENT]
+UID: SSS037
+TITLE: LLVM baseline
+STATEMENT: >>>
+The toolchain SHALL be developed from an unmodified LLVM release identified by the acquirer.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The configuration record names the baseline release, and the difference from it consists only of the changes made for this specification.
+<<<
+
+[REQUIREMENT]
+UID: SSS038
+TITLE: Clean-room sources
+STATEMENT: >>>
+The implementation SHALL be derived only from the applicable documents listed in section 2 and from the baseline LLVM release, and SHALL NOT be derived from the source code of any other toolchain for the same instruction set.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each developer declares the sources used; each encoding and ABI decision in the implementation cites an applicable document.
+<<<
+
+[REQUIREMENT]
+UID: SSS039
+TITLE: Licence
+STATEMENT: >>>
+All delivered source code SHALL be licensable under the licence of the baseline LLVM release.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every new file carries the LLVM licence header and no file has an incompatible origin.
+<<<
+
+[REQUIREMENT]
+UID: SSS040
+TITLE: Traceability
+STATEMENT: >>>
+Every element of the implementation and every test SHALL be traceable to a requirement of the SRS or IRS.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The traceability matrix shows no implementation element or test without a requirement, and no requirement without a test.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.13 Personnel-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.14 Training-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.15 Logistics-related requirements
+
+[TEXT]
+STATEMENT: >>>
+Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.16 Other requirements
+
+[REQUIREMENT]
+UID: SSS041
+TITLE: Configuration management
+STATEMENT: >>>
+Every delivered item SHALL be under configuration management with a unique version, and each release SHALL be reproducible from its tagged source with a recorded host toolchain.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: A release is rebuilt from its tag on a clean host and is bit-identical to the delivered release.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.17 Packaging requirements
+
+[REQUIREMENT]
+UID: SSS042
+TITLE: Delivery package
+STATEMENT: >>>
+The toolchain SHALL be delivered as one relocatable installation tree that contains the tools, the runtime library, the compiler headers, the documentation, the licence texts and a manifest with a cryptographic checksum of every file.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The package installs to an arbitrary directory, works from there, and every file matches the manifest.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 3.18 Precedence and criticality of requirements
+
+[TEXT]
+STATEMENT: >>>
+The safety requirements of section 3.7 take precedence over all other requirements. All other requirements have equal weight. Where an applicable document and this specification disagree, this specification takes precedence and the disagreement is to be reported to the acquirer.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 4 Qualification provisions
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names its qualification method in its comment: Test (T), Demonstration (D), Analysis (A) or Inspection (I), as defined in MIL-STD-498. Tests that execute generated code run on MPC5744P hardware or on an instruction set simulator whose behaviour has been validated against the hardware.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 5 Requirements traceability
+
+[TEXT]
+STATEMENT: >>>
+The Operational Concept Description informs these requirements. Each SRS and IRS requirement names the SSS requirement it is allocated from as its parent. The traceability matrix is generated by StrictDoc from those relations.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6 Notes
+
+[[SECTION]]
+TITLE: 6.1 Instructions without a published encoding
+
+[TEXT]
+STATEMENT: >>>
+MPC5744PRM states that the e200z4251n3 implements the Lightweight Signal Processing (LSP) extension. None of the applicable documents publishes the encodings of the LSP instructions. LSP instructions are therefore outside this baseline: the toolchain does not define them and the compiler does not generate them. If the acquirer supplies a document that defines the encodings, a successor requirement will add them.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: 6.2 Abbreviations
+
+[TEXT]
+STATEMENT: >>>
+ABI: application binary interface. CR: condition register. CTR: count register. DWARF: the debugging information format of that name. EABI: embedded application binary interface. EFPU2: embedded floating-point unit, version 2. ELF: executable and linking format. GPR: general-purpose register. LR: link register. LSP: lightweight signal processing. LTO: link-time optimisation. MPU: memory protection unit. MSR: machine state register. SDA: small data area. SPR: special-purpose register. VLE: variable-length encoding. XER: fixed-point exception register.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
