@@ -1,7 +1,7 @@
 [DOCUMENT]
-TITLE: MPC5744P LLVM Toolchain: System/Subsystem Specification
-VERSION: 1.0
-DATE: 2026-12-04
+TITLE: MPC5744P and MPC5743R LLVM Toolchain: System/Subsystem Specification
+VERSION: 1.1
+DATE: 2026-12-05
 OPTIONS:
   ENABLE_MID: False
 
@@ -13,7 +13,7 @@ TITLE: 1.1 Identification
 
 [TEXT]
 STATEMENT: >>>
-This System/Subsystem Specification applies to the MPC5744P LLVM toolchain: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, that produces executable images for the NXP MPC5744P microcontroller. The MPC5744P main core is an e200z4251n3, a 32-bit big-endian Power Architecture core that executes only the Variable-Length Encoding (VLE) instruction set.
+This System/Subsystem Specification applies to the LLVM toolchain for the NXP MPC5744P and MPC5743R microcontrollers. It is a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, that produces executable images for the main application core of each supported device. The MPC5744P main core is an e200z4251n3. The MPC5743R main application core is an e200z425n3. Both are 32-bit big-endian Power Architecture cores that execute only the Variable-Length Encoding (VLE) instruction set. Further devices are added one at a time, each by its own requirement, as SSS043 and SSS044 require.
 <<<
 
 [[/SECTION]]
@@ -23,7 +23,7 @@ TITLE: 1.2 System overview
 
 [TEXT]
 STATEMENT: >>>
-The system consists of a compiler driver and C/C++ front end, a code generator, an assembler, a disassembler, a linker, a runtime support library and a set of binary utilities. It runs on a development host and produces code for the MPC5744P. The toolchain is intended for use in the development of safety-related embedded software; the toolchain itself is therefore an off-line software tool whose output becomes part of the executable code of a safety-related system, and it is specified so that it can be qualified as such a tool.
+The system consists of a compiler driver and C/C++ front end, a code generator, an assembler, a disassembler, a linker, a runtime support library and a set of binary utilities. It runs on a development host and produces code for the supported device that the user selects. The toolchain is intended for use in the development of safety-related embedded software; the toolchain itself is therefore an off-line software tool whose output becomes part of the executable code of a safety-related system, and it is specified so that it can be qualified as such a tool.
 <<<
 
 [[/SECTION]]
@@ -51,6 +51,9 @@ STATEMENT: >>>
 The documents below are the only technical sources for the target. Where a requirement cites a document by its short name, this list identifies it.
 
 - MPC5744PRM: NXP Semiconductors, MPC5744P Reference Manual.
+- MPC5746RRM: NXP Semiconductors, MPC5746R Reference Manual. This is the reference manual of the MPC574xR family and is the authority for the MPC5743R, as AN5234 directs.
+- AN5234: NXP Semiconductors, AN5234, MPC5743R Single-Core Initialization, Rev. 2, May 2016. It identifies the MPC5743R cores and limits Core 1 to boot.
+- AN4658: NXP Semiconductors, AN4658, MPC5644A to MPC5746R Migration Guide, Rev. 2.0, August 2017. It identifies the MPC5743R application core as an e200z425n3 that executes VLE only, with no Book E encodings and no SPE, and with the LSP extension.
 - e200z4RM: Freescale Semiconductor, e200z4 Power Architecture Core Reference Manual.
 - VLEPEM: Freescale Semiconductor, Variable-Length Encoding (VLE) Programming Environments Manual.
 - VLEPIM: Freescale Semiconductor, Variable-Length Encoding (VLE) Extension Programming Interface Manual.
@@ -285,6 +288,126 @@ The toolchain SHALL produce and accept relocatable object files that conform to 
 <<<
 COMMENT: >>>
 Qualification method: Test. Acceptance: Hand-constructed conforming objects link with toolchain objects and the resulting program runs.
+<<<
+
+[REQUIREMENT]
+UID: SSS043
+TITLE: A device is supported only when a requirement names it
+STATEMENT: >>>
+The toolchain SHALL support a device if and only if a requirement of this specification names that device, the reference manual that is its authority, and the full name of its main application core. A mention of a device in a note, a comment, a test or an example SHALL NOT make that device supported. The MPC5744P is named by SSS002, with MPC5744PRM and the e200z4251n3. The MPC5743R is named by SSS045, with MPC5746RRM and the e200z425n3.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The supported-processor list of each tool contains the two named cores and no device that this specification does not name.
+<<<
+
+[REQUIREMENT]
+UID: SSS044
+TITLE: Devices are added one at a time
+STATEMENT: >>>
+A further device SHALL be added only by one new requirement in this specification. That requirement SHALL name the device, the reference manual and its revision, the full name of the main application core, whether that core executes VLE encodings, Book E encodings or both, and each difference in instructions, registers or boot header from a device that is already supported. Until that requirement exists, the toolchain SHALL reject every request to select that device and SHALL NOT generate code for it.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The requirement that adds the next device contains each item in this statement, and a processor name that no requirement names is rejected by each tool.
+<<<
+
+[REQUIREMENT]
+UID: SSS045
+TITLE: MPC5743R as a selectable target
+STATEMENT: >>>
+The toolchain SHALL provide the MPC5743R main application core, the e200z425n3, as a selectable target processor in every tool that takes a target processor. AN5234 identifies this as Core 0. The delayed lock-step core, the e200z424, and Core 1, which AN5234 limits to Boot Assist Flash execution at start-up, SHALL NOT be target processors.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each tool accepts the e200z425n3 and reports it in its list of supported processors, and neither the e200z424 nor a separate Core 1 processor is offered.
+<<<
+
+[REQUIREMENT]
+UID: SSS046
+TITLE: MPC5743R instruction set
+STATEMENT: >>>
+The compiler SHALL implement every instruction that MPC5746RRM lists as implemented by the e200z425n3 core of the MPC5743R, with the encoding, operands and effects that the applicable documents give, except an instruction whose encoding no applicable document publishes. That exception is SSS054.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A table drawn from MPC5746RRM lists every implemented instruction of the core; each row other than an SSS054 instruction assembles to the documented encoding and disassembles back.
+<<<
+
+[REQUIREMENT]
+UID: SSS047
+TITLE: MPC5743R uses VLE only
+STATEMENT: >>>
+All code that the toolchain generates, assembles, links or disassembles for the MPC5743R SHALL use the 16-bit and 32-bit VLE encodings defined in VLEPEM and Book VLE of PowerISA. The compiler SHALL NOT generate an instruction that the e200z425n3 does not implement, including a non-VLE Book E encoding, an SPE instruction, a floating-point register instruction, a vector instruction, a double-precision embedded floating-point instruction and a time base access.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Every instruction word in every executable section of the MPC5743R qualification programs decodes as a VLE instruction that MPC5746RRM lists as implemented.
+<<<
+
+[REQUIREMENT]
+UID: SSS048
+TITLE: One selected device does not change another
+STATEMENT: >>>
+Selecting one supported device SHALL NOT change the instructions, registers or features selected for another supported device. An image built for a device SHALL contain only instructions that the reference manual of that device lists as implemented by its main application core.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The feature set and the accepted instruction set reported for the e200z4251n3 are unchanged when the e200z425n3 is also present, and each image decodes entirely within its own manual's implemented set.
+<<<
+
+[REQUIREMENT]
+UID: SSS049
+TITLE: Shared behaviour of the two devices
+STATEMENT: >>>
+A requirement of this specification that states behaviour for the MPC5744P SHALL apply to a program built for the MPC5743R, except the choice of processor, the reference manual, the implemented-instruction list and the boot header. Those four for the MPC5743R are the e200z425n3, MPC5746RRM, the list MPC5746RRM gives for that core, and the boot header MPC5746RRM specifies.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The traceability matrix maps each MPC5744P behaviour requirement, other than those four subjects, to the MPC5743R, and the four subjects cite SSS045, SSS046 and the MPC5743R boot-header requirement.
+<<<
+
+[REQUIREMENT]
+UID: SSS050
+TITLE: A shared definition only when the manuals agree
+STATEMENT: >>>
+Where MPC5744PRM and MPC5746RRM specify the same mnemonic, encoding, operands and effects for an instruction or a register, one definition SHALL satisfy both devices and SHALL cite both documents and the locations they use. Where the documents differ, the software SHALL provide the definition each document specifies and SHALL select that definition from the processor in use.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Each shared definition cites both sources; each definition that cites only one source is selected only for that source's processor.
+<<<
+
+[REQUIREMENT]
+UID: SSS051
+TITLE: MPC5743R runs without an operating system
+STATEMENT: >>>
+Code produced for the MPC5743R SHALL execute on the MPC5743R without an operating system.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The MPC5743R qualification programs run on MPC5743R hardware started from reset.
+<<<
+
+[REQUIREMENT]
+UID: SSS052
+TITLE: Self-contained toolchain for the MPC5743R
+STATEMENT: >>>
+The toolchain SHALL compile, assemble and link a complete program for the MPC5743R using only its own components, with no dependency on any other compiler, assembler, linker or compiler support library.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: A complete MPC5743R program is built on a host on which no other cross toolchain is installed.
+<<<
+
+[REQUIREMENT]
+UID: SSS053
+TITLE: Adding the MPC5743R does not change other targets
+STATEMENT: >>>
+The addition of the MPC5743R target SHALL NOT change the behaviour of the toolchain for the MPC5744P or for any target of the baseline LLVM release.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The MPC5744P qualification results and the baseline regression results are unchanged by the presence of the MPC5743R target.
+<<<
+
+[REQUIREMENT]
+UID: SSS054
+TITLE: Unpublished encodings are not implemented
+STATEMENT: >>>
+An instruction that a supported device's reference manual lists as implemented, and for which no applicable document publishes an encoding, SHALL NOT be defined, assembled, disassembled or generated. This includes the Lightweight Signal Processing instructions of the e200z4251n3 and of the e200z425n3. Those instructions SHALL be added only by a later requirement that cites a document which publishes their encodings.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: No LSP mnemonic is accepted by the assembler or emitted by the compiler for either processor, and the disassembler does not print an LSP mnemonic for either processor.
 <<<
 
 [[/SECTION]]
@@ -634,7 +757,7 @@ TITLE: 4 Qualification provisions
 
 [TEXT]
 STATEMENT: >>>
-Each requirement names its qualification method in its comment: Test (T), Demonstration (D), Analysis (A) or Inspection (I), as defined in MIL-STD-498. Tests that execute generated code run on MPC5744P hardware or on an instruction set simulator whose behaviour has been validated against the hardware.
+Each requirement names its qualification method in its comment: Test (T), Demonstration (D), Analysis (A) or Inspection (I), as defined in MIL-STD-498. Tests that execute generated code run on the hardware of the device under test, or on an instruction set simulator whose behaviour has been validated against that hardware.
 <<<
 
 [[/SECTION]]
@@ -657,7 +780,7 @@ TITLE: 6.1 Instructions without a published encoding
 
 [TEXT]
 STATEMENT: >>>
-MPC5744PRM states that the e200z4251n3 implements the Lightweight Signal Processing (LSP) extension. None of the applicable documents publishes the encodings of the LSP instructions. LSP instructions are therefore outside this baseline: the toolchain does not define them and the compiler does not generate them. If the acquirer supplies a document that defines the encodings, a successor requirement will add them.
+MPC5744PRM states that the e200z4251n3 implements the Lightweight Signal Processing (LSP) extension, and AN4658 states that the e200z425n3 of the MPC5743R implements it as well. None of the applicable documents publishes the encodings of the LSP instructions. SSS054 excludes them until a later requirement cites a document that publishes the encodings.
 <<<
 
 [[/SECTION]]

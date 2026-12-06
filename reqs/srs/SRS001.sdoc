@@ -1,7 +1,7 @@
 [DOCUMENT]
-TITLE: MPC5744P LLVM Toolchain: Software Requirements Specification
-VERSION: 1.0
-DATE: 2026-12-04
+TITLE: MPC5744P and MPC5743R LLVM Toolchain: Software Requirements Specification
+VERSION: 1.1
+DATE: 2026-12-05
 OPTIONS:
   ENABLE_MID: False
 
@@ -13,7 +13,7 @@ TITLE: 1.1 Identification
 
 [TEXT]
 STATEMENT: >>>
-This Software Requirements Specification applies to the software of the MPC5744P LLVM toolchain: the changes and additions to the LLVM compiler infrastructure that are needed to add the e200z4251n3 core of the NXP MPC5744P, and its Variable-Length Encoding (VLE) instruction set, as a target.
+This Software Requirements Specification applies to the software of the LLVM toolchain for the NXP MPC5744P and MPC5743R: the changes and additions to the LLVM compiler infrastructure that add the e200z4251n3 core of the MPC5744P and the e200z425n3 core of the MPC5743R, and the Variable-Length Encoding (VLE) instruction set of each, as targets. Further devices are added only as SSS044 requires.
 <<<
 
 [[/SECTION]]
@@ -45,7 +45,7 @@ TITLE: 2 Referenced documents
 
 [TEXT]
 STATEMENT: >>>
-The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, MPC5746RRM, AN5234, AN4658, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
 <<<
 
 [[/SECTION]]
@@ -222,6 +222,157 @@ Qualification method: Analysis. Acceptance: The model cites its source for each 
 RELATIONS:
 - TYPE: Parent
   VALUE: SSS015
+
+[REQUIREMENT]
+UID: SRS180
+TITLE: MPC5743R processor model
+STATEMENT: >>>
+The software SHALL define a processor model for the e200z425n3 core of the MPC5743R, distinct from the e200z4251n3 model.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The processor name of the IRS is accepted, appears in the list of supported processors, and is reported as a different processor from the e200z4251n3.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS045
+
+[REQUIREMENT]
+UID: SRS181
+TITLE: Features implied by the MPC5743R
+STATEMENT: >>>
+Selecting the e200z425n3 processor SHALL enable exactly the features that MPC5746RRM documents for that core and SHALL disable every other feature of the architecture.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The feature set reported for the processor equals the set documented for the core.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS046
+- TYPE: Parent
+  VALUE: SSS047
+
+[REQUIREMENT]
+UID: SRS182
+TITLE: Contradictory MPC5743R features are rejected
+STATEMENT: >>>
+The software SHALL report an error when a feature that the e200z425n3 core does not have is enabled together with that processor, or when VLE is disabled for it.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Enabling a floating-point register, vector, 64-bit, SPE or double-precision embedded floating-point feature, or disabling VLE, with the processor gives an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS047
+
+[REQUIREMENT]
+UID: SRS183
+TITLE: Instructions absent from the MPC5743R are unavailable
+STATEMENT: >>>
+For the e200z425n3 processor the software SHALL NOT make available any instruction that MPC5746RRM does not list as implemented by the core, and SHALL NOT make available an instruction excluded by SSS054.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each such instruction is rejected by the assembler and is not decoded by the disassembler when the processor is selected, and the compiler does not emit it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS047
+- TYPE: Parent
+  VALUE: SSS054
+
+[REQUIREMENT]
+UID: SRS184
+TITLE: Definitions cite the manual of each device
+STATEMENT: >>>
+The software SHALL cite, on each instruction and register definition, the document and location that specify it. A definition used for both the e200z4251n3 and the e200z425n3 SHALL cite MPC5744PRM and MPC5746RRM and SHALL be used for both only when SSS050 allows one definition. A definition on which the two manuals differ SHALL be selected only for the processor whose manual specifies it.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: Every definition cites its source, and a differing definition is unreachable from the other processor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS050
+
+[REQUIREMENT]
+UID: SRS185
+TITLE: MPC5743R cost model
+STATEMENT: >>>
+The software SHALL provide the optimiser with a cost model of the e200z425n3 pipeline taken from the timing data in MPC5746RRM, or from e200z4RM where MPC5746RRM defers the core timing to that manual. The correctness of generated code SHALL NOT depend on that model.
+<<<
+COMMENT: >>>
+Qualification method: Analysis. Acceptance: The model cites its source for each value; the executable tests pass with the model removed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS015
+- TYPE: Parent
+  VALUE: SSS049
+
+[REQUIREMENT]
+UID: SRS186
+TITLE: Per-function selection of the MPC5743R
+STATEMENT: >>>
+The code generator SHALL honour an e200z425n3 processor recorded on a function, including when that function is combined at link time with functions recorded as e200z4251n3, and SHALL generate for each function only instructions that the reference manual of its recorded processor lists as implemented.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A link-time optimised program with both processors recorded generates, in each function, only instructions of that function's processor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS048
+- TYPE: Parent
+  VALUE: SSS015
+
+[REQUIREMENT]
+UID: SRS187
+TITLE: Only named device cores are added
+STATEMENT: >>>
+The software SHALL provide a selectable processor for each main application core that a system requirement names, and SHALL NOT add a processor for any other device. The cores named at this revision are the e200z4251n3 and the e200z425n3.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The processors added beyond the baseline LLVM release are exactly those two cores.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS043
+
+[REQUIREMENT]
+UID: SRS188
+TITLE: An unnamed device is rejected
+STATEMENT: >>>
+The software SHALL report an error and SHALL NOT write an output file when the requested processor names a device that no system requirement names.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: A request for a device name that no requirement names fails with an error and leaves no output file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS044
+
+[REQUIREMENT]
+UID: SRS189
+TITLE: MPC5743R program uses only this toolchain
+STATEMENT: >>>
+The software SHALL compile, assemble and link a complete freestanding program for the e200z425n3 using only components that are installed with this toolchain.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: The program links on a host that has no other cross toolchain installed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS052
+
+[REQUIREMENT]
+UID: SRS190
+TITLE: MPC5743R support leaves other processors unchanged
+STATEMENT: >>>
+With the e200z425n3 processor present, the software SHALL produce, for the e200z4251n3 and for every processor of the baseline LLVM release, the same output that those processors have without the MPC5743R support.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Recorded outputs for the e200z4251n3 and for a baseline processor match the outputs from before the MPC5743R processor was added.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS053
 
 [[/SECTION]]
 

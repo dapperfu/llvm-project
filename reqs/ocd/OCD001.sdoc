@@ -1,7 +1,7 @@
 [DOCUMENT]
-TITLE: MPC5744P LLVM Toolchain: Operational Concept Description
-VERSION: 1.0
-DATE: 2026-12-04
+TITLE: MPC5744P and MPC5743R LLVM Toolchain: Operational Concept Description
+VERSION: 1.1
+DATE: 2026-12-05
 OPTIONS:
   ENABLE_MID: False
 
@@ -13,7 +13,7 @@ TITLE: 1.1 Identification
 
 [TEXT]
 STATEMENT: >>>
-This Operational Concept Description applies to the MPC5744P LLVM toolchain: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure, for the NXP MPC5744P microcontroller.
+This Operational Concept Description applies to the LLVM toolchain for the NXP MPC5744P and MPC5743R microcontrollers: a C and C++ cross-development toolchain, built on the LLVM compiler infrastructure. Further devices are added one at a time when a requirement names them.
 <<<
 
 [[/SECTION]]
@@ -23,7 +23,7 @@ TITLE: 1.2 System overview
 
 [TEXT]
 STATEMENT: >>>
-The MPC5744P is a microcontroller for safety-related automotive and industrial control. Its main core, the e200z4251n3, is a 32-bit big-endian Power Architecture core that executes only the Variable-Length Encoding (VLE) instruction set, a re-encoding of the Book E instruction set in 16-bit and 32-bit instructions. The toolchain lets developers of software for this device compile, assemble, link and inspect their programs with LLVM-based tools.
+The MPC5744P and the MPC5743R are microcontrollers for safety-related automotive and industrial control. The MPC5744P main core, the e200z4251n3, and the MPC5743R main application core, the e200z425n3, are 32-bit big-endian Power Architecture cores that execute only the Variable-Length Encoding (VLE) instruction set, a re-encoding of the Book E instruction set in 16-bit and 32-bit instructions. The toolchain lets developers of software for a supported device compile, assemble, link and inspect their programs with LLVM-based tools. The two cores are selected separately. They are not treated as the same processor.
 <<<
 
 [[/SECTION]]
@@ -45,7 +45,7 @@ TITLE: 2 Referenced documents
 
 [TEXT]
 STATEMENT: >>>
-The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, MPC5746RRM, AN5234, AN4658, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
 <<<
 
 [[/SECTION]]
@@ -68,7 +68,7 @@ TITLE: 3.2 Users
 
 [TEXT]
 STATEMENT: >>>
-The users are embedded software developers who build safety-related applications for the MPC5744P, the integrators who maintain their build systems, and the functional safety engineers who must justify the use of each software tool in the development of safety-related software.
+The users are embedded software developers who build safety-related applications for the MPC5744P or the MPC5743R, the integrators who maintain their build systems, and the functional safety engineers who must justify the use of each software tool in the development of safety-related software.
 <<<
 
 [[/SECTION]]
@@ -93,7 +93,7 @@ TITLE: 4.2 Description of needed changes
 
 [TEXT]
 STATEMENT: >>>
-LLVM needs the e200z4251n3 as a processor: its VLE instruction set in the assembler, disassembler and code generator; the embedded application binary interface in the compiler and linker; a runtime library built for the core; and binary utilities that understand VLE files.
+LLVM needs the e200z4251n3 and the e200z425n3 as processors: the VLE instruction set of each in the assembler, disassembler and code generator; the embedded application binary interface in the compiler and linker; a runtime library built for each core; and binary utilities that understand VLE files. A later device is added the same way, from its own reference manual, and is not supported before that.
 <<<
 
 [[/SECTION]]
@@ -113,7 +113,7 @@ TITLE: 4.4 Changes considered but not included
 
 [TEXT]
 STATEMENT: >>>
-Other e200 cores, the signal processing extension of the core, an operating system port, a C library and a debugger are not part of this system.
+Devices other than the MPC5744P and the MPC5743R are not part of this revision. Each later device is added by its own requirement and is not supported before that requirement exists. The signal processing extension, an operating system port, a C library and a debugger are not part of this system. The MPC5743R lock-step core and its boot-only Core 1 are not processors the user selects.
 <<<
 
 [[/SECTION]]
@@ -128,7 +128,7 @@ TITLE: 5.1 Description
 
 [TEXT]
 STATEMENT: >>>
-The toolchain is a set of command line tools installed on a development host. The user selects the processor once, on the command line or by build configuration. From then on every tool works in VLE: the compiler emits only instructions the core implements, the assembler accepts only such instructions, and the linker refuses to build an image that contains anything else.
+The toolchain is a set of command line tools installed on a development host. The user selects one supported processor, on the command line or by build configuration. From then on every tool works in VLE for that processor: the compiler emits only instructions that processor's reference manual lists as implemented, the assembler accepts only such instructions, and the linker refuses to build an image that contains anything else.
 <<<
 
 [[/SECTION]]
@@ -138,7 +138,7 @@ TITLE: 5.2 Operational environment
 
 [TEXT]
 STATEMENT: >>>
-The tools run on a Linux host, in interactive use and in automated builds. The images run on the MPC5744P without an operating system, started from reset by start-up code that the user supplies.
+The tools run on a Linux host, in interactive use and in automated builds. An image runs on the device it was built for, without an operating system, started from reset by start-up code that the user supplies.
 <<<
 
 [[/SECTION]]
@@ -248,7 +248,7 @@ TITLE: 8.2 Limitations
 
 [TEXT]
 STATEMENT: >>>
-The signal processing extension of the core is not available to programs until its encodings are published to the project. Position-independent code and thread-local storage are not offered, because the embedded ABI excludes them.
+The signal processing extension of either core is not available to programs until a document that publishes its encodings is cited by a requirement. Position-independent code and thread-local storage are not offered, because the embedded ABI excludes them. Code built for one device is not a substitute for code built for the other.
 <<<
 
 [[/SECTION]]

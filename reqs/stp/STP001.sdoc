@@ -1,7 +1,7 @@
 [DOCUMENT]
-TITLE: MPC5744P LLVM Toolchain: Software Test Plan
-VERSION: 1.0
-DATE: 2026-12-04
+TITLE: MPC5744P and MPC5743R LLVM Toolchain: Software Test Plan
+VERSION: 1.1
+DATE: 2026-12-05
 OPTIONS:
   ENABLE_MID: False
 
@@ -13,7 +13,7 @@ TITLE: 1.1 Identification
 
 [TEXT]
 STATEMENT: >>>
-This Software Test Plan applies to the qualification testing of the MPC5744P LLVM toolchain software against its Software Requirements Specification and Interface Requirements Specification.
+This Software Test Plan applies to the qualification testing of the LLVM toolchain software for the NXP MPC5744P and MPC5743R against its Software Requirements Specification and Interface Requirements Specification.
 <<<
 
 [[/SECTION]]
@@ -23,7 +23,7 @@ TITLE: 1.2 System overview
 
 [TEXT]
 STATEMENT: >>>
-The software adds the e200z4251n3 core of the NXP MPC5744P, and its Variable-Length Encoding instruction set, to the LLVM compiler infrastructure.
+The software adds the e200z4251n3 core of the NXP MPC5744P and the e200z425n3 core of the NXP MPC5743R, and the Variable-Length Encoding instruction set of each, to the LLVM compiler infrastructure. Further devices are added only as SSS044 requires.
 <<<
 
 [[/SECTION]]
@@ -45,7 +45,7 @@ TITLE: 2 Referenced documents
 
 [TEXT]
 STATEMENT: >>>
-The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, MPC5746RRM, AN5234, AN4658, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
 <<<
 
 [[/SECTION]]
@@ -95,6 +95,34 @@ Qualification method: Test. Acceptance: Each instruction outside the documented 
 RELATIONS:
 - TYPE: Parent
   VALUE: SSS005
+
+[REQUIREMENT]
+UID: STP019
+TITLE: MPC5743R target test environment
+STATEMENT: >>>
+Tests that execute code generated for the MPC5743R SHALL run on MPC5743R hardware, or on an instruction set simulator for which a recorded comparison against that hardware covers every instruction that the tests execute.
+<<<
+COMMENT: >>>
+Qualification method: Inspection. Acceptance: The test report names the platform of each executed MPC5743R test and, for a simulator, the comparison record against MPC5743R hardware.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS051
+
+[REQUIREMENT]
+UID: STP020
+TITLE: MPC5743R simulator rejects unimplemented instructions
+STATEMENT: >>>
+A simulator used for MPC5743R testing SHALL stop with a failure on any instruction that MPC5746RRM does not list as implemented by the e200z425n3, and on any instruction excluded by SSS054.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Each such instruction stops the simulator.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS047
+- TYPE: Parent
+  VALUE: SSS054
 
 [[/SECTION]]
 

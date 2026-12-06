@@ -1,7 +1,7 @@
 [DOCUMENT]
-TITLE: MPC5744P LLVM Toolchain: Interface Requirements Specification
-VERSION: 1.0
-DATE: 2026-12-04
+TITLE: MPC5744P and MPC5743R LLVM Toolchain: Interface Requirements Specification
+VERSION: 1.1
+DATE: 2026-12-05
 OPTIONS:
   ENABLE_MID: False
 
@@ -13,7 +13,7 @@ TITLE: 1.1 Identification
 
 [TEXT]
 STATEMENT: >>>
-This Interface Requirements Specification applies to the external interfaces of the MPC5744P LLVM toolchain software.
+This Interface Requirements Specification applies to the external interfaces of the LLVM toolchain software for the NXP MPC5744P and MPC5743R.
 <<<
 
 [[/SECTION]]
@@ -23,7 +23,7 @@ TITLE: 1.2 System overview
 
 [TEXT]
 STATEMENT: >>>
-The toolchain translates C, C++ and assembly language source into executable images for the e200z4251n3 core of the NXP MPC5744P, which executes only the Variable-Length Encoding (VLE) instruction set. Its interfaces are those through which users, build systems, other tools, debuggers and the processor itself meet its inputs and outputs.
+The toolchain translates C, C++ and assembly language source into executable images for the e200z4251n3 core of the NXP MPC5744P and the e200z425n3 core of the NXP MPC5743R. Both cores execute only the Variable-Length Encoding (VLE) instruction set. Its interfaces are those through which users, build systems, other tools, debuggers and the processor itself meet its inputs and outputs. Further devices are added only as SSS044 requires.
 <<<
 
 [[/SECTION]]
@@ -45,7 +45,7 @@ TITLE: 2 Referenced documents
 
 [TEXT]
 STATEMENT: >>>
-The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
+The applicable documents are those listed in section 2 of the System/Subsystem Specification. They are cited here by the same short names: MPC5744PRM, MPC5746RRM, AN5234, AN4658, e200z4RM, VLEPEM, VLEPIM, EREF, PowerISA, PPCEABI, PPC32ABI-EMB, SVR4ABI-PPC, ELF, DWARF, ISO/IEC 9899, ISO/IEC 14882, IEC 60559, ISO 26262-8, IEC 61508-3, MIL-STD-498 and the LLVM Project documentation.
 <<<
 
 [[/SECTION]]
@@ -241,6 +241,47 @@ Qualification method: Test. Acceptance: Each tool prints the release identificat
 RELATIONS:
 - TYPE: Parent
   VALUE: SRS157
+
+[REQUIREMENT]
+UID: IRS047
+TITLE: MPC5743R processor option
+STATEMENT: >>>
+The compiler driver SHALL select the e200z425n3 processor for the option ``-mcpu=e200z425n3`` and for the alias ``-mcpu=mpc5743r``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: Both spellings select the e200z425n3 and produce the same output, which differs in processor identity from ``-mcpu=e200z4251n3``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS180
+
+[REQUIREMENT]
+UID: IRS048
+TITLE: VLE option for the MPC5743R
+STATEMENT: >>>
+The compiler driver SHALL accept ``-mvle`` when the processor is the e200z425n3, and SHALL report an error for ``-mno-vle`` with that processor.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: ``-mvle`` is accepted with no change of output for the processor; ``-mno-vle`` is rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS182
+
+[REQUIREMENT]
+UID: IRS049
+TITLE: Predefined macros for the MPC5743R
+STATEMENT: >>>
+For the e200z425n3 processor the compiler SHALL predefine ``__powerpc__``, ``__PPC__``, ``__BIG_ENDIAN__``, ``__ELF__``, ``__VLE__`` and ``__NO_FPRS__``; SHALL predefine ``_SOFT_FLOAT`` only with all-software floating point; and SHALL NOT predefine ``__powerpc64__``, ``__ALTIVEC__`` or ``__SPE__``.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The macro dump for each floating-point option equals the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS180
+- TYPE: Parent
+  VALUE: SSS049
 
 [[/SECTION]]
 
@@ -694,6 +735,21 @@ RELATIONS:
   VALUE: SSS021
 
 [REQUIREMENT]
+UID: IRS050
+TITLE: MPC5743R boot header
+STATEMENT: >>>
+It SHALL be possible, with a linker script and source attributes alone, to place the boot header that MPC5746RRM specifies for the MPC5743R at the flash address that manual requires, followed by the address of the entry point. The header SHALL be the one that selects Core 0 as the application core, as AN5234 requires, and SHALL NOT be the MPC5744P boot header.
+<<<
+COMMENT: >>>
+Qualification method: Demonstration. Acceptance: An image built this way starts on MPC5743R hardware from reset, and the header bytes match the layout in MPC5746RRM.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS045
+- TYPE: Parent
+  VALUE: SSS051
+
+[REQUIREMENT]
 UID: IRS041
 TITLE: Image formats
 STATEMENT: >>>
@@ -740,6 +796,21 @@ RELATIONS:
   VALUE: SRS026
 - TYPE: Parent
   VALUE: SRS134
+
+[REQUIREMENT]
+UID: IRS051
+TITLE: Executable on the MPC5743R core
+STATEMENT: >>>
+Every instruction in an image built for the e200z425n3 SHALL be one that MPC5746RRM lists as implemented by that core, in VLE encoding, and SHALL NOT be an instruction excluded by SSS054.
+<<<
+COMMENT: >>>
+Qualification method: Test. Acceptance: The MPC5743R qualification images decode completely within that set and run on the hardware.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS183
+- TYPE: Parent
+  VALUE: SSS047
 
 [REQUIREMENT]
 UID: IRS044
