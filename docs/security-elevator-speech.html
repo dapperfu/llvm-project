@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e200 // LLVM for the Security Crowd</title>
+<meta name="description" content="Security elevator speech: why an open LLVM toolchain for e200 and VLE belongs in the hands of defenders and researchers.">
+<style>
+  :root {
+    --bg: #0a0d0b;
+    --panel: #101613;
+    --ink: #bfe8c4;
+    --muted: #6f8f77;
+    --green: #39ff88;
+    --amber: #ffb000;
+    --cyan: #39d0ff;
+    --magenta: #ff4fd8;
+    --rule: #1f2b23;
+    --bar: #050706;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse at top, rgba(57,255,136,0.06), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  a { color: var(--cyan); text-decoration: none; border-bottom: 1px dotted var(--cyan); }
+  a:hover { color: var(--green); border-color: var(--green); }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bar); border-bottom: 1px solid var(--rule);
+    display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center;
+    padding: 10px 16px;
+  }
+  .topbar .brand { color: var(--green); margin-right: auto; font-weight: 700; }
+  .topbar a { border: 0; padding: 3px 8px; color: var(--ink); }
+  .topbar a:hover { color: var(--green); background: rgba(57,255,136,0.08); }
+  .topbar a[aria-current="page"] { color: var(--bar); background: var(--green); }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 16px 56px; }
+  .banner {
+    border: 1px solid var(--green); padding: 14px 16px; margin: 6px 0 18px;
+    box-shadow: 0 0 18px rgba(57,255,136,0.12) inset;
+    white-space: pre; overflow-x: auto; color: var(--green); font-size: 13px; line-height: 1.25;
+  }
+  .prompt { color: var(--green); }
+  .prompt::before { content: "$ "; color: var(--amber); }
+  h1 { font-size: 22px; color: var(--green); margin: 0 0 4px; letter-spacing: 0.02em; }
+  h2 { font-size: 16px; color: var(--amber); margin: 30px 0 10px; text-transform: lowercase; }
+  h2::before { content: "# "; color: var(--muted); }
+  .tagline { color: var(--muted); margin: 0 0 16px; }
+  .pitch {
+    border-left: 3px solid var(--magenta); background: var(--panel);
+    padding: 14px 16px; margin: 14px 0; font-size: 15px;
+  }
+  .pitch strong { color: var(--magenta); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); padding: 12px 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; color: var(--cyan); }
+  .card p, .card li { font-size: 14px; }
+  .card ul { margin: 4px 0 0; padding-left: 18px; }
+  .flag { display: inline-block; border: 1px solid; padding: 0 6px; font-size: 12px; margin-right: 4px; }
+  .flag.def { color: var(--green); border-color: var(--green); }
+  .flag.res { color: var(--cyan); border-color: var(--cyan); }
+  .flag.both { color: var(--amber); border-color: var(--amber); }
+  .flag.warn { color: var(--magenta); border-color: var(--magenta); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 13.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--rule); }
+  th { color: var(--amber); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  td.tool { color: var(--green); white-space: nowrap; }
+  .score td:first-child { color: var(--muted); width: 36px; }
+  ul.log { list-style: none; padding: 0; margin: 0; }
+  ul.log li { padding: 4px 0 4px 14px; position: relative; }
+  ul.log li::before { content: ">"; position: absolute; left: 0; color: var(--green); }
+  .ask { border: 1px dashed var(--amber); padding: 12px 14px; margin-top: 14px; }
+  .ask b { color: var(--amber); }
+  .disclaimer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 12px; }
+  .sources { font-size: 13px; color: var(--muted); }
+  .sources li { margin-bottom: 3px; }
+  .blink { animation: blink 1.1s steps(1) infinite; color: var(--green); }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 19px; }
+    main { padding: 16px 14px 44px; }
+    .banner { font-size: 10px; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--rule); padding: 6px 0; }
+    td { border: 0; padding: 2px 0; }
+    td.tool { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Project pages">
+  <span class="brand">llvm-project // e200 · vle</span>
+  <a href="elevator-speech.html">Elevator speech</a>
+  <a href="security-elevator-speech.html" aria-current="page">Security speech</a>
+  <a href="requirements_html/html/index.html">Requirements</a>
+</nav>
+
+<main>
+
+<pre class="banner" aria-hidden="true">
++------------------------------------------------------------+
+|  LLVM // e200 // VLE                                       |
+|  clean-room backend · open tools · no vendor black box     |
+|  status: BUILDING        mode: defensive, reproducible     |
++------------------------------------------------------------+
+</pre>
+
+<h1>Your ECU has a compiler you cannot read.</h1>
+<p class="tagline">Security elevator speech · for defenders, researchers, fuzzers, and anyone who has ever dumped flash and wondered what the toolchain did to it.</p>
+
+<section class="pitch" aria-label="Elevator speech">
+  <p><strong>30 seconds:</strong> e200 cores run in cars, gateways and safety controllers. Their VLE instruction set is shipped with a vendor compiler built on an old GCC line and little public evidence. We are building an open, clean-room LLVM backend for VLE. The whole LLVM stack gives defenders and researchers sanitizers, fuzzing, static analysis, debugger, binary inspection and reproducible builds on the same code, and every encoding is traced to a reference manual.</p>
+</section>
+
+<h2>whoami</h2>
+<p>The audience here has spent years on the host side of LLVM: libFuzzer, ASan, UBSan, clang-tidy, lldb, llvm-objdump. Embedded targets have been a second-class citizen, with vendor toolchains that nobody can audit. That gap is where bugs live, and it is where an open toolchain changes the economics.</p>
+
+<h2>cat problem.txt</h2>
+<ul class="log">
+  <li>Automotive and industrial e200 firmware is mostly closed. You get a binary, a vendor compiler you cannot audit, and no source-level story for what the optimizer did.</li>
+  <li>Defensive teams cannot build hardened images reproducibly on the same toolchain they use to test. Flags drift between the vendor build and the lab build.</li>
+  <li>Researchers analysing e200 ECUs need a disassembler, an assembler and debug info that understand VLE. Today they reverse-engineer the encoding by hand.</li>
+  <li>Hardware fault-injection and bootloader work is published regularly (see sources). Better defensive builds and faster analysis tooling raise the cost on both sides, and that cost belongs to the defenders.</li>
+</ul>
+
+<h2>ls /usr/llvm/bin --security</h2>
+<p>Every tool below is upstream LLVM or LLVM-adjacent and licensed Apache 2.0 with LLVM exceptions. Target support is noted. VLE-specific pieces are in development in this project.</p>
+<table>
+  <thead><tr><th>Tool</th><th>Why the security crowd cares</th><th>Audience</th></tr></thead>
+  <tbody>
+    <tr><td class="tool">clang</td><td>Reproducible, inspectable compiler for the target. Warnings become errors with <code>-Wall -Wextra -Werror</code>. Hardening options (<code>-fstack-protector-strong</code>, <code>-ftrivial-auto-var-init=zero</code>) are where the target supports them.</td><td><span class="flag both">both</span></td></tr>
+    <tr><td class="tool">UBSan trap mode</td><td><code>-fsanitize=undefined -fsanitize-trap=undefined</code> turns overflow, bad shifts and invalid casts into traps on bare metal, with no runtime library to trust.</td><td><span class="flag def">defend</span></td></tr>
+    <tr><td class="tool">ASan, MSan, UBSan (host)</td><td>Memory and undefined-behaviour bugs in the parsers, signal handlers and tooling that touch firmware on the host.</td><td><span class="flag res">research</span></td></tr>
+    <tr><td class="tool">libFuzzer (compiler-rt)</td><td>Coverage-guided fuzzing of host-side firmware parsers, bootloader image checks and protocol stacks, built with the same compiler as the target code.</td><td><span class="flag res">research</span></td></tr>
+    <tr><td class="tool">llvm-cov, llvm-profdata, -fcoverage-mcdc</td><td>Coverage feedback for fuzzing and MC/DC evidence for defensive test campaigns. On-target profiling needs a dump hook.</td><td><span class="flag both">both</span></td></tr>
+    <tr><td class="tool">clang-tidy, Clang Static Analyzer</td><td>Path-sensitive and rule-based checks for null dereference, bad divisions, leaks and bugprone patterns, run on every change.</td><td><span class="flag def">defend</span></td></tr>
+    <tr><td class="tool">llvm-mc</td><td>Assembler and disassembler. The PowerPC disassembler lets researchers decode firmware. VLE decoding is in progress here.</td><td><span class="flag res">research</span></td></tr>
+    <tr><td class="tool">llvm-objdump, llvm-readelf, llvm-nm, llvm-size, llvm-dwarfdump, llvm-symbolizer</td><td>Triage of released images: sections, the VLE section flag, symbols, debug info and crash addresses, with the same tools on every platform.</td><td><span class="flag both">both</span></td></tr>
+    <tr><td class="tool">lldb</td><td>Scriptable debugger with a remote stub for on-target sessions. The project's preferred debugger.</td><td><span class="flag both">both</span></td></tr>
+    <tr><td class="tool">lld</td><td>Deterministic links with explicit memory maps, so an image can be rebuilt bit for bit from source.</td><td><span class="flag def">defend</span></td></tr>
+    <tr><td class="tool">llvm-ar, llvm-strip, llvm-objcopy</td><td>Build hygiene: archive, strip and convert images without GNU binutils in the release path.</td><td><span class="flag def">defend</span></td></tr>
+    <tr><td class="tool">compiler-rt builtins</td><td>Target helper routines without a GCC runtime, so the code you audit is the code that ships.</td><td><span class="flag def">defend</span></td></tr>
+    <tr><td class="tool">one toolchain, host and target</td><td>Same front end, IR and diagnostics for the fuzz harness and the ECU image. Bugs found on the host are reproducible on the target build.</td><td><span class="flag both">both</span></td></tr>
+  </tbody>
+</table>
+
+<h2>cat production.txt</h2>
+<p>Where e200-class parts are deployed today, with the strength of each claim. A claim is "confirmed" only where a current distributor, vendor or peer-reviewed source states it. Nothing here names a specific vehicle without a source.</p>
+<div class="grid">
+  <div class="card">
+    <h3>ST SPC58 C-line <span class="flag def">active, automotive grade</span></h3>
+    <ul>
+      <li>Dual e200z4 cores with VLE, up to 2 × 180 MHz</li>
+      <li>Ethernet, CAN FD and a hardware security module</li>
+      <li>Listed as active and automotive grade at distributors (confirmed listing)</li>
+      <li>Target: body, gateway and security-relevant domains (ST brochure, about 7 years old)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>NXP MPC5777C <span class="flag both">listed applications</span></h3>
+    <ul>
+      <li>Two e200z7 cores, up to 300 MHz, 8 MB flash, 512 kB SRAM</li>
+      <li>NXP lists battery management, EV traction inverters, HVAC and motorcycle ECUs</li>
+      <li>Secure boot and component-replacement detection in NXP's own material</li>
+      <li>No named vehicle teardown found</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>NXP MPC5744P <span class="flag both">in market, vehicle not named</span></h3>
+    <ul>
+      <li>Two e200z4 cores in delayed lockstep, up to 200 MHz; the e200z4 cores run VLE only</li>
+      <li>NXP targets electric power steering, braking and stability, radar and safety domains at ASIL D</li>
+      <li>Development kits DEVKIT-MPC5744P and EK-MPC5744P for ECU design</li>
+      <li>No production vehicle named in sources we could verify</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>MPC5748G gateway <span class="flag warn">researched in production</span></h3>
+    <ul>
+      <li>Published fault-injection research (ESCAR 2023) against a gateway ECU in a production vehicle</li>
+      <li>The same work discusses JTAG lock and boot-path behaviour on MPC57xx-class parts</li>
+      <li>Tool-vendor compatibility lists name several car makes using SPC5748G-family parts. That is not a teardown.</li>
+    </ul>
+  </div>
+</div>
+<p><span class="flag warn">not used here</span> A dual-core domain-controller product from a Shenzhen supplier appeared in one search. We could not verify it, so it is excluded.</p>
+
+<h2>what this page is not</h2>
+<p>This page does not describe attacks, does not give fault-injection parameters and does not explain how to defeat lock or boot protections. Those are covered by the cited research, and the cited research is the right place to read them. The point of this project is the defensive side: to make images that resist those attacks, to test them under fault and fuzz campaigns, and to publish the tools so that the people who find problems can prove them in an open toolchain.</p>
+
+<h2>what we want from you</h2>
+<div class="ask">
+  <ul class="log">
+    <li><b>Break the VLE backend.</b> Fuzz the assembler and disassembler against the requirements, and report where encodings disagree with the manuals.</li>
+    <li><b>Review the requirements.</b> The <a href="requirements_html/html/index.html">requirements index</a> is open. Missing security requirements are the most useful feedback.</li>
+    <li><b>Set a disclosure policy.</b> Tell us how findings in the toolchain or the reference images should reach maintainers.</li>
+    <li><b>Lend hardware or a lab.</b> On-target fault-injection tests against our own builds, under an authorized test plan.</li>
+  </ul>
+</div>
+
+<h2>status</h2>
+<ul class="log">
+  <li>Clean-room VLE and e200 work from reference manuals. Each encoding is cited to a manual section.</li>
+  <li>Measured on the DEVKIT-MPC5744P image at <code>-Os</code>: 22,016 bytes LLVM, 21,240 bytes NXP GNU (2026-12-03). Not at parity.</li>
+  <li>No compliance claim. No tool qualification evidence yet. No independent assessment yet.</li>
+</ul>
+
+<p class="disclaimer">Not a statement of compliance with IEC 61508, ISO 26262 or any security standard. Compliance and qualification come from verification, validation and independent assessment, not from the compiler. Sources are listed below; claims that could not be confirmed are marked as such.</p>
+
+<p class="sources"><strong>Sources</strong></p>
+<ul class="sources">
+  <li><a href="https://www.fierceelectronics.com/components/freescale-reaches-powertrain-milestone">Freescale powertrain milestone: Power Architecture MCU shipments</a></li>
+  <li><a href="https://www.st.com/resource/en/brochure/brspc58c.pdf">ST SPC58 C-line brochure (dual e200z4, HSM, ASIL-B)</a></li>
+  <li><a href="https://www.digikey.com/en/products/detail/stmicroelectronics/SPC58EC80E7QMC1X/18086011">DigiKey listing, SPC58EC80E7QMC1X (active, automotive)</a></li>
+  <li><a href="https://nxp.com/products/processors-and-microcontrollers/power-architecture-processors/mpc5xxx-55xx-32-bit-mcus/ultra-reliable-mpc5777c-mcu-for-automotive-and-industrial-engine-management:MPC5777C">NXP MPC5777C product page (applications, cores)</a></li>
+  <li><a href="https://www.nxp.com/docs/en/data-sheet/MPC5744P.pdf">NXP MPC5744P datasheet (delayed lockstep, e200z4)</a></li>
+  <li><a href="https://www.nxp.com/docs/en/product-brief/MPC5744PPB.pdf">NXP MPC5744P product brief (ASIL D targets)</a></li>
+  <li><a href="https://www.nxp.com/docs/en/application-note/AN4802.pdf">NXP AN4802, MPC57xx e200z core differences</a></li>
+  <li><a href="https://eprint.iacr.org/2020/937.pdf">Reliability of EMFI for in-situ automotive ECU attacks (2020)</a></li>
+  <li><a href="https://hss-opus.ub.ruhr-uni-bochum.de/opus4/frontdoor/deliver/index/docId/10381/file/2_escar_Europe_2023_paper_9378.pdf">Fuzzy fault injection attacks against secure automotive bootloaders (ESCAR Europe 2023)</a></li>
+  <li><a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">Clang UndefinedBehaviorSanitizer</a> · <a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a> · <a href="https://clang.llvm.org/docs/SourceBasedCodeCoverage.html">Clang source-based coverage</a></li>
+</ul>
+
+<p><a href="elevator-speech.html">Elevator speech (engineering)</a> · <a href="requirements_html/html/index.html">Requirements index</a> · <a href="https://github.com/dapperfu/llvm-project">Source repository</a> <span class="blink">_</span></p>
+
+</main>
+</body>
+</html>

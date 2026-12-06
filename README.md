@@ -4,7 +4,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8273/badge)](https://www.bestpractices.dev/projects/8273)
 [![libc++](https://github.com/llvm/llvm-project/actions/workflows/libcxx-pr-conformance-tests.yaml/badge.svg?branch=main&event=schedule)](https://github.com/llvm/llvm-project/actions/workflows/libcxx-pr-conformance-tests.yaml?query=event%3Aschedule)
 
-**Project pages:** [Elevator Speech](https://dapperfu.github.io/llvm-project/elevator-speech.html) · [Requirements](https://dapperfu.github.io/llvm-project/requirements_html/html/index.html)
+**Project pages:** [Elevator Speech](https://dapperfu.github.io/llvm-project/elevator-speech.html) · [Security Elevator Speech](https://dapperfu.github.io/llvm-project/security-elevator-speech.html) · [Requirements](https://dapperfu.github.io/llvm-project/requirements_html/html/index.html)
 
 Welcome to the LLVM project!
 

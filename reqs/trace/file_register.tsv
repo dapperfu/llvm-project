@@ -292,3 +292,4 @@ clang/lib/Driver/ToolChains/CommonArgs.cpp	required	IRS036	Defaults to DWARF 4 f
 clang/test/Driver/ppc-e200-dwarf-version.c	required	IRS036	Checks the default DWARF version for the e200z4251n3 and that options override it.	
 llvm/test/MC/PowerPC/vle/req-dwarf-granularity.s	required	SRS149	Checks the 2-byte DWARF granularity on 32-bit EABI and 4 on other triples.	
 llvm/test/MC/PowerPC/vle/Inputs/req-dwarf-granularity-booke.s	build-dependency	SRS149	Input of req-dwarf-granularity.s; a fixture carries no link comment.	
+docs/security-elevator-speech.html	document	SSS040	Security overview page linked from README.md and docs/elevator-speech.html.	Kept by the user's decision of 2026-12-06 to merge powerpc-unknown-eabi into this branch; no requirement asks for this content.
