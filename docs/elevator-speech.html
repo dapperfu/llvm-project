@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open LLVM Path for e200 and VLE</title>
+<meta name="description" content="Elevator speech: why an open, verifiable LLVM toolchain for Power Architecture e200 cores and VLE is needed for functional-safety work.">
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --panel: #ffffff;
+    --ink: #1c2330;
+    --muted: #5a6475;
+    --accent: #0b6e8a;
+    --accent-2: #b4441f;
+    --rule: #d9dee7;
+    --bar: #14202e;
+    --bar-ink: #e9eef5;
+    --good: #1e7a45;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141b;
+      --panel: #171e28;
+      --ink: #e6ebf2;
+      --muted: #9aa6b8;
+      --accent: #5fc3dd;
+      --accent-2: #f08a5d;
+      --rule: #2a3442;
+      --bar: #0a0f15;
+      --bar-ink: #e6ebf2;
+      --good: #6fd399;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141b;
+    --panel: #171e28;
+    --ink: #e6ebf2;
+    --muted: #9aa6b8;
+    --accent: #5fc3dd;
+    --accent-2: #f08a5d;
+    --rule: #2a3442;
+    --bar: #0a0f15;
+    --bar-ink: #e6ebf2;
+    --good: #6fd399;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bar); color: var(--bar-ink);
+    display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center;
+    padding: 10px 16px;
+  }
+  .topbar strong { margin-right: auto; font-size: 15px; }
+  .topbar a {
+    color: var(--bar-ink); text-decoration: none; font-size: 14px;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .topbar a:hover, .topbar a:focus { background: rgba(255,255,255,0.12); }
+  .topbar a[aria-current="page"] { background: var(--accent); color: #fff; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 6px; }
+  h2 { font-size: 19px; margin: 28px 0 8px; color: var(--accent); letter-spacing: 0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .pitch {
+    background: var(--panel); border: 1px solid var(--rule);
+    border-left: 5px solid var(--accent-2); border-radius: 8px;
+    padding: 16px 18px; margin: 16px 0 8px;
+  }
+  .pitch p { margin: 0; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p, .card li { font-size: 15px; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .stat { font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat-label { font-size: 14px; color: var(--muted); }
+  .warn { color: var(--accent-2); font-weight: 600; }
+  ul.points { padding-left: 20px; margin: 6px 0; }
+  ul.points li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .where { white-space: nowrap; color: var(--muted); font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); margin-left: 4px; }
+  .tag.now { color: var(--good); border-color: var(--good); }
+  .callout {
+    border: 1px dashed var(--accent-2); border-radius: 8px; padding: 12px 14px;
+    margin-top: 14px; font-size: 15px;
+  }
+  .sources { font-size: 13.5px; color: var(--muted); }
+  .sources li { margin-bottom: 4px; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+    main { padding: 18px 16px 40px; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+    td { border: 0; padding: 3px 0; }
+    .where { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Project pages">
+  <strong>llvm-project · e200 / VLE</strong>
+  <a href="elevator-speech.html" aria-current="page">Elevator speech</a>
+  <a href="requirements_html/html/index.html">Requirements</a>
+</nav>
+
+<main>
+
+<h1>Open LLVM path for Power Architecture e200 and VLE</h1>
+<p class="sub">A one-page case for why the e200 software base needs a toolchain we can build, analyse, test and explain.</p>
+
+<section class="pitch" aria-label="Elevator speech">
+  <p><strong>The 30-second version.</strong> Millions of cars already run on e200 cores. The code-dense VLE extension that makes them cheap to build for is reachable only through an aging vendor compiler. Functional-safety work needs a toolchain whose behaviour we can explain and test. LLVM now has the analysis, sanitizer, coverage and debug tools to do that. We are building a clean-room VLE backend so e200 code can be built and verified in the open, with every encoding traced to a reference manual.</p>
+</section>
+
+<h2>The burning platform</h2>
+<ul class="points">
+  <li><strong>Safety software needs tool evidence we control.</strong> ISO 26262 and IEC 61508 make tool confidence part of the critical path. A compiler whose qualification evidence sits with one vendor is a schedule risk, not just a cost.</li>
+  <li><strong>The e200 + VLE path is one vendor and one old code base.</strong> The shipped build tools are named <code>powerpc-eabivle-4_9</code>, a GCC 4.9-generation compiler. There is no second source of evidence for it.</li>
+  <li><strong>There is no non-VLE fallback on newer parts.</strong> The MPC5744P e200z4 cores run VLE only (reference manual, sections 14.2 to 14.3). If the vendor VLE compiler stops, those parts lose their toolchain.</li>
+  <li><strong>The open tools are now good enough.</strong> LLVM has the pieces a safety flow needs (table below). The LLVM Qualification Group exists to coordinate safety-critical use. Qualification is still work we must do, but it is work we can start.</li>
+</ul>
+
+<h2>Which LLVM tools can be used today for functional safety</h2>
+<p>Clang and LLVM are upstream for PowerPC. The rows below say where each tool runs. Only the VLE backend is still in development.</p>
+<table>
+  <thead><tr><th>Tool</th><th>What it gives a functional-safety flow</th><th>Runs on</th></tr></thead>
+  <tbody>
+    <tr><td><strong>clang</strong> (C front end)</td><td>Strict C conformance with <code>-std=c89 -Wall -Wextra -Werror</code> and <code>-Weverything</code> with documented suppressions; the compiler our no-GNU toolchain rule builds with.</td><td class="where">host, targets e200</td></tr>
+    <tr><td><strong>clang-tidy</strong></td><td>Rule-based checks for bugprone and misc patterns; the basis for MISRA-style rule sets and the safety rules we follow.</td><td class="where">host</td></tr>
+    <tr><td><strong>Clang Static Analyzer</strong> (scan-build)</td><td>Path-sensitive checks for null dereference, bad divisions and leaks, run on every change.</td><td class="where">host</td></tr>
+    <tr><td><strong>clang-format</strong></td><td>One enforced formatting style, checked in CI, with no manual style review burden.</td><td class="where">host</td></tr>
+    <tr><td><strong>UBSan trap mode</strong> (<code>-fsanitize=undefined -fsanitize-trap=undefined</code>)</td><td>Overflow, bad shifts and invalid casts turn into a trap on the target. No runtime library is needed, so it fits bare metal.</td><td class="where">target</td></tr>
+    <tr><td><strong>Auto-init and stack options</strong> (<code>-ftrivial-auto-var-init=zero</code>)</td><td>Deterministic initial values for locals, supporting the "every variable initialized" rule.</td><td class="where">target</td></tr>
+    <tr><td><strong>lld</strong> and linker scripts</td><td>Deterministic links with explicit memory maps and section placement for static allocation.</td><td class="where">host, produces target image</td></tr>
+    <tr><td><strong>compiler-rt builtins</strong></td><td>Target helper routines without a GCC runtime, so the GNU libraries leave the build.</td><td class="where">target</td></tr>
+    <tr><td><strong>llvm-cov</strong>, <strong>llvm-profdata</strong>, <code>-fcoverage-mcdc</code></td><td>Statement, branch and MC/DC coverage evidence. MC/DC is the level the top safety integrity levels require. On-target use needs a profile dump hook.</td><td class="where">host, with target hook</td></tr>
+    <tr><td><strong>lldb</strong></td><td>The preferred debugger for this project, connected to the target through a remote stub.</td><td class="where">host, target via stub</td></tr>
+    <tr><td><strong>llvm-mca</strong> <span class="tag">needs e200 model</span></td><td>Static timing model, an input to worst-case execution time analysis. It is not a WCET proof.</td><td class="where">host</td></tr>
+    <tr><td><strong>llvm-objdump, llvm-readelf, llvm-nm, llvm-size, llvm-dwarfdump, llvm-objcopy</strong></td><td>Binary evidence: sizes, section flags (including the VLE flag), symbols and debug data for every released image.</td><td class="where">host</td></tr>
+    <tr><td><strong>Qualification support</strong></td><td>The <a href="https://www.llvm.org/docs/QualGroup.html">LLVM Qualification Group</a> coordinates safety use. Vendors offer qualification kits for parts of LLVM, including clang-tidy and MC/DC (<a href="https://discourse.llvm.org/t/safety-tool-qualification-of-llvm-features-coverage-and-clang-tidy/85276">community discussion</a>; a vendor claim, not an upstream deliverable).</td><td class="where">process</td></tr>
+  </tbody>
+</table>
+
+<h2>What VLE is and why it matters for embedded work</h2>
+<div class="grid">
+  <div class="card">
+    <h3>The idea</h3>
+    <p>VLE (Variable Length Encoding) is Freescale's, now NXP's, extension to the Power ISA. 16-bit and 32-bit instructions share one stream, and the leading bits of each instruction say which size it is. It is documented in the VLE Programming Environments Manual and in Power ISA Book VLE.</p>
+  </div>
+  <div class="card">
+    <h3>Why it is special</h3>
+    <ul>
+      <li><strong>Code density.</strong> The vendor and its toolchain partner report about 30 percent smaller code. That is a vendor figure, not an independent benchmark.</li>
+      <li><strong>Less flash, less to verify.</strong> Smaller images mean less memory and fewer bytes to test and qualify.</li>
+      <li><strong>Mixes with classic Power code.</strong> VLE and Book E code can share a program, so existing software moves across gradually.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>The trade-off</h3>
+    <p>The vendor's application note says VLE can slightly slow some code and speed up other code. Performance has to be measured per part, not assumed. Our size and timing measurements will be published with the requirements.</p>
+  </div>
+  <div class="card">
+    <h3>Where it lives</h3>
+    <p>First shipped on the e200z6 and e200z3, then carried to later e200 implementations. The MPC5744P's e200z4 cores execute VLE only, so VLE support is not optional on that part.</p>
+  </div>
+</div>
+
+<h2>Installed base</h2>
+<div class="grid">
+  <div class="card">
+    <div class="stat">100M+</div>
+    <div class="stat-label">Freescale Power Architecture automotive MCUs shipped to date (2010 company presentation). This covers all Power Architecture parts, not only e200, so it is an upper bound for e200. The MPC5500 family alone passed one million in December 2006, and 30M+ Power Architecture powertrain MCUs shipped in 2007.</div>
+  </div>
+  <div class="card">
+    <div class="stat">Not published</div>
+    <div class="stat-label">A cumulative e200-only count across the MPC55xx, MPC56xx, MPC57xx and MPC564xL families. ST describes its SPC56 and SPC5 parts only as deployed in "millions" of vehicles. We have not guessed a figure, and this is the number to get from NXP and ST.</div>
+  </div>
+</div>
+<div class="callout">
+  <strong>In space:</strong> we found no public record of an e200-based part flying. The NXP MPC5777M datasheet specifies -40 to 125 °C with no radiation qualification, and the space PowerPC parts with flight heritage (RAD750, P2020 Space, RAD5500) use other cores. Installed base in space is zero in public sources, and we will not estimate it.
+</div>
+
+<h2>Where we are</h2>
+<ul class="points">
+  <li><span class="tag now">done</span> Clean-room VLE and e200 work from reference manuals only. Each encoding is cited to a manual section.</li>
+  <li><span class="tag now">done</span> Requirements in StrictDoc, organised to MIL-STD-498 document types, with a trace check. <a href="requirements_html/html/index.html">Open the requirements</a>.</li>
+  <li><span class="tag now">measured</span> On the DEVKIT-MPC5744P image at <code>-Os</code>, the LLVM build is 22,016 bytes against 21,240 bytes for the NXP GNU build (measured 2026-12-03). We are not at parity yet, and this page does not claim it.</li>
+  <li><span class="tag">open</span> No compliance claim, no tool qualification evidence yet, and no independent assessment yet.</li>
+</ul>
+
+<h2>The ask</h2>
+<ul class="points">
+  <li>Review the requirements and tell us where they are wrong or missing.</li>
+  <li>Share access to the reference manuals and the hardware needed to test on-target.</li>
+  <li>Name the functional-safety assessor and toolchain owner who would take the evidence.</li>
+</ul>
+
+<footer>
+  <p><strong>Important.</strong> This page does not say that any software or toolchain is IEC 61508 or ISO 26262 compliant, certified, or qualified. Those claims rest on verification, validation and independent assessment, not on the compiler.</p>
+  <p class="sources">Sources:</p>
+  <ul class="sources">
+    <li><a href="https://www.chron.com/news/article/BW-Freescale-Ships-One-Million-MPC5500-Family-1565790.php">Freescale ships one million MPC5500-family MCUs (2006)</a></li>
+    <li><a href="https://www.fierceelectronics.com/components/freescale-reaches-powertrain-milestone">Freescale reaches powertrain milestone (100M Power Architecture MCUs; 30M in 2007)</a></li>
+    <li><a href="https://www.nxp.com/docs/en/supporting-information/WBNR_FTF10_AUT_F0814_PDF.pdf">Freescale, MCU products for automotive applications (FTF 2010): 100M+ shipped to date</a></li>
+    <li><a href="https://www.eenewseurope.com/en/stmicroelectronics-extends-longevity-for-automotive-microcontrollers-2/">STMicroelectronics extends SPC56 longevity ("millions" deployed)</a></li>
+    <li><a href="https://www.nxp.com/docs/en/data-sheet/MPC5777M.pdf">NXP MPC5777M datasheet (operating range, no radiation rating)</a></li>
+    <li><a href="https://arxiv.org/pdf/2405.18135">Bringing Rust to safety-critical systems in space (PowerPC space parts: RAD750, P2020)</a></li>
+    <li><a href="https://www.nxp.com/docs/en/white-paper/E200CORELCNWP.pdf">NXP, e200 core family white paper</a></li>
+    <li><a href="https://design-reuse.com/news/15544/freescale-opens-licensing-power-architecture-e200-core-through-ipextreme.html">Freescale opens e200 licensing through IPextreme (2007)</a></li>
+    <li><a href="https://www.digikey.at/en/ptm/n/nxp-semiconductors/mpc55xx-pitchpak-family/tutorial?slide=15">NXP MPC55xx tutorial, VLE introduction</a></li>
+    <li><a href="https://NXP.com/docs/en/engineering-bulletin/EB687.pdf">NXP engineering bulletin EB687, VLE</a></li>
+    <li><a href="https://www.ghs.com/news/20050613_freescale.html">Green Hills, VLE code-size report (vendor figure)</a></li>
+    <li><a href="https://www.llvm.org/docs/QualGroup.html">LLVM Qualification Group</a></li>
+    <li><a href="https://clang.llvm.org/docs/SourceBasedCodeCoverage.html">Clang source-based code coverage, including MC/DC</a></li>
+    <li><a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">Clang UndefinedBehaviorSanitizer</a></li>
+    <li>MPC5744P reference manual, sections 14.2 to 14.3 (e200z4 VLE-only); VLE Programming Environments Manual (VLEPEM); Power ISA 2.07B, Book VLE.</li>
+  </ul>
+  <p><a href="requirements_html/html/index.html">Requirements index</a> · <a href="https://github.com/dapperfu/llvm-project">Source repository</a></p>
+</footer>
+
+</main>
+</body>
+</html>
