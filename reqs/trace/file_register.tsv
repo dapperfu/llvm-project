@@ -83,7 +83,7 @@ llvm/lib/Target/PowerPC/MCTargetDesc/PPCELFStreamer.h	required	SRS043	Marks VLE 
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCFixupKinds.h	required	SRS045	Declares the fixup kinds of the VLE instruction fields.	
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCInstPrinter.cpp	required	SRS054,IRS013,SRS055	Prints VLE instructions, their simplified mnemonics and branch targets.	
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCInstPrinter.h	required	SRS055,SRS054	Prints VLE instructions, their simplified mnemonics and branch targets.	
-llvm/lib/Target/PowerPC/MCTargetDesc/PPCMCAsmInfo.cpp	required	SRS037,IRS015	Defines the operand modifiers accepted on VLE instruction fields.	
+llvm/lib/Target/PowerPC/MCTargetDesc/PPCMCAsmInfo.cpp	required	SRS037,IRS015,SRS149	Defines the operand modifiers accepted on VLE instruction fields.	SRS171: by user decision of 2026-12-06 the 2-byte DWARF granularity applies to every core on a 32-bit big-endian EABI triple, so the line table and CIE bytes of non-VLE cores such as the e500 on that triple differ from the baseline (decoded addresses are unchanged).
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCMCAsmInfo.h	required	SRS037	Defines the operand modifiers accepted on VLE instruction fields.	
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCMCCodeEmitter.cpp	required	SRS027,SRS032	Encodes each VLE instruction and operand kind as 2 or 4 big-endian bytes.	
 llvm/lib/Target/PowerPC/MCTargetDesc/PPCMCCodeEmitter.h	required	SRS027,SRS032	Encodes each VLE instruction and operand kind as 2 or 4 big-endian bytes.	
@@ -290,3 +290,5 @@ clang/test/CodeGen/PowerPC/ppc-e200-reproducible.c	required	SRS156	Checks that t
 clang/test/CodeGen/PowerPC/ppc-e200-debug-same-code.c	required	SRS150	Checks that code and data are identical with and without -g.	
 clang/lib/Driver/ToolChains/CommonArgs.cpp	required	IRS036	Defaults to DWARF 4 for the e200z4251n3 (IRS036).	
 clang/test/Driver/ppc-e200-dwarf-version.c	required	IRS036	Checks the default DWARF version for the e200z4251n3 and that options override it.	
+llvm/test/MC/PowerPC/vle/req-dwarf-granularity.s	required	SRS149	Checks the 2-byte DWARF granularity on 32-bit EABI and 4 on other triples.	
+llvm/test/MC/PowerPC/vle/Inputs/req-dwarf-granularity-booke.s	build-dependency	SRS149	Input of req-dwarf-granularity.s; a fixture carries no link comment.	

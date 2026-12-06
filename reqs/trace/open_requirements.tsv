@@ -70,7 +70,7 @@ SRS089	C1	baseline	PPCFrameLowering
 SRS091	C1,C2	baseline	prologue/epilogue
 SRS092	C1,C2	baseline	frame pointer
 SRS094	C1,C2	baseline	clang record layout
-SRS095	C1,C2	code	DEFECT: CIE code_alignment_factor is 4, so DW_CFA_advance_loc cannot express 2-byte VLE offsets (CFA change after e_stwu at 0x6 recorded at 0x8). Same fix and SRS171 trade-off as SRS149.
+SRS095	C1,C2	code	CIE code alignment factor is now 2 on 32-bit EABI (fixed with SRS149). Remaining defect: the prologue CFI is placed after the register saves, not right after the stack pointer update, so the CFA is wrong between them; baseline PPCFrameLowering does the same for e500.
 SRS096	C1,C2	baseline	-fstack-usage
 SRS102	C1	too-much	needs acquirer benchmark programs
 SRS105	C1,C2	baseline	clang language modes
@@ -105,7 +105,6 @@ SRS145	C1,C2	baseline	llvm-objcopy
 SRS146	C1,C2	baseline	llvm-ar/nm/size/strip
 SRS147	C1,C2	baseline	llvm-symbolizer/addr2line
 SRS148	C1,C2	baseline	DWARF generation
-SRS149	C1,C2	code	DEFECT: PPCMCAsmInfo sets MinInstAlignment 4, so the line table min_inst_length is 4 and 2-byte VLE offsets are truncated (lines at odd half-words lost, end_sequence short). Fix needs MinInstAlignment 2 for VLE; MCAsmInfo is per triple, not per CPU, so the fix changes bytes for other 32-bit PowerPC cores on the same triple (SRS171). Awaiting user decision.
 SRS152	C1,C2	baseline	output file removal on error
 SRS153	C1,C2	baseline	crash handling
 SRS155	C1,C2	too-much	every unsupported construct; representative tests only

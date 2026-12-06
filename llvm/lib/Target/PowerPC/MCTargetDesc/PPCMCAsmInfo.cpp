@@ -202,8 +202,18 @@ PPCELFMCAsmInfo::PPCELFMCAsmInfo(bool is64Bit, const Triple &T,
 
   DollarIsPC = true;
 
-  // Set up DWARF directives
+  // Set up DWARF directives. VLE code, which only 32-bit big-endian embedded
+  // (EABI) targets carry, has 2-byte instructions, so the line table minimum
+  // instruction length and the CIE code alignment factor must be 2 there;
+  // with 4, a line entry or a CFA change at an odd half-word is misplaced
+  // (VLEPEM 1.2; PPCEABI). The value applies to every core on such a triple,
+  // which still decodes correctly but changes its DWARF bytes.
+  // Implements: SRS149
   MinInstAlignment = 4;
+  if (!is64Bit && !IsLittleEndian &&
+      (T.getEnvironment() == Triple::EABI ||
+       T.getEnvironment() == Triple::EABIHF))
+    MinInstAlignment = 2;
 
   ZeroDirective = "\t.space\t";
   Data64bitsDirective = is64Bit ? "\t.quad\t" : nullptr;
